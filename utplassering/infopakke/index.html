@@ -331,7 +331,7 @@ if(FRA_ADMIN){const d=L.data,r=d.r||{},l=r.laerer||{},f=d.f||{};
  A=[{key:uid(),navn:'',antall:0,kontakt:'',tlf:'',sted:'',prosjekt:'',kart:[]}];F={sted:'',tid:'',ringNavn:'',ringTlf:'',kart:['21']};FORMS='';
 }
 let E=[];
-const nyElev=(navn,ak)=>({key:uid(),navn:navn||'',ak:ak??(A[0]?A[0].key:''),kontakt:'',tlf:'',sted:'',fra:'',til:'',dag1:'',tid:''});
+const nyElev=(navn,ak)=>({key:uid(),navn:navn||'',ak:ak??(A[0]?A[0].key:''),kontakt:'',tlf:'',sted:'',kart:'',fra:'',til:'',dag1:'',tid:''});
 
 /* ====== Utledning ====== */
 function syncHand(){if(FRA_ADMIN)return;const s=SKOLER.find(x=>x.id===R.skoleId);
@@ -341,7 +341,7 @@ const linjeTxt=()=>[R.trinn,R.linje].filter(Boolean).join(' ');
 const avdNavn=a=>!a?'':(a.prosjekt?(a.navn?a.navn+': ':'Prosjekt: ')+a.prosjekt:a.navn);
 const avdAv=e=>A.find(a=>a.key===e.ak);
 function info(e){const a=avdAv(e);
- return{a,avdNavn:avdNavn(a),kontakt:e.kontakt.trim()||(a?a.kontakt:''),tlf:e.tlf.trim()||(a?a.tlf:''),sted:e.sted.trim()||(a?a.sted:''),kart:a?kartListe(a.kart):[],
+ return{a,avdNavn:avdNavn(a),kontakt:e.kontakt.trim()||(a?a.kontakt:''),tlf:e.tlf.trim()||(a?a.tlf:''),sted:e.sted.trim()||(a?a.sted:''),kart:(e.kart||'').trim()?kartListe(e.kart):(a?kartListe(a.kart):[]),
   fra:e.fra||R.fra,til:e.til||R.til,dag1:e.dag1||R.dag1||e.fra||R.fra,tid:e.tid||R.tid||F.tid}}
 function eUrl(){return /^https?:$/.test(location.protocol)?new URL('../tilbakemelding/',location.href).href:E_FAST}
 function eLenke(e,i){const o={v:1,id:R.id,n:e.navn.trim(),a:i.avdNavn,k:i.kontakt,f:i.fra,t:i.til,s:R.kort||R.skole,l:linjeTxt(),e:R.laerer.epost};
@@ -364,6 +364,7 @@ function mangler(e,i){const m=[];
  if(!i.a||!i.avdNavn)m.push('avdeling');else{
   if(!i.sted)m.push('sted for avdelingen');
   if(KART&&!i.kart.length)m.push('kartnummer for avdelingen (da blir det ingen kartside)');
+  if(KART&&i.kart.some(n=>!KART.punkter[n]))m.push('kartnummer som ikke finnes på kartet: '+i.kart.filter(n=>!KART.punkter[n]).join(', '));
   if(!i.kontakt)m.push('kontaktperson');
   if(!i.tlf)m.push('telefon til kontaktperson')}
  if(!R.laerer.navn)m.push('lærerens navn');
@@ -496,16 +497,17 @@ function tegnElever(){
   <select data-e="ak" aria-label="Avdeling">${avdOptions(e.ak)}</select>
   <button type="button" class="btn sm ghost dan" data-fjern="${e.key}" aria-label="Fjern elev">✕</button></div>
   <div class="from" style="margin:6px 0 0 36px"></div>
-  <details style="margin-left:36px"><summary>Endre for dette arket (kontaktperson, sted, periode, tid)</summary><div class="more">
+  <details style="margin-left:36px"><summary>Endre for dette arket (kontaktperson, sted, kart, periode, tid)</summary><div class="more">
    <div class="two"><label class="fld"><span>Kontaktperson</span><input type="text" data-e="kontakt" value="${esc(e.kontakt)}" placeholder="${esc(a?a.kontakt:'')}" autocomplete="off"></label>
    <label class="fld"><span>Telefon</span><input type="tel" data-e="tlf" value="${esc(e.tlf)}" placeholder="${esc(a?a.tlf:'')}" autocomplete="off"></label></div>
-   <label class="fld"><span>Sted</span><input type="text" data-e="sted" value="${esc(e.sted)}" placeholder="${esc(a?a.sted:'')}" autocomplete="off"></label>
+   <div class="two"><label class="fld"><span>Sted</span><input type="text" data-e="sted" value="${esc(e.sted)}" placeholder="${esc(a?a.sted:'')}" autocomplete="off"></label>
+   <label class="fld"><span>Nummer på områdekartet</span><input type="text" data-e="kart" value="${esc(e.kart)}" placeholder="${esc(a?(a.kart||[]).join(', '):'')}" autocomplete="off" inputmode="text"></label></div>
    <div class="two"><label class="fld"><span>Fra</span><input type="date" data-e="fra" value="${esc(e.fra)}"></label><label class="fld"><span>Til</span><input type="date" data-e="til" value="${esc(e.til)}"></label></div>
    <div class="two"><label class="fld"><span>Første dag</span><input type="date" data-e="dag1" value="${esc(e.dag1)}"></label><label class="fld"><span>Oppmøtetid</span><input type="time" data-e="tid" value="${esc(e.tid)}"></label></div>
    <p class="hint" style="margin:0">Tomme felt bruker verdiene fra forespørselen. Endringer her gjelder bare dette arket.</p>
   </div></details></div>`}).join('');merkFelt()}
 $('#elever').addEventListener('input',ev=>{const el=ev.target.closest('[data-e]');if(!el)return;const e=E.find(x=>x.key===el.closest('.elev').dataset.k);
- e[el.dataset.e]=el.value;if(el.dataset.e==='ak'){e.kontakt=e.tlf=e.sted='';tegnElever()}tegnSnart()});
+ e[el.dataset.e]=el.value;if(el.dataset.e==='ak'){e.kontakt=e.tlf=e.sted=e.kart='';tegnElever()}tegnSnart()});
 $('#elever').addEventListener('click',ev=>{const b=ev.target.closest('[data-fjern]');if(!b)return;E=E.filter(x=>x.key!==b.dataset.fjern);tegnElever();tegn()});
 function nesteAvd(){const k=A.find(a=>a.antall>E.filter(e=>e.ak===a.key).length);return k?k.key:(A.length===1?A[0].key:'')}
 $('#leggTil').onclick=()=>{E.push(nyElev('',nesteAvd()));tegnElever();tegn();$$('[data-e=navn]').pop().focus()};

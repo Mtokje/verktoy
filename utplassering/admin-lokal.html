@@ -121,6 +121,7 @@ textarea{min-height:120px;line-height:1.45}
 .tri[data-s="2"]{border:2px dashed #081E32;font-weight:600}
 :root[data-theme=dark] .tri[data-s="1"]{background:#A9E0FF;color:#081E32}
 .forslag{background:var(--soft);border-radius:var(--r);padding:10px 12px;margin:10px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.pslist{list-style:none;margin:0 0 10px;padding:0}.pslist li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line,#ddd)}.pslist li span{min-width:0;overflow-wrap:anywhere}
 .mailrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap}
 .mailrow:first-of-type{border-top:0}
 .sent{color:var(--ok);font-weight:600;font-size:14px}
@@ -368,6 +369,45 @@ const progTxt=r=>{const{b,res}=cnt(r);return`<b>${b} av ${+r.antall||0} bekrefte
 /* ---------- Forms-lenke, infopakke-lenke og lister (v1.0) ---------- */
 const PH=['ID','AVDELING','SKOLE','LINJE','PERIODE'];
 const INFOPAKKE_URL='https://mtokje.github.io/verktoy/utplassering/infopakke/#p=';
+/* ---------- personalskjema (grunnlagsdokumentet 4.5) ----------
+   Akers mal «Registration form personnel», med plassholdere {{ETTERNAVN}} osv. lagt inn der admin fyller ut.
+   Felt admin ikke kan fylle, står med XX i malen. Ingen personopplysninger utover elevnavn går inn. */
+const PS_MAL=""; /* Akers mal ligger bare i admin-artefakten (privat), ikke i det offentlige repoet. */
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC_T[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+async function unzip(buf){const u=new Uint8Array(buf),v=new DataView(buf);let e=u.length-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('zip');
+ const n=v.getUint16(e+10,true);let p=v.getUint32(e+16,true);const out=[];
+ for(let i=0;i<n;i++){const meth=v.getUint16(p+10,true),cs=v.getUint32(p+20,true),fl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),lo=v.getUint32(p+42,true);
+  const name=new TextDecoder().decode(u.subarray(p+46,p+46+fl));p+=46+fl+xl+cl;
+  const ds=lo+30+v.getUint16(lo+26,true)+v.getUint16(lo+28,true);const raw=u.slice(ds,ds+cs);let data=raw;
+  if(meth===8)data=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());else if(meth!==0)throw new Error('zip-metode');
+  out.push({name,data})}return out}
+function zipStore(files){const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+ for(const f of files){const nm=enc.encode(f.name),d=f.data,c=crc32(d),h=new Uint8Array(30+nm.length),hv=new DataView(h.buffer);
+  hv.setUint32(0,0x04034b50,true);hv.setUint16(4,20,true);hv.setUint16(6,0x0800,true);hv.setUint16(8,0,true);hv.setUint16(10,0,true);hv.setUint16(12,0x21,true);hv.setUint32(14,c,true);hv.setUint32(18,d.length,true);hv.setUint32(22,d.length,true);hv.setUint16(26,nm.length,true);h.set(nm,30);
+  const z=new Uint8Array(46+nm.length),zv=new DataView(z.buffer);zv.setUint32(0,0x02014b50,true);zv.setUint16(4,20,true);zv.setUint16(6,20,true);zv.setUint16(8,0x0800,true);zv.setUint16(12,0,true);zv.setUint16(14,0x21,true);zv.setUint32(16,c,true);zv.setUint32(20,d.length,true);zv.setUint32(24,d.length,true);zv.setUint16(28,nm.length,true);zv.setUint32(42,off,true);z.set(nm,46);
+  parts.push(h,d);cd.push(z);off+=h.length+d.length}
+ const cdl=cd.reduce((s,x)=>s+x.length,0),end=new Uint8Array(22),ev=new DataView(end.buffer);ev.setUint32(0,0x06054b50,true);ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);ev.setUint32(12,cdl,true);ev.setUint32(16,off,true);
+ return new Blob([...parts,...cd,end],{type:'application/zip'})}
+let psMalFiler=null;
+async function psMal(){if(!psMalFiler){const b=atob(PS_MAL),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);psMalFiler=(await unzip(u.buffer)).filter(f=>!f.name.endsWith('/'))}return psMalFiler}
+const xmlEsc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+/* Elever fordelt på avdelingene med ja, etter antall og i rekkefølge (som infopakken). Uten navn: én rad per plass. */
+function psElever(r){const ja=(r.avd||[]).filter(l=>l.status==='ja');const plasser=[];ja.forEach(l=>{for(let i=0;i<(+l.antall||0);i++)plasser.push(l)});
+ const navn=Array.isArray(r.elever)?r.elever:[];const n=Math.max(navn.length,plasser.length);const out=[];for(let i=0;i<n;i++)out.push({navn:navn[i]||'',l:plasser[i]||null});return out}
+function psVerdier(r,e){const sk=skole(r.skole);const x=e.l?avdBy(e.l.avdId):null;const par=x&&x.parent?avdBy(x.parent):null;
+ const ord=(e.navn||'').trim().split(/\s+/).filter(Boolean);const etter=ord.length>1?ord[ord.length-1]:'',for_=ord.length>1?ord.slice(0,-1).join(' '):(ord[0]||'');
+ const k=r.kontakt||{};
+ return{ETTERNAVN:etter||'XX',FORNAVN:for_||'XX',YRKE:`Utplasseringselev – ${r.trinn||''} ${r.linje||''}`.trim(),FIRMA:'Stord Academy',SKOLE:sk?.navn||r.skole||'',
+  SKOLEKONTAKT:[k.navn,k.tlf&&('tlf '+k.tlf),k.epost].filter(Boolean).join(', '),PROSJEKT:par?x.navn:'',START:fy(r.fra),SLUTT:fy(r.til||r.fra),
+  ARBEIDSSTED:x?[(par?par.navn+': '+x.navn:x.navn),x.sted].filter(Boolean).join(' – '):'',AKERKONTAKT:x?[x.kontakt,x.telefon&&('tlf '+x.telefon),x.epost].filter(Boolean).join(', '):''}}
+async function psDocx(r,e){const filer=await psMal(),enc=new TextEncoder(),v=psVerdier(r,e);
+ return zipStore(filer.map(f=>f.name==='word/document.xml'?{name:f.name,data:enc.encode(new TextDecoder().decode(f.data).replace(/\{\{([A-Z]+)\}\}/g,(m,t)=>xmlEsc(v[t]??'')))}:f))}
+const psFilnavn=(r,e,i)=>`Personalskjema ${(e.navn||'elev '+(i+1)).replace(/[\\/:*?"<>|]+/g,' ').trim()} ${r.id}.docx`;
+let downloadsNs;
+async function lagreFil(navn,blob){if(downloadsNs===undefined){try{downloadsNs=window.claude&&typeof window.claude.use==='function'&&mode==='db'?await window.claude.use('downloads'):null}catch(e){downloadsNs=null}}
+ if(downloadsNs){try{await downloadsNs.save({filename:navn,data:blob});return true}catch(e){if(e&&e.code==='declined')return false;toast('Kunne ikke lagre filen ('+(e&&e.code||'feil')+')');return false}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=navn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return true}
 function formsInfo(u){u=(u||'').trim();if(!u)return{tom:true,funnet:[]};
  return{ok:/^https:\/\//.test(u),ms:/forms\.(office|microsoft|cloud\.microsoft)/.test(u),funnet:PH.filter(p=>u.includes('{'+p+'}')||u.toUpperCase().includes('%7B'+p+'%7D'))}}
 function fLenke(u,vals){u=(u||'').trim();if(!u)return'';PH.forEach(p=>{const v=encodeURIComponent(vals[p]||'');u=u.split('{'+p+'}').join(v).replace(new RegExp('%7B'+p+'%7D','gi'),v)});return u}
@@ -601,6 +641,10 @@ function shReq(id){const r=S.req.find(x=>x.id===id);if(!r)return`<div class="sh-
   return`<div class="blk"><h3>Infopakke</h3><p class="kv" style="margin-top:0">Åpner infopakke-siden med forespørselen og avdelingene som har sagt ja (${ja.length}). ${r.elever&&r.elever.length?`Elevnavnene (${r.elever.length}) følger med og står ferdig utfylt.`:'Elevnavn skrives inn der.'} Infopakke-siden lagrer ingenting.</p>
   ${m.length?`<p class="kv" style="margin:0 0 10px">Mangler i admin: ${m.map(esc).join(', ')}. Vises som «mangler» på arket.</p>`:''}
   <div class="row"><a class="btn pri" href="${esc(u)}" target="_blank" rel="noopener">Lag infopakke</a><button class="btn sm" data-act="copyv" data-v="${esc(u)}">Kopier lenke</button></div></div>`})():''}
+ ${PS_MAL&&['reservert','bekreftet'].includes(r.status)&&(r.avd||[]).some(l=>l.status==='ja')?(()=>{const el=psElever(r);
+  return`<div class="blk"><h3>Personalskjema</h3><p class="kv" style="margin-top:0">Akers mal, ett per elev, med det admin vet: navn, skole, kontaktperson, periode, arbeidssted og kontaktperson ved Aker. Resten (merket XX) fyller skolen ut. Send skjemaene med svaret til skolen.</p>
+  <ul class="pslist">${el.map((e,i)=>`<li><span>${e.navn?esc(e.navn):`<span class="kv">Elev ${i+1} (navn ikke oppgitt)</span>`} – ${e.l?esc(avdNavn(e.l.avdId)):'<span style="color:var(--orink);font-weight:600">ingen avdeling</span>'}</span><button class="btn sm" data-act="psone" data-i="${i}">Last ned</button></li>`).join('')}</ul>
+  ${el.length>1?`<div class="row"><button class="btn pri" data-act="psall">Last ned alle (${el.length}) som zip</button></div>`:''}</div>`})():''}
  <div class="blk"><h3>Svar til skolen</h3>${svarFrist?`<p class="kv" style="margin-top:0">Mottatt ${fy(r.mottatt)} · frist ${fy(svarFrist)} · ${r.forsteSvar?`første svar ${fy(r.forsteSvar)} ${r.forsteSvar<=svarFrist?'<span class="sent">innen fristen</span>':'<span style="color:var(--orink);font-weight:600">etter fristen</span>'}`:(svarFrist<t?'<span style="color:var(--orink);font-weight:600">ikke svart – forfalt</span>':'ikke svart ennå')}</p>`:''}${mails}</div>
  <div class="blk"><h3>Detaljer fra skolen</h3><dl class="dl">
   ${r.skjemaId?`<dt>Innsendings-ID</dt><dd>${esc(r.skjemaId)} (fra skjemaet)</dd>`:''}
@@ -753,8 +797,8 @@ function mal(r,key,li){const l=li!==''&&li!=null?r.avd[+li]:null,a=l?avdBy(l.avd
   paminnelse:[`Reserverte plasser: ${l?.antall||''} elever fra ${lt}, ${u}`,`${hei(a?.kontakt)}\n\nDere har sagt ja til å ta imot ${l?.antall||''} elever fra ${lt} ved ${r.skole} i ${u} (${p}). Dette er en påminnelse om at plassene er holdt av til dem.\n\nFor å bekrefte overfor skolen trenger vi:\n– navn og telefonnummer til kontaktpersonen som følger opp elevene\n– oppmøtested i avdelingen\n\nSvar gjerne innen ${fy(addWd(t,3))}.${ref}${sig}`],
   'skole-mottatt':[`Utplassering ${lt}, ${u} – mottatt`,`${hei(r.kontakt?.navn)}\n\nTakk for forespørselen om utplassering av ${n} elever fra ${lt} i ${u} (${p}). Vi har registrert den og sjekker nå med aktuelle avdelinger.\n\nEndelig svar fra avdelingene kommer som regel tidligst ca. én måned før oppstart. Vi gir beskjed så snart vi vet mer.${ref}${sig}`],
   'skole-reservert':[`Utplassering ${lt}, ${u} – plasser holdt av`,`${hei(r.kontakt?.navn)}\n\nVi har holdt av plass til ${c.b+c.res} av ${n} elever fra ${lt} i ${u} (${p}). Kontaktperson og oppmøtested avklares nærmere oppstart, og vi bekrefter endelig når det er på plass.${c.pend?'':c.b+c.res<n?`\n\nFor de resterende ${n-c.b-c.res} elevene har vi dessverre ikke plass denne gangen.`:''}${ref}${sig}`],
-  'skole-bekreftet':[`Utplassering ${lt}, ${u} – bekreftet`,`${hei(r.kontakt?.navn)}\n\nVi bekrefter utplassering av ${c.b} elever fra ${lt} i ${u} (${p}).${avdList?'\n\n'+avdList:''}\n\nSend personalskjema for elevene til utplassering.stord@akersolutions.com så snart som mulig, så registrerer vi dem hos Ankomstsenteret. Elevene møter på Ankomstsenteret første dag og får informasjon om oppmøte og kontaktperson før oppstart.${ref}${sig}`],
-  'skole-delvis':[`Utplassering ${lt}, ${u} – delvis bekreftet`,`${hei(r.kontakt?.navn)}\n\nVi har dessverre ikke plass til alle elevene denne gangen. Vi bekrefter ${c.b} av ${n} elever fra ${lt} i ${u} (${p})${c.res?`, og har holdt av plass til ${c.res} til`:''}.${avdList?'\n\n'+avdList:''}\n\nSend personalskjema for de ${c.b} elevene til utplassering.stord@akersolutions.com så snart som mulig, så registrerer vi dem hos Ankomstsenteret.${ref}${sig}`],
+  'skole-bekreftet':[`Utplassering ${lt}, ${u} – bekreftet`,`${hei(r.kontakt?.navn)}\n\nVi bekrefter utplassering av ${c.b} elever fra ${lt} i ${u} (${p}).${avdList?'\n\n'+avdList:''}\n\nVedlagt ligger personalskjema for hver elev, delvis utfylt. Fyll ut feltene merket XX og send skjemaene tilbake til utplassering.stord@akersolutions.com så snart som mulig, så registrerer vi elevene hos Ankomstsenteret. Elevene møter på Ankomstsenteret første dag og får informasjon om oppmøte og kontaktperson før oppstart.${ref}${sig}`],
+  'skole-delvis':[`Utplassering ${lt}, ${u} – delvis bekreftet`,`${hei(r.kontakt?.navn)}\n\nVi har dessverre ikke plass til alle elevene denne gangen. Vi bekrefter ${c.b} av ${n} elever fra ${lt} i ${u} (${p})${c.res?`, og har holdt av plass til ${c.res} til`:''}.${avdList?'\n\n'+avdList:''}\n\nVedlagt ligger personalskjema for de ${c.b} elevene, delvis utfylt. Fyll ut feltene merket XX og send skjemaene tilbake til utplassering.stord@akersolutions.com så snart som mulig, så registrerer vi dem hos Ankomstsenteret.${ref}${sig}`],
   'skole-avslatt':[`Utplassering ${lt}, ${u} – svar`,`${hei(r.kontakt?.navn)}\n\nVi har dessverre ikke mulighet til å ta imot ${n} elever fra ${lt} i ${u} (${p}).${arsak?`\n\nÅrsak: ${arsak.replace(' (innvilges sjelden)','')}.`:''}\n\n${/Én dag/.test(arsak)?'Vi tar gjerne imot en ny forespørsel om sammenhengende uker.':'Ta gjerne kontakt igjen ved en senere anledning.'}${ref}${sig}`]};
  const [emne,tekst]=M[key];return{emne,tekst,til:key.startsWith('skole')?`${r.kontakt?.navn||'Kontaktperson på skolen'}${r.kontakt?.epost?' <'+r.kontakt.epost+'>':''}`:(a?`${a.kontakt||'Kontaktperson avklares'}${a.epost?' <'+a.epost+'>':' (e-post avklares)'} – ${avdNavn(l.avdId)}`:''),adr:key.startsWith('skole')?(r.kontakt?.epost||''):(a?.epost||'')}}
 const sentDate=(r,key,li)=>{if(key.startsWith('skole'))return(r.sendt||{})[key];const l=r.avd[+li];return l?l[key==='henvendelse'?'henvendt':key]:null};
@@ -814,6 +858,13 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
  if(a==='kskole'){ui.kSkole=d.k;if(ui.kF.linje&&!ui.kF.linje.startsWith(d.k+'|')&&d.k!=='alle')ui.kF.linje='';return refresh()}
  if(a==='kfnull'){ui.kF={fag:'',avd:'',linje:''};return refresh()}
  if(a==='copyv'){copyText(d.v);return}
+ if(a==='psone'||a==='psall'){const r=getReq(sheet.id);if(!r)return;const el=psElever(r);if(typeof DecompressionStream==='undefined')return toast('Nettleseren er for gammel til å lage Word-filer. Bruk Chrome, Edge eller nyere Safari.');
+  b.disabled=true;const old=b.textContent;b.textContent='Lager …';
+  try{if(a==='psone'){const i=+d.i;const ok=await lagreFil(psFilnavn(r,el[i],i),await psDocx(r,el[i]));if(ok)toast('Personalskjema lagret')}
+   else{const filer=[];for(let i=0;i<el.length;i++){filer.push({name:psFilnavn(r,el[i],i),data:new Uint8Array(await (await psDocx(r,el[i])).arrayBuffer())})}
+    const ok=await lagreFil(`Personalskjema ${r.id}.zip`,zipStore(filer));if(ok)toast(el.length+' personalskjema lagret i zip')}}
+  catch(e){toast('Kunne ikke lage personalskjema: '+(e&&e.message||e))}
+  finally{b.disabled=false;b.textContent=old}return}
  if(a==='kgo'){ui.kSel={t:'avd',k:d.id};if(location.hash==='#koblinger')refresh();else location.hash='#koblinger';return}
  if(a==='kedit')return openSheet({type:'kob',id:d.id});
  if(a==='lfedit')return openSheet({type:'lf',k:d.k});

@@ -308,6 +308,9 @@ const FRA_ADMIN=!!L.data;
 const KART=window.UTPL_KART&&window.UTPL_KART.punkter?window.UTPL_KART:null;
 const kartListe=v=>{const a=Array.isArray(v)?v:String(v??'').split(/[\s,;]+/);const out=[];for(const t of a){const n=String(t??'').trim().toUpperCase();if(n&&!out.includes(n)&&n.length<6)out.push(n)}return out};
 const kartNavn=n=>KART&&KART.punkter[n]?KART.punkter[n][2]:'';
+/* Sted er valgfritt når kartnummer finnes – da vises bygget fra kartet. */
+const stedKart=k=>(k||[]).length?'Bygg '+k.map(n=>kartNavn(n)?n+' – '+kartNavn(n):n).join(', '):'';
+const stedTxt=x=>x?(x.sted||stedKart(x.kart)):'';
 /* Hele områdekartet med ring rundt avdelingen (oransje) og oppmøtestedet (mørk, stiplet). */
 function kartSvg(avd,oppm){if(!KART)return'';const W=KART.w,H=KART.h,pt=n=>{const p=KART.punkter[n];return p?[p[0]*W/100,p[1]*H/100]:null};
  const ring=[...kartListe(avd).map(n=>[n,pt(n),'a']),...kartListe(oppm).filter(n=>!kartListe(avd).includes(n)).map(n=>[n,pt(n),'o'])].filter(x=>x[1]);
@@ -362,7 +365,7 @@ function mangler(e,i){const m=[];
  if(!F.sted)m.push('oppmøtested (Ankomstsenteret)');
  if(!F.ringNavn||!F.ringTlf)m.push('hvem eleven ringer hvis ingen møter');
  if(!i.a||!i.avdNavn)m.push('avdeling');else{
-  if(!i.sted)m.push('sted for avdelingen');
+  if(!stedTxt(i))m.push('sted eller kartnummer for avdelingen');
   if(KART&&!i.kart.length)m.push('kartnummer for avdelingen (da blir det ingen kartside)');
   if(KART&&i.kart.some(n=>!KART.punkter[n]))m.push('kartnummer som ikke finnes på kartet: '+i.kart.filter(n=>!KART.punkter[n]).join(', '));
   if(!i.kontakt)m.push('kontaktperson');
@@ -389,7 +392,7 @@ function ark(e,i){
   <div class="box hl"><div class="k">Første dag</div><div class="v">${okDato(i.dag1)?esc(langDato(i.dag1)):M('dato')}<br>${tidTxt}</div><div class="s">Møt opp på <b>Ankomstsenteret</b><br>${v(F.sted,'sted')}</div></div>
   <div class="box hl"><div class="k">Hvis ingen møter deg</div><div class="v">Ring ${v(F.ringNavn,'hvem')}</div><div class="s">Tlf. ${v(F.ringTlf)}</div></div>
   <div class="box"><div class="k">Skolen din</div><div class="v">${v(R.laerer.navn,'lærer')}</div><div class="s">Tlf. ${v(R.laerer.tlf)}<br>${esc([R.kort||R.skole,linjeTxt()].filter(Boolean).join(', '))}</div></div>
-  <div class="box"><div class="k">Avdelingen din</div><div class="v">${v(i.avdNavn)}</div><div class="s">${v(i.sted,'sted')}</div></div>
+  <div class="box"><div class="k">Avdelingen din</div><div class="v">${v(i.avdNavn)}</div><div class="s">${v(stedTxt(i),'sted')}</div></div>
   <div class="box"><div class="k">Kontaktperson</div><div class="v">${v(i.kontakt)}</div><div class="s">Tlf. ${v(i.tlf)}</div></div>
   <div class="box"><div class="k">Blir du syk eller forsinket</div><div class="s" style="margin:0">Ring kontaktpersonen din før arbeidstid, og gi beskjed til skolen.</div></div>
  </section>
@@ -441,7 +444,7 @@ function merkFelt(){
  $$('.elev').forEach(el=>{const e=E.find(x=>x.key===el.dataset.k);if(!e)return;const i=info(e);
   el.querySelector('[data-e=navn]').classList.toggle('miss',!e.navn.trim());el.querySelector('[data-e=ak]').classList.toggle('miss',!i.a);
   const f=el.querySelector('.from');const mt=t=>`<b style="color:var(--err)">${t} mangler</b>`;
-  if(f)f.innerHTML=i.a?`${i.kontakt?esc(i.kontakt):mt('kontaktperson')} · ${i.tlf?esc(i.tlf):mt('telefon')} · ${i.sted?esc(i.sted):mt('sted')}`:''});
+  if(f)f.innerHTML=i.a?`${i.kontakt?esc(i.kontakt):mt('kontaktperson')} · ${i.tlf?esc(i.tlf):mt('telefon')} · ${stedTxt(i)?esc(stedTxt(i)):mt('sted')}`:''});
  if(!FRA_ADMIN&&E.length){const tom=s=>{const e=$(s);return e&&!e.value.trim()};
   ['#forHand [data-r=id]','#forHand [data-r=fra]','#forHand [data-r=til]','#forHand [data-r=tid]','[data-l=navn]','[data-l=tlf]','[data-l=epost]','[data-f=sted]','[data-f=ringNavn]','[data-f=ringTlf]','#formsFri'].forEach(s=>{const e=$(s);if(e)e.classList.toggle('miss',tom(s))})}}
 
@@ -454,7 +457,7 @@ function tegnSum(){
   ['Oppmøtested',v(F.sted)],['Ring hvis ingen møter',F.ringNavn&&F.ringTlf?esc(F.ringNavn+', '+F.ringTlf):mt()],
   ['Elevens skjema (F)',FORMS&&/^https:\/\//.test(FORMS)?'Forms-lenke er med':mt('Forms-lenke mangler')]];
  $('#sumDl').innerHTML=rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
- $('#avdListe').innerHTML=A.length?A.map(a=>`<li><b>${esc(avdNavn(a)||'(uten navn)')}</b> <span class="cnt" data-cnt="${a.key}"></span><div class="m">${a.kontakt?esc(a.kontakt):mt('kontakt mangler')} · ${a.tlf?esc(a.tlf):mt('tlf mangler')} · ${a.sted?esc(a.sted):mt('sted mangler')}</div></li>`).join(''):'<li>Ingen avdeling har sagt ja i lenken.</li>';
+ $('#avdListe').innerHTML=A.length?A.map(a=>`<li><b>${esc(avdNavn(a)||'(uten navn)')}</b> <span class="cnt" data-cnt="${a.key}"></span><div class="m">${a.kontakt?esc(a.kontakt):mt('kontakt mangler')} · ${a.tlf?esc(a.tlf):mt('tlf mangler')} · ${stedTxt(a)?esc(stedTxt(a)):mt('sted mangler')}</div></li>`).join(''):'<li>Ingen avdeling har sagt ja i lenken.</li>';
  $('[data-r=dag1]').value=R.dag1;$('[data-r=tid]').value=R.tid}
 
 /* ====== For hånd ====== */

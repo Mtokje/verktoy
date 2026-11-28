@@ -121,6 +121,7 @@ textarea{min-height:120px;line-height:1.45}
 .tri[data-s="2"]{border:2px dashed #081E32;font-weight:600}
 :root[data-theme=dark] .tri[data-s="1"]{background:#A9E0FF;color:#081E32}
 .forslag{background:var(--soft);border-radius:var(--r);padding:10px 12px;margin:10px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.kart{display:block;width:100%;height:auto;background:#dcf0fa;border:1px solid var(--line);border-radius:var(--r)}.kartlite{margin-top:6px;max-width:320px}.kartvelg{margin:0 0 12px}.kartvelg .kart{cursor:crosshair}
 .pslist{list-style:none;margin:0 0 10px;padding:0}.pslist li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line,#ddd)}.pslist li span{min-width:0;overflow-wrap:anywhere}
 .mailrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap}
 .mailrow:first-of-type{border-top:0}
@@ -369,6 +370,23 @@ const progTxt=r=>{const{b,res}=cnt(r);return`<b>${b} av ${+r.antall||0} bekrefte
 /* ---------- Forms-lenke, infopakke-lenke og lister (v1.0) ---------- */
 const PH=['ID','AVDELING','SKOLE','LINJE','PERIODE'];
 const INFOPAKKE_URL='https://mtokje.github.io/verktoy/utplassering/infopakke/#p=';
+/* ---------- områdekart (grunnlagsdokumentet 3.7) ----------
+   Samme data som utplassering/kart/kart.js i repoet. Bildet ligger ved siden av siden (kart/omradekart.jpg). */
+const KART={"bilde": "omradekart.jpg", "w": 1600, "h": 1513, "punkter": {"1": [44.1, 83.78, "Bleikjehaugen – kontor"], "3": [26.88, 80.06, "Velferdsbygget – opplæring og konferanse"], "4": [37.71, 74.74, "Prefab struktur"], "5": [22.84, 56.8, "Prefab rør"], "6": [54.02, 76.81, "Malerhall"], "7": [77.05, 63.42, "Garderobe vest"], "8": [36.93, 80.81, "Industrimuseet"], "9": [25.31, 69.5, "Brennehall"], "10": [69.2, 65.36, "Prosjektkontor"], "11": [46.93, 73.0, "Tools & equipment"], "12": [51.45, 61.36, "Prosjektkontor"], "13": [79.22, 62.82, "HMS & bedriftshelsetjeneste"], "14": [36.39, 65.13, "Lagerhall"], "15": [29.87, 53.8, "Sentrallager"], "16": [20.75, 55.76, "Opplæringsverksted – rør og stål"], "20": [73.13, 63.84, "Prosjektkontor"], "21": [23.28, 72.91, "Ankomstsenter"], "22": [47.69, 69.53, "Produksjonskontor"], "23": [27.92, 56.16, "Høykapasitetslager"], "24": [55.27, 66.56, "Sammenstillingshall – Stordhall"], "26": [34.77, 66.33, "Malerhall"], "27": [84.16, 60.78, "Utlånsbua"], "28": [32.21, 72.6, "Prefab struktur"], "29": [78.05, 59.89, "Vedlikeholdsverksted"], "31": [22.21, 65.36, "Tungtransport"], "32": [26.32, 63.4, "Produksjonskontor"], "33": [24.22, 60.82, "Prefab rør"], "34": [20.48, 61.18, "Malerhall"], "36": [71.05, 28.64, "Demoleringskontor"], "38": [45.32, 79.93, "Bryterstasjon"], "39": [20.02, 64.82, "Produksjonskontor"], "40": [66.16, 27.19, "Renseanlegg"], "41": [79.2, 58.69, "Hovedvakt"], "42": [10.23, 61.76, "Opplæringssenter"], "43": [32.25, 51.84, "Kjemikalielager"], "45": [13.26, 60.33, "Opplæringsmodul MK06"], "47": [77.9, 55.4, "Bussterminal"], "50": [67.79, 27.12, "Lagerhall"], "52": [24.33, 64.78, "Testhall"], "53": [69.75, 31.76, "Lagerhall"], "54": [70.15, 35.04, "Vedlikeholdshall"], "58": [25.57, 53.49, "Lagerhall"], "59": [50.9, 64.11, "Lagerhall"], "60": [41.79, 80.07, "Tunell"], "61B": [78.49, 66.25, "Boligrigg Løvly B"], "62": [55.44, 61.84, "Lagerhall"], "63": [63.42, 76.38, "Malerhall"], "63A": [81.55, 67.56, "Boligrigg Løvly A"], "64": [62.02, 78.64, "Malerhall"], "65": [58.47, 82.96, "Spiserigg"], "66": [65.95, 69.71, "Prefab isolasjon"], "67": [76.55, 54.42, "Lagerhall"], "68": [60.46, 80.96, "Lagerhall maling"], "71": [67.27, 68.38, "Lagerhall isolasjon"], "72": [34.03, 79.36, "Fjellhallen"], "73": [26.87, 52.82, "Lagerhall"], "74": [24.29, 53.91, "Lagerhall"], "75": [71.81, 65.09, "Trappetårn"], "76": [71.43, 36.11, "Kontor"], "77": [55.92, 83.93, "Lagerhall"], "78": [19.22, 59.44, "NDT- og materialteknisk laboratorium"], "81": [12.14, 58.78, "Opplæringsverksted – maling"], "82": [13.05, 57.56, "Opplæringsverksted – isolasjon"], "83": [73.49, 43.98, "Lagerhall"], "84": [74.87, 44.47, "Lagerhall"], "85": [76.45, 43.62, "Lagerhall"], "86": [17.46, 53.67, "Lagerhall"], "87": [14.14, 54.47, "Lagerhall"], "88": [19.31, 55.76, "Opplæringsverksted – elektro"], "89": [15.92, 57.62, "Lagerhall"], "90": [17.94, 58.73, "Lagerhall"], "91": [36.62, 69.98, "Lagerhall"], "92": [31.87, 62.38, "Lagerhall"], "104": [78.84, 44.69, "Kontor"], "110": [39.68, 70.24, "Provisorisk gass"], "111": [40.17, 67.67, "Provisorisk elektro"], "112": [70.59, 63.44, "Prosjektkontor"], "116": [18.72, 66.32, "Vaktbod"], "121": [92.04, 35.58, "Kantine Eldøy"], "122": [74.43, 61.93, "Prosjektkontor"], "123": [75.68, 62.39, "Prosjektkontor"], "124": [66.42, 71.7, "Prosjektkontor"], "125": [64.33, 71.57, "Prosjektkontor"], "131": [64.85, 74.69, "Prosjektkontor"], "132": [63.45, 73.71, "Prosjektkontor"], "208": [5.02, 69.57, "Fritidshus"], "224": [6.46, 64.25, "Akerhus resepsjon/kantine"], "225": [8.17, 65.13, "Akerhus leir"]}};
+const KART_BILDE='kart/omradekart.jpg';
+const kartListe=v=>{const a=Array.isArray(v)?v:String(v??'').split(/[\s,;]+/);const out=[];for(const t of a){const n=String(t).trim().toUpperCase();if(n&&!out.includes(n))out.push(n)}return out};
+const kartNavn=n=>KART.punkter[n]?`${n} ${KART.punkter[n][2]}`:n;
+const kartPx=n=>{const p=KART.punkter[n];return p?[p[0]*KART.w/100,p[1]*KART.h/100]:null};
+/* SVG-utsnitt av kartet med ring rundt numrene. full=true viser hele kartet (for å velge ved å trykke). */
+function kartSvg(nrs,o={}){const W=KART.w,H=KART.h;const pts=kartListe(nrs).map(n=>[n,kartPx(n)]).filter(x=>x[1]);
+ let vx=0,vy=0,vw=W,vh=H;
+ if(!o.full&&pts.length){const xs=pts.map(p=>p[1][0]),ys=pts.map(p=>p[1][1]);const pad=150,asp=o.asp||1.5;
+  let x0=Math.min(...xs)-pad,x1=Math.max(...xs)+pad,y0=Math.min(...ys)-pad,y1=Math.max(...ys)+pad;let w=Math.max(x1-x0,420),h=Math.max(y1-y0,280);
+  if(w/h<asp)w=h*asp;else h=w/asp;w=Math.min(w,W);h=Math.min(h,H);const cx=(x0+x1)/2,cy=(y0+y1)/2;vx=Math.max(0,Math.min(W-w,cx-w/2));vy=Math.max(0,Math.min(H-h,cy-h/2));vw=w;vh=h}
+ const r=Math.max(22,vw/28);
+ return`<svg class="kart${o.full?' full':''}" viewBox="${vx.toFixed(0)} ${vy.toFixed(0)} ${vw.toFixed(0)} ${vh.toFixed(0)}" style="aspect-ratio:${vw.toFixed(0)}/${vh.toFixed(0)}" role="img" aria-label="Områdekart${pts.length?' med '+esc(pts.map(p=>p[0]).join(', ')):''}"${o.velg?' data-kartvelg="1"':''}>
+  <image href="${KART_BILDE}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none"/>
+  ${pts.map(([n,[x,y]],i)=>`<circle cx="${x.toFixed(1)}" cy="${(y+6).toFixed(1)}" r="${r.toFixed(1)}" fill="none" stroke="${o.farger?.[n]||'#E8590C'}" stroke-width="${(r/4.5).toFixed(1)}"/>`).join('')}</svg>`}
 /* ---------- personalskjema (grunnlagsdokumentet 4.5) ----------
    Akers mal «Registration form personnel», med plassholdere {{ETTERNAVN}} osv. lagt inn der admin fyller ut.
    Felt admin ikke kan fylle, står med XX i malen. Ingen personopplysninger utover elevnavn går inn. */
@@ -416,8 +434,8 @@ function rensk(o){if(Array.isArray(o))return o.map(rensk).filter(v=>v!==undefine
 function b64url(str){const b=new TextEncoder().encode(str);let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function infopakkeData(r){const c=cfg();const sk=skole(r.skole);
  const a=(r.avd||[]).filter(l=>l.status==='ja').map(l=>{const x=avdBy(l.avdId);if(!x)return{navn:'(fjernet avdeling)',antall:+l.antall||0};
-  const par=x.parent?avdBy(x.parent):null;return{navn:par?par.navn:x.navn,antall:+l.antall||0,kontakt:x.kontakt,tlf:x.telefon,sted:x.sted,prosjekt:par?x.navn:undefined}});
- return rensk({v:1,r:{id:r.id,skole:r.skole,kort:sk?.kort,trinn:r.trinn,linje:r.linje,fra:r.fra,til:r.til,laerer:{navn:r.kontakt?.navn,tlf:r.kontakt?.tlf,epost:r.kontakt?.epost},elever:Array.isArray(r.elever)&&r.elever.length?r.elever.slice():undefined},a,f:c.felles||{},forms:c.forms})}
+  const par=x.parent?avdBy(x.parent):null;const kt=kartListe(x.kart).length?kartListe(x.kart):kartListe(par?.kart);return{navn:par?par.navn:x.navn,antall:+l.antall||0,kontakt:x.kontakt,tlf:x.telefon,sted:x.sted,kart:kt.length?kt:undefined,prosjekt:par?x.navn:undefined}});
+ return rensk({v:1,r:{id:r.id,skole:r.skole,kort:sk?.kort,trinn:r.trinn,linje:r.linje,fra:r.fra,til:r.til,laerer:{navn:r.kontakt?.navn,tlf:r.kontakt?.tlf,epost:r.kontakt?.epost},elever:Array.isArray(r.elever)&&r.elever.length?r.elever.slice():undefined},a,f:Object.assign({},c.felles||{},{kart:kartListe(c.felles?.kart??'21')}),forms:c.forms})}
 const infopakkeUrl=r=>INFOPAKKE_URL+b64url(JSON.stringify(infopakkeData(r)));
 function listerJs(){const c=cfg();const o={oppdatert:today(),skoler:c.skoler.filter(s=>!s.eksempel).map(s=>({id:s.id,navn:s.navn,kort:s.kort||s.navn,linjer:{Vg1:(s.linjer||{}).Vg1||[],Vg2:(s.linjer||{}).Vg2||[],Vg3:(s.linjer||{}).Vg3||[]}})),laerefag:LAEREFAG.slice()};
  return'window.UTPL_LISTER = '+JSON.stringify(o,null,2)+';\n'}
@@ -487,6 +505,7 @@ function avdCard(a){const fag=[...(a.fag||[]).map(f=>`<span class="chip">${esc(f
  <div class="r"><span>Telefon</span><span>${orAvk(a.telefon)}</span></div>
  <div class="r"><span>E-post</span><span>${orAvk(a.epost)}</span></div>
  <div class="r"><span>Sted</span><span>${orAvk(a.sted)}</span></div>
+ <div class="r"><span>Kart</span><span>${kartListe(a.kart).length?`${kartListe(a.kart).map(n=>`<span class="chip">${esc(kartNavn(n))}</span>`).join('')}<div class="kartlite">${kartSvg(a.kart)}</div>`:avk}</span></div>
  <div class="r"><span>Kapasitet</span><span>${a.kapasitet||a.kapasitet===0?esc(a.kapasitet)+' elever samtidig':avk}</span></div>
  ${c.b||c.res?`<div class="r"><span>Kommende</span><span>${c.b} bekreftet · ${c.res} reservert</span></div>`:''}`}</div>`}
 function vAvd(){
@@ -510,7 +529,7 @@ function vMer(){const f=F(),c=cfg();const nE=S.req.filter(r=>r.eksempel).length;
   ${lfLinjer().map(x=>{const f=linjeFag()[x.k];return`<div class="mailrow"><span><b>${x.t} ${esc(x.l)}</b><br><span class="kv">${f==null?'<span class="avk">ikke satt</span>':f.length?esc(f.join(', ')):'ingen av lærefagene våre'}</span></span><button class="btn sm" data-act="lfedit" data-k="${esc(x.k)}">Endre</button></div>`}).join('')}</div>
  <div class="blk"><h3>Felles oppmøteinfo</h3><p class="kv" style="margin-top:0">Gjelder alle infopakker. Følger med når du trykker «Lag infopakke».</p>
   <label class="fld"><span>Oppmøtested første dag</span><input type="text" data-ch="felles" data-k="sted" value="${esc(c.felles?.sted||'')}" placeholder="Ankomstsenteret, adresse eller veibeskrivelse"></label>
-  <div class="two"><label class="fld"><span>Standard oppmøtetid</span><input type="text" data-ch="felles" data-k="tid" value="${esc(c.felles?.tid||'')}" placeholder="f.eks. 07:00"></label><span></span></div>
+  <div class="two"><label class="fld"><span>Standard oppmøtetid</span><input type="text" data-ch="felles" data-k="tid" value="${esc(c.felles?.tid||'')}" placeholder="f.eks. 07:00"></label><label class="fld"><span>Oppmøtested på kartet (nummer)</span><input type="text" data-ch="felles" data-k="kart" value="${esc(c.felles?.kart??'21')}" placeholder="21"><small>${esc(kartListe(c.felles?.kart??'21').map(kartNavn).join(', ')||'Ingen')}</small></label></div>
   <div class="two"><label class="fld"><span>Hvem eleven ringer hvis ingen møter – navn</span><input type="text" data-ch="felles" data-k="ringNavn" value="${esc(c.felles?.ringNavn||'')}"></label><label class="fld"><span>Telefon</span><input type="tel" data-ch="felles" data-k="ringTlf" value="${esc(c.felles?.ringTlf||'')}"></label></div>
   ${['sted','tid','ringNavn','ringTlf'].some(k=>!c.felles?.[k])?`<p class="kv" style="margin:0">Felt som står tomme, vises som «mangler» på infopakken.</p>`:''}</div>
  <div class="blk"><h3>Forms-lenke til elevens tilbakemelding (del F)</h3>
@@ -637,7 +656,7 @@ function shReq(id){const r=S.req.find(x=>x.id===id);if(!r)return`<div class="sh-
   ${cand.length?`<div class="row" style="margin-top:6px"><select id="addAvd" style="flex:1 1 220px" aria-label="Velg avdeling">${cand.map(x=>opt(x.a.id,avdNavn(x.a.id)+(x.l?' – linjen er koblet':x.m?' – fag passer':''),false)).join('')}</select><button class="btn" data-act="addline">Spør avdeling</button></div>`:''}</div>
  ${(r.avd||[]).some(l=>l.status==='ja')?(()=>{const u=infopakkeUrl(r),c=cfg(),ja=(r.avd||[]).filter(l=>l.status==='ja');const m=[];
   if(!['sted','tid','ringNavn','ringTlf'].every(k=>c.felles?.[k]))m.push('felles oppmøteinfo');if(!c.forms)m.push('Forms-lenke');
-  ja.forEach(l=>{const x=avdBy(l.avdId);if(x&&!x.sted)m.push('sted for '+avdNavn(l.avdId))});
+  ja.forEach(l=>{const x=avdBy(l.avdId);if(x&&!x.sted)m.push('sted for '+avdNavn(l.avdId));const par=x&&x.parent?avdBy(x.parent):null;if(x&&!kartListe(x.kart).length&&!kartListe(par?.kart).length)m.push('kartnummer for '+avdNavn(l.avdId))});
   return`<div class="blk"><h3>Infopakke</h3><p class="kv" style="margin-top:0">Åpner infopakke-siden med forespørselen og avdelingene som har sagt ja (${ja.length}). ${r.elever&&r.elever.length?`Elevnavnene (${r.elever.length}) følger med og står ferdig utfylt.`:'Elevnavn skrives inn der.'} Infopakke-siden lagrer ingenting.</p>
   ${m.length?`<p class="kv" style="margin:0 0 10px">Mangler i admin: ${m.map(esc).join(', ')}. Vises som «mangler» på arket.</p>`:''}
   <div class="row"><a class="btn pri" href="${esc(u)}" target="_blank" rel="noopener">Lag infopakke</a><button class="btn sm" data-act="copyv" data-v="${esc(u)}">Kopier lenke</button></div></div>`})():''}
@@ -772,16 +791,20 @@ function shAvd(id,parent){const a=id?avdBy(id):{navn:'',fag:[],usikre:[],linjer:
  <div class="blk"><h3>Kontakt og kapasitet</h3><label class="fld"><span>Kontaktperson</span><input type="text" id="a-kontakt" value="${esc(a.kontakt||'')}"></label>
  <div class="two"><label class="fld"><span>Telefon</span><input type="tel" id="a-telefon" value="${esc(a.telefon||'')}"></label><label class="fld"><span>E-post</span><input type="email" id="a-epost" value="${esc(a.epost||'')}"></label></div>
  <label class="fld"><span>Sted</span><input type="text" id="a-sted" value="${esc(a.sted||'')}" placeholder="Hvor avdelingen ligger og hvordan man finner fram"><small>Vises i infopakken.</small></label>
+ <label class="fld"><span>Kart (nummer på områdekartet)</span><input type="text" id="a-kart" value="${esc(kartListe(a.kart).join(', '))}" placeholder="f.eks. 5, 33" autocomplete="off"><small>Skriv nummeret, eller trykk på kartet for å velge og fjerne. Vises med ring rundt i infopakken.</small></label>
+ <div id="a-kartnavn" class="kv" style="margin:-4px 0 8px">${kartListe(a.kart).map(n=>esc(kartNavn(n))).join(' · ')}</div>
+ <div class="kartvelg" id="a-kartsvg">${kartSvg(a.kart,{full:true,velg:true})}</div>
  <div class="two"><label class="fld"><span>Kapasitet (elever samtidig)</span><input type="number" min="0" id="a-kap" value="${esc(a.kapasitet??'')}"><small>Tomt = avklares</small></label></div></div>`}
  <div id="aerr" class="note warn" hidden></div>
  <button class="btn pri" type="button" data-act="saveavd" style="width:100%">Lagre</button>
  ${id&&!a.gruppe?`<button type="button" class="btn dan" style="margin-top:14px" data-act="delavd" data-id="${esc(id)}">Fjern ${isP?'prosjektet':'avdelingen'}</button><div id="delAConf"></div>`:''}</form>`}
 function saveAvd(id,parent){const a=id?clone(avdBy(id)):{id:null,parent:parent||null,rek:99};const g=x=>$('#a-'+x)?.value.trim()??'';
- if(markErr('a-',g('navn')?[]:[['navn','Skriv inn et navn']],'#aerr'))return
+ const ukjentKart=$('#a-kart')?kartListe(g('kart')).filter(n=>!KART.punkter[n]):[];
+ if(markErr('a-',[...(g('navn')?[]:[['navn','Skriv inn et navn']]),...(ukjentKart.length?[['kart','Finnes ikke på kartet: '+ukjentKart.join(', ')]]:[])],'#aerr'))return
  a.navn=g('navn');a.merknad=g('merknad');
  if(!a.gruppe){a.fag=[];a.usikre=[];document.querySelectorAll('.tri').forEach(b=>{if(b.dataset.s==='1')a.fag.push(b.dataset.f);if(b.dataset.s==='2')a.usikre.push(b.dataset.f)});
   g('andre').split(',').map(s=>s.trim()).filter(Boolean).forEach(s=>s.endsWith('?')?a.usikre.push(s.slice(0,-1).trim()):a.fag.push(s));
-  delete a.linjer;a.kontakt=g('kontakt');a.telefon=g('telefon');a.epost=g('epost');a.sted=g('sted');a.kapasitet=g('kap')===''?null:+g('kap')}
+  delete a.linjer;a.kontakt=g('kontakt');a.telefon=g('telefon');a.epost=g('epost');a.sted=g('sted');a.kart=kartListe(g('kart')).filter(n=>KART.punkter[n]);a.kapasitet=g('kap')===''?null:+g('kap')}
  if(!a.id){let base=a.navn.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ø/g,'o').replace(/æ/g,'ae').replace(/å/g,'a').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'avd';let x=base,i=2;while(avdBy(x))x=base+'-'+i++;a.id=x}
  upAvd(a);closeSheet();toast('Lagret')}
 
@@ -834,6 +857,12 @@ function openSheet(s){sheet=s;$('#sheet').hidden=false;document.body.classList.a
 function closeSheet(){sheet=null;$('#sheet').hidden=true;document.body.classList.remove('noscroll');$('#panel').innerHTML=''}
 
 /* ---------- hendelser ---------- */
+/* Velg kartnummer ved å trykke på kartet (avdelingsarket) */
+function kartOppdater(){const i=$('#a-kart');if(!i)return;const l=kartListe(i.value);$('#a-kartsvg').innerHTML=kartSvg(l,{full:true,velg:true});$('#a-kartnavn').textContent=l.map(kartNavn).join(' · ')}
+document.addEventListener('click',e=>{const sv=e.target.closest('svg[data-kartvelg]');if(!sv)return;const pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(sv.getScreenCTM().inverse());
+ let best=null;for(const n of Object.keys(KART.punkter)){const[x,y]=kartPx(n);const dd=Math.hypot(x-q.x,y-q.y);if(dd<45&&(!best||dd<best[1]))best=[n,dd]}
+ if(!best)return toast('Trykk på et nummer på kartet');const i=$('#a-kart');const l=kartListe(i.value);const k=l.indexOf(best[0]);if(k<0)l.push(best[0]);else l.splice(k,1);i.value=l.join(', ');kartOppdater()});
+document.addEventListener('input',e=>{if(e.target.id==='a-kart')kartOppdater()});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const d=b.dataset,a=d.act;
  if(a==='close')return closeSheet();
  if(a==='savereq')return saveReqForm(sheet.id);

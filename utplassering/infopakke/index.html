@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300;6..72,400&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="../lister.js"></script>
+<script src="../kart/kart.js"></script>
 <style>
 /* Del D – infopakke. Grunnlagsdokumentet v1.0. Designprofil «A · Himmel» (prosjektdokumentet «Designprofil utplassering»).
    Data kommer i lenken fra admin («Lag infopakke», #p=). Siden lagrer ingenting.
@@ -104,6 +105,15 @@ a{color:var(--ink);text-underline-offset:3px}
 .ark .box .v{font-weight:600;font-size:10.2pt;line-height:1.3}
 .ark .box .s{font-size:8.8pt;color:#2A3B4C;margin-top:.4mm}
 .ark .mangler{display:inline-block;background:#FCE9E7;color:#B3261E;border:.3mm solid #B3261E;padding:0 1.4mm;font-weight:700;font-size:8pt;text-transform:uppercase;letter-spacing:.03em}
+.ark.bak{border-top:6mm solid #D8F0FA}
+.ark .b-kart svg{display:block;width:100%;height:auto;border:.3mm solid #B9CCDA}
+.ark .b-leg{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+.ark .b-leg>div{border-top:.35mm solid #081E32;background:#ECF9FF;padding:2.2mm 3mm 2.6mm}
+.ark .b-leg .k{font-size:7.6pt;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#4A5A68;margin-bottom:.6mm}
+.ark .b-leg .v{font-weight:600;font-size:10.2pt;line-height:1.3}
+.ark .b-leg .s{font-size:8.8pt;color:#2A3B4C;margin-top:.4mm}
+.ark .kr{display:inline-block;width:3.4mm;height:3.4mm;border-radius:50%;vertical-align:-.6mm;margin-right:1.4mm;box-sizing:border-box}
+.ark .kr.ka{border:.9mm solid #FF9900}.ark .kr.ko{border:.7mm dashed #081E32}
 .ark .a-intro{font-size:9.8pt}
 .ark .a-intro b{font:400 13pt/1.25 Newsreader,Georgia,serif;display:block;margin-bottom:.8mm}
 .ark .a-txt{display:grid;grid-template-columns:1.25fr 1fr;gap:5mm}
@@ -134,6 +144,7 @@ a{color:var(--ink);text-underline-offset:3px}
  .wrap,.cols{display:block;padding:0;margin:0;max-width:none}
  .arkwrap{zoom:1!important;box-shadow:none;margin:0}
  .arkwrap+.arkwrap .ark{break-before:page}
+ .ark.bak{break-before:page;border-top:0!important;margin-top:0!important}
  body.en .arkwrap:not(.valgt){display:none!important}
  #innst{display:none!important}
 }
@@ -293,16 +304,31 @@ function lesLenke(h){
 const L=lesLenke(location.hash);
 const FRA_ADMIN=!!L.data;
 
+/* ====== Områdekart (../kart/kart.js, grunnlagsdokumentet 3.7) ====== */
+const KART=window.UTPL_KART&&window.UTPL_KART.punkter?window.UTPL_KART:null;
+const kartListe=v=>{const a=Array.isArray(v)?v:String(v??'').split(/[\s,;]+/);const out=[];for(const t of a){const n=String(t??'').trim().toUpperCase();if(n&&!out.includes(n)&&n.length<6)out.push(n)}return out};
+const kartNavn=n=>KART&&KART.punkter[n]?KART.punkter[n][2]:'';
+/* Hele områdekartet med ring rundt avdelingen (oransje) og oppmøtestedet (mørk, stiplet). */
+function kartSvg(avd,oppm){if(!KART)return'';const W=KART.w,H=KART.h,pt=n=>{const p=KART.punkter[n];return p?[p[0]*W/100,p[1]*H/100]:null};
+ const ring=[...kartListe(avd).map(n=>[n,pt(n),'a']),...kartListe(oppm).filter(n=>!kartListe(avd).includes(n)).map(n=>[n,pt(n),'o'])].filter(x=>x[1]);
+ if(!ring.some(x=>x[2]==='a'))return'';const r=44;
+ const lbl=(x,y,t,col)=>{const w=t.length*16.5+24,lx=Math.min(W-w-6,x+r+8),ly=Math.max(30,y-r);return`<g><rect x="${lx}" y="${ly-24}" width="${w}" height="34" rx="4" fill="#fff" stroke="${col}" stroke-width="3"/><text x="${lx+11}" y="${ly}" font-family="Schibsted Grotesk,Arial,sans-serif" font-size="24" font-weight="700" fill="#081E32">${esc(t)}</text></g>`};
+ const aFirst=ring.find(x=>x[2]==='a'),oFirst=ring.find(x=>x[2]==='o');
+ return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Områdekart med avdelingen og oppmøtestedet markert">
+  <image href="../kart/${esc(KART.bilde)}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none"/>
+  ${ring.map(([n,[x,y],t])=>`<circle cx="${x.toFixed(1)}" cy="${(y+6).toFixed(1)}" r="${r}" fill="none" stroke="${t==='a'?'#FF9900':'#081E32'}" stroke-width="${t==='a'?12:9}"${t==='o'?' stroke-dasharray="20 12"':''}/>`).join('')}
+  ${lbl(aFirst[1][0],aFirst[1][1],'Avdelingen din','#FF9900')}${oFirst?lbl(oFirst[1][0],oFirst[1][1],'Oppmøte første dag','#081E32'):''}</svg>`}
+
 /* ====== Arbeidsdata (kun i minnet) ====== */
 let R,A,F,FORMS;
 if(FRA_ADMIN){const d=L.data,r=d.r||{},l=r.laerer||{},f=d.f||{};
  R={id:str(r.id),skole:str(r.skole),kort:str(r.kort),trinn:str(r.trinn),linje:str(r.linje),fra:str(r.fra),til:str(r.til),dag1:str(r.fra),tid:str(f.tid),
     laerer:{navn:str(l.navn),tlf:str(l.tlf),epost:str(l.epost)}};
- A=(Array.isArray(d.a)?d.a:[]).map(a=>({key:uid(),navn:str(a.navn),antall:Math.max(0,parseInt(a.antall,10)||0),kontakt:str(a.kontakt),tlf:str(a.tlf),sted:str(a.sted),prosjekt:str(a.prosjekt)}));
- F={sted:str(f.sted),tid:str(f.tid),ringNavn:str(f.ringNavn),ringTlf:str(f.ringTlf)};FORMS=str(d.forms);
+ A=(Array.isArray(d.a)?d.a:[]).map(a=>({key:uid(),navn:str(a.navn),antall:Math.max(0,parseInt(a.antall,10)||0),kontakt:str(a.kontakt),tlf:str(a.tlf),sted:str(a.sted),prosjekt:str(a.prosjekt),kart:kartListe(a.kart)}));
+ F={sted:str(f.sted),tid:str(f.tid),ringNavn:str(f.ringNavn),ringTlf:str(f.ringTlf),kart:Array.isArray(f.kart)?kartListe(f.kart):['21']};FORMS=str(d.forms);
 }else{
  R={id:'',skole:'',kort:'',trinn:'Vg1',linje:'',fra:'',til:'',dag1:'',tid:'',laerer:{navn:'',tlf:'',epost:''},skoleId:SKOLER[0]?SKOLER[0].id:'annen',skoleFri:'',linjeSel:'',linjeFri:''};
- A=[{key:uid(),navn:'',antall:0,kontakt:'',tlf:'',sted:'',prosjekt:''}];F={sted:'',tid:'',ringNavn:'',ringTlf:''};FORMS='';
+ A=[{key:uid(),navn:'',antall:0,kontakt:'',tlf:'',sted:'',prosjekt:'',kart:[]}];F={sted:'',tid:'',ringNavn:'',ringTlf:'',kart:['21']};FORMS='';
 }
 let E=[];
 const nyElev=(navn,ak)=>({key:uid(),navn:navn||'',ak:ak??(A[0]?A[0].key:''),kontakt:'',tlf:'',sted:'',fra:'',til:'',dag1:'',tid:''});
@@ -315,7 +341,7 @@ const linjeTxt=()=>[R.trinn,R.linje].filter(Boolean).join(' ');
 const avdNavn=a=>!a?'':(a.prosjekt?(a.navn?a.navn+': ':'Prosjekt: ')+a.prosjekt:a.navn);
 const avdAv=e=>A.find(a=>a.key===e.ak);
 function info(e){const a=avdAv(e);
- return{a,avdNavn:avdNavn(a),kontakt:e.kontakt.trim()||(a?a.kontakt:''),tlf:e.tlf.trim()||(a?a.tlf:''),sted:e.sted.trim()||(a?a.sted:''),
+ return{a,avdNavn:avdNavn(a),kontakt:e.kontakt.trim()||(a?a.kontakt:''),tlf:e.tlf.trim()||(a?a.tlf:''),sted:e.sted.trim()||(a?a.sted:''),kart:a?kartListe(a.kart):[],
   fra:e.fra||R.fra,til:e.til||R.til,dag1:e.dag1||R.dag1||e.fra||R.fra,tid:e.tid||R.tid||F.tid}}
 function eUrl(){return /^https?:$/.test(location.protocol)?new URL('../tilbakemelding/',location.href).href:E_FAST}
 function eLenke(e,i){const o={v:1,id:R.id,n:e.navn.trim(),a:i.avdNavn,k:i.kontakt,f:i.fra,t:i.til,s:R.kort||R.skole,l:linjeTxt(),e:R.laerer.epost};
@@ -337,6 +363,7 @@ function mangler(e,i){const m=[];
  if(!F.ringNavn||!F.ringTlf)m.push('hvem eleven ringer hvis ingen møter');
  if(!i.a||!i.avdNavn)m.push('avdeling');else{
   if(!i.sted)m.push('sted for avdelingen');
+  if(KART&&!i.kart.length)m.push('kartnummer for avdelingen (da blir det ingen kartside)');
   if(!i.kontakt)m.push('kontaktperson');
   if(!i.tlf)m.push('telefon til kontaktperson')}
  if(!R.laerer.navn)m.push('lærerens navn');
@@ -380,6 +407,21 @@ function ark(e,i){
  <footer class="a-foot"><span>Spørsmål om utplasseringen: Stord Academy, ${ACADEMY}</span><span>Ref. ${esc(R.id||'–')}</span></footer>
 </article>`}
 
+/* Baksiden: stort kart (grunnlagsdokumentet del D). Lages bare når avdelingen har kartnummer. */
+function bak(e,i){const k=kartSvg(i.kart,F.kart);if(!k)return'';const v=(x,t)=>x?esc(x):M(t);const navn=e.navn.trim();
+ const bygg=i.kart.map(n=>kartNavn(n)?`${n} ${kartNavn(n)}`:n);const opp=F.kart.filter(n=>!i.kart.includes(n));
+ return `<article class="ark bak">
+ <header class="a-top"><div class="a-org"><i></i><span>Aker Solutions · Stord Yard</span><span class="a-brand">Stord Academy</span></div>
+  <div class="a-row"><div><div class="a-h">Kart over området</div><div class="a-navn">${navn?esc(navn):M('navn')}</div></div>
+  <div class="a-ref">Ref.<b>${v(R.id)}</b></div></div></header>
+ <div class="b-kart">${k}</div>
+ <section class="b-leg">
+  <div><div class="k"><i class="kr ka"></i>Avdelingen din</div><div class="v">${v(i.avdNavn)}</div><div class="s">Bygg ${esc(bygg.join(', '))}${i.sted?'<br>'+esc(i.sted):''}<br>Kontaktperson: ${v(i.kontakt)}${i.tlf?', tlf. '+esc(i.tlf):''}</div></div>
+  ${opp.length?`<div><div class="k"><i class="kr ko"></i>Oppmøte første dag</div><div class="v">${esc(opp.map(n=>kartNavn(n)||n).join(', '))}</div><div class="s">Bygg ${esc(opp.join(', '))}${F.sted?'<br>'+esc(F.sted):''}<br>${okDato(i.dag1)?esc(langDato(i.dag1)):''}${i.tid?' kl. '+esc(i.tid.replace(':','.')):''}</div></div>`:''}
+ </section>
+ <footer class="a-foot"><span>Områdekart: Aker Solutions Stord</span><span>Ref. ${esc(R.id||'–')}</span></footer>
+</article>`}
+
 /* ====== Tegn ====== */
 let rt;const tegnSnart=()=>{clearTimeout(rt);rt=setTimeout(tegn,120)};
 function tegn(){syncHand();
@@ -387,7 +429,7 @@ function tegn(){syncHand();
  if(!E.length){box.innerHTML='<div class="empty">Lim inn elevnavn for å lage arkene.</div>';$('#mangelboks').innerHTML='';tegnTelling();merkFelt();return}
  const miss=[];
  box.innerHTML=E.map((e,n)=>{const i=info(e);const m=mangler(e,i);if(m.length)miss.push([n,e,m]);
-  return `<div class="arkwrap" data-k="${e.key}">${ark(e,i)}</div><div class="arkbar ui"><button type="button" class="btn sm" data-print="${e.key}">Skriv ut / PDF – bare dette arket</button></div>`}).join('');
+  return `<div class="arkwrap" data-k="${e.key}">${ark(e,i)}${bak(e,i)}</div><div class="arkbar ui"><button type="button" class="btn sm" data-print="${e.key}">Skriv ut / PDF – bare dette arket</button></div>`}).join('');
  $('#mangelboks').innerHTML=miss.length?`<div class="missbox"><b>${miss.reduce((s,x)=>s+x[2].length,0)} felt mangler.</b> Feltene står som «mangler» på arket.${FRA_ADMIN?' Det meste rettes i admin, og så trykker du «Lag infopakke» på nytt. Elevnavn må da skrives inn igjen.':''}<ul>${miss.map(([n,e,m])=>`<li><b>Ark ${n+1}${e.navn.trim()?' ('+esc(e.navn.trim())+')':''}:</b> ${m.map(esc).join(', ')}</li>`).join('')}</ul></div>`:'<div class="okbox">Alle felt er fylt ut.</div>';
  skaler();tegnTelling();merkFelt()}
 function skaler(){const w=$('#arkene').clientWidth;const px=210*96/25.4;const z=Math.min(1,(w-4)/px);$$('.arkwrap').forEach(a=>a.style.zoom=z)}
@@ -426,6 +468,7 @@ function tegnMAvd(){$('#mAvd').innerHTML=A.map((a,n)=>`<div class="mavd" data-a=
   <div class="two"><label class="fld"><span>Kontaktperson</span><input type="text" data-af="kontakt" value="${esc(a.kontakt)}" autocomplete="off"></label>
   <label class="fld"><span>Telefon</span><input type="tel" data-af="tlf" value="${esc(a.tlf)}" autocomplete="off"></label></div>
   <label class="fld"><span>Sted / hvordan finne fram</span><input type="text" data-af="sted" value="${esc(a.sted)}" autocomplete="off"></label>
+  <label class="fld"><span>Nummer på områdekartet <span class="opt">(f.eks. 5, 33)</span></span><input type="text" data-af="kart" value="${esc((a.kart||[]).join(', '))}" autocomplete="off"></label>
   ${A.length>1?`<button type="button" class="btn sm ghost dan" data-fjernavd="${a.key}">Fjern avdeling</button>`:''}</div>`).join('');tegnTelling()}
 if(!FRA_ADMIN){
  $('#forHand').addEventListener('input',ev=>{const el=ev.target;
@@ -436,10 +479,10 @@ if(!FRA_ADMIN){
   else if(el.dataset.l)R.laerer[el.dataset.l]=el.value.trim();
   else if(el.dataset.f)F[el.dataset.f]=el.value.trim();
   else if(el.id==='formsFri')FORMS=el.value.trim();
-  else if(el.dataset.af){const a=A.find(x=>x.key===el.closest('.mavd').dataset.a);a[el.dataset.af]=el.dataset.af==='antall'?Math.max(0,parseInt(el.value,10)||0):el.value.trim();
+  else if(el.dataset.af){const a=A.find(x=>x.key===el.closest('.mavd').dataset.a);a[el.dataset.af]=el.dataset.af==='antall'?Math.max(0,parseInt(el.value,10)||0):el.dataset.af==='kart'?kartListe(el.value):el.value.trim();
    if(el.dataset.af==='navn')tegnElever()}
   tegnSnart()});
- $('#nyAvd').onclick=()=>{A.push({key:uid(),navn:'',antall:0,kontakt:'',tlf:'',sted:'',prosjekt:''});tegnMAvd();tegnElever();$$('#mAvd [data-af=navn]').pop().focus()};
+ $('#nyAvd').onclick=()=>{A.push({key:uid(),navn:'',antall:0,kontakt:'',tlf:'',sted:'',prosjekt:'',kart:[]});tegnMAvd();tegnElever();$$('#mAvd [data-af=navn]').pop().focus()};
  $('#mAvd').addEventListener('click',ev=>{const b=ev.target.closest('[data-fjernavd]');if(!b)return;A=A.filter(a=>a.key!==b.dataset.fjernavd);E.forEach(e=>{if(!A.find(a=>a.key===e.ak))e.ak=A[0]?A[0].key:''});tegnMAvd();tegnElever();tegn()});
 }else{
  $('#fraAdmin').addEventListener('input',ev=>{const el=ev.target;if(el.dataset.r){R[el.dataset.r]=el.value;tegnSum();tegnSnart()}});

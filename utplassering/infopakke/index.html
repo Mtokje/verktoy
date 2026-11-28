@@ -218,7 +218,7 @@ a{color:var(--ink);text-underline-offset:3px}
 
   <section class="sec">
     <h2><span class="num" id="elevNum">2</span>Elever</h2>
-    <p class="hint">Skriv navnene fra personalskjemaet. Elevene fordeles på avdelingene etter antall, og du kan bytte avdeling.</p>
+    <p class="hint" id="elevHint">Skriv navnene fra personalskjemaet. Elevene fordeles på avdelingene etter antall, og du kan bytte avdeling.</p>
     <label class="fld"><span>Lim inn navn, ett per linje</span><textarea id="flere" autocomplete="off" spellcheck="false" placeholder="Ola Nordmann&#10;Kari Nordmann"></textarea></label>
     <div class="row" style="margin-bottom:12px">
       <button type="button" class="btn pri" id="leggTilFlere">Legg til navnene</button>
@@ -486,8 +486,12 @@ if(FRA_ADMIN){$('#fraAdmin').hidden=false;tegnSum()}
 else{$('#forHand').hidden=false;fyllSkoler();fyllLinjer();tegnMAvd();
  if(!LISTER){$('#forHand .warn').insertAdjacentHTML('beforeend','<br>Listen over skoler kunne ikke lastes. Skriv skole og linje selv.')}}
 addEventListener('hashchange',()=>location.reload());
+/* Elevnavn fra admin (r.elever, valgfritt). Fordeles på avdelingene etter antall, som når navnene limes inn. */
+const FERDIG=FRA_ADMIN&&Array.isArray((L.data.r||{}).elever)?L.data.r.elever.filter(x=>typeof x==='string').map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean).slice(0,99):[];
+FERDIG.forEach(navn=>E.push(nyElev(navn,nesteAvd())));
+if(FERDIG.length)$('#elevHint').textContent=`Navnene (${FERDIG.length}) kom fra forespørselen i admin og er fordelt på avdelingene etter antall. Rett, flytt eller legg til ved behov.`;
 tegnElever();tegn();
-if(FRA_ADMIN)$('#flere').focus();
+if(FRA_ADMIN&&!FERDIG.length)$('#flere').focus();
 </script>
 </body>
 </html>

@@ -113,7 +113,7 @@ footer a{color:inherit}
 <form id="form" novalidate>
   <div class="privacy" role="note">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-    <span><b>Ikke skriv elevnavn eller andre opplysninger om enkeltelever.</b> Navn sendes senere i personalskjemaet, når plassene er bekreftet.</span>
+    <span><b>Elevnavn er valgfritt.</b> Vet dere hvem som skal, kan dere skrive navnene under «Antall elever». Skriv ikke andre opplysninger om elevene. Personalskjema sendes som før når plassene er bekreftet.</span>
   </div>
 
   <div id="errbox" class="errbox" role="alert" tabindex="-1" hidden></div>
@@ -139,6 +139,11 @@ footer a{color:inherit}
       <label class="lbl" for="antall">Antall elever</label>
       <div class="stepper"><button type="button" data-step="-1" aria-label="Færre elever">−</button><input type="text" inputmode="numeric" pattern="[0-9]*" id="antall" value="" placeholder="0" autocomplete="off"><button type="button" data-step="1" aria-label="Flere elever">+</button></div>
       <p class="hint" id="antallHint"></p>
+    </div>
+    <div class="q" id="q-elever">
+      <label class="fld"><span>Elevenes navn <span class="opt">(valgfritt)</span></span><textarea id="elever" rows="3" placeholder="Ett navn per linje" autocomplete="off" spellcheck="false"></textarea></label>
+      <p class="hint" style="margin-top:4px">Bare navn. Vet dere ikke ennå, kommer navnene i personalskjemaet.</p>
+      <div id="elevWarn" class="warn" role="status" hidden></div>
     </div>
   </section>
 
@@ -185,7 +190,7 @@ footer a{color:inherit}
       <label class="confirm"><input type="checkbox" id="motivert"><span>Lærer bekrefter å ha snakket med elevene, og at de er motivert for utplassering ved Aker Solutions, Stord Yard</span></label>
     </div>
     <div class="q">
-      <label class="fld"><span>Melding <span class="opt">(valgfritt)</span></span><textarea id="fritekst" placeholder="Annet vi bør vite. Ikke skriv elevnavn."></textarea></label>
+      <label class="fld"><span>Melding <span class="opt">(valgfritt)</span></span><textarea id="fritekst" placeholder="Annet vi bør vite. Ikke skriv opplysninger om elevene her."></textarea></label>
     </div>
     <button class="btn pri" type="submit">Gå videre</button>
   </section>
@@ -295,6 +300,7 @@ function sync(){
  const pv=periodeVerdi();
  $('#weeks').textContent=pv.fra&&pv.til&&pv.til>=pv.fra?ukeTxt(pv.fra,pv.til)+' · '+varighetFra(pv.fra,pv.til):'';
  const a=+$('#antall').value||0;$('#antallHint').textContent=a>8?'Mange elever på én gang kan bli fordelt på flere avdelinger, eller få delvis plass.':'';
+ const en=elevListe().length,ew=$('#elevWarn');ew.hidden=!(en&&a&&en!==a);if(!ew.hidden)ew.textContent=`Du har skrevet ${en} navn, men antall elever er ${a}. Det går fint å sende likevel – resten kan komme i personalskjemaet.`;
  save();
 }
 document.addEventListener('change',e=>{
@@ -315,7 +321,8 @@ function collect(){
   linje:sk==='annen'?$('#linjeNavn').value.trim():val('linje'),antall:+$('#antall').value||0,fra:$('#fra').value,til:$('#til').value,
   varighet:varighetFra($('#fra').value,$('#til').value),form:f,formTekst:f==='annet'?$('#formTekst').value.trim():'',
   fag:$$('input[name=fag]:checked').map(x=>x.value),kontakt:{navn:$('#knavn').value.trim(),epost:$('#kepost').value.trim(),tlf:$('#ktlf').value.trim()},
-  motivert:$('#motivert').checked,fritekst:$('#fritekst').value.trim()}}
+  motivert:$('#motivert').checked,fritekst:$('#fritekst').value.trim(),elever:elevListe()}}
+const elevListe=()=>$('#elever').value.split(/\r?\n/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);
 let state={step:'form',sid:null,sendtDato:null};
 function save(){store.set({draft:collect(),state,raw:{skoleNavn:$('#skoleNavn').value,linjeNavn:$('#linjeNavn').value,formTekst:$('#formTekst').value,datoFra:$('#fra').value,datoTil:$('#til').value}})}
 function restore(o){if(!o||!o.draft)return;const d=o.draft;
@@ -327,7 +334,7 @@ function restore(o){if(!o||!o.draft)return;const d=o.draft;
  if(d.form)setVal('form',d.form);$('#formTekst').value=o.raw?.formTekst||'';
  (d.fag||[]).forEach(f=>setVal('fag',f));
  $('#knavn').value=d.kontakt?.navn||'';$('#kepost').value=d.kontakt?.epost||'';$('#ktlf').value=d.kontakt?.tlf||'';
- $('#motivert').checked=!!d.motivert;$('#fritekst').value=d.fritekst||'';
+ $('#motivert').checked=!!d.motivert;$('#fritekst').value=d.fritekst||'';$('#elever').value=(d.elever||[]).join('\n');
  state=Object.assign(state,o.state||{});}
 
 /* ---------- Validering ---------- */
@@ -361,7 +368,7 @@ const formNavn={sammenhengende:'Sammenhengende uker',endag:'Én dag i uka over t
 const sidNy=()=>{const d=new Date();const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let r='';const b=crypto.getRandomValues(new Uint8Array(4));for(const x of b)r+=a[x%a.length];return`S-${String(d.getFullYear()).slice(2)}${pad(d.getMonth()+1)}${pad(d.getDate())}-${r}`};
 function b64url(str){const by=new TextEncoder().encode(str);let s='';for(const x of by)s+=String.fromCharCode(x);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function kode(d){
- const o={v:1,id:state.sid,t:d.type,s:d.skole,ny:d.skoleId==='annen'?1:0,tr:d.trinn,l:d.linje,a:d.antall,f:d.fra,ti:d.til,va:d.varighet,fo:d.form,ft:d.formTekst,fg:d.fag,kn:d.kontakt.navn,ke:d.kontakt.epost,kt:d.kontakt.tlf,m:d.motivert?1:0,x:d.fritekst,d:ds(new Date())};
+ const o={v:1,id:state.sid,t:d.type,s:d.skole,ny:d.skoleId==='annen'?1:0,tr:d.trinn,l:d.linje,a:d.antall,f:d.fra,ti:d.til,va:d.varighet,fo:d.form,ft:d.formTekst,fg:d.fag,kn:d.kontakt.navn,ke:d.kontakt.epost,kt:d.kontakt.tlf,m:d.motivert?1:0,x:d.fritekst,el:d.elever,d:ds(new Date())};
  for(const k of Object.keys(o))if(o[k]===''||(Array.isArray(o[k])&&!o[k].length))delete o[k];
  return'UTPL1.'+b64url(JSON.stringify(o))+'.SLUTT'}
 const kortSkole=d=>d.skoleId!=='annen'?(SKOLER.find(s=>s.id===d.skoleId)?.kort||d.skole):d.skole;
@@ -369,6 +376,7 @@ function rows(d){return[
  ['Skole',d.skole+(d.skoleId==='annen'?' (annen skole)':'')],
  ['Klasse',d.trinn+' '+d.linje],
  ['Antall elever',d.antall],
+ ['Elever',d.elever&&d.elever.length?d.elever.join(', '):'Ikke oppgitt (kommer i personalskjemaet)'],
  ['Periode',`${fy(d.fra)}–${fy(d.til)} (${ukeTxt(d.fra,d.til)})`],
  ['Varighet',d.varighet],
  ['Form',d.form==='annet'?'Annet: '+d.formTekst:formNavn[d.form]+(d.form==='endag'?' (innvilges sjelden)':'')],

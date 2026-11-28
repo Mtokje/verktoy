@@ -331,7 +331,10 @@ function normReq(r){let e=false;
  if(r.status==='ps-mottatt'){r.status='bekreftet';(r.logg=r.logg||[]).unshift({d:today(),t:'Status «Personalskjema mottatt» gjort om til Bekreftet'});e=true}
  if(r.status==='ps-sendt'){r.status='bekreftet';if(!r.psSendt)r.psSendt=r.statusDato||today();(r.logg=r.logg||[]).unshift({d:today(),t:'Status «Personalskjema sendt» gjort om til Bekreftet med avhuking for personalskjema'});e=true}
  if(r.type&&r.type!=='reell'){r.type='reell';e=true}
+ if(slettElever(r)){r._elevSlettet=true;e=true}
  return e}
+/* Elevnavn slettes når forespørselen er avsluttet (grunnlagsdokumentet 4.1 og kap. 7). Logglinjen nevner ikke navnene. */
+function slettElever(r){if(!CLOSED.includes(r.status)||!Array.isArray(r.elever))return false;const n=r.elever.length;delete r.elever;if(n)logg(r,`Elevnavn slettet (${n}) – forespørselen er avsluttet`);return true}
 const normAll=()=>S.req.reduce((n,r)=>n+(normReq(r)?1:0),0);
 const logg=(r,t)=>{(r.logg=r.logg||[]).unshift({d:today(),t})};
 
@@ -340,14 +343,14 @@ let tmr=null;
 function check(){if(loaded.avd&&loaded.req&&loaded.kob&&loaded.cfg){clearTimeout(tmr);if(note.startsWith('Får ikke'))note=''}}
 function startDb(){
  tmr=setTimeout(()=>{note='Får ikke kontakt med lagringen ennå. Det du ser kan være utdatert.';sched()},10000);
- sub('avdelinger',a=>{S.avd=a});sub('foresporsler',r=>{S.req=r;normAll()});sub('koblinger',k=>{S.kob=k});
+ sub('avdelinger',a=>{S.avd=a});sub('foresporsler',r=>{S.req=r;normAll();for(const x of S.req)if(x._elevSlettet){delete x._elevSlettet;upReq(x)}});sub('koblinger',k=>{S.kob=k});
  sub('config',c=>{const m=c.find(x=>x.id==='main');if(m){const x=Object.assign({},m);delete x.id;S.cfg=x}});
 }
 function startLocal(){
  let d=null;try{d=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}
  if(!d){try{d=JSON.parse($('#seed').textContent)}catch(e){}if(d)S=Object.assign(S,{avd:d.avd||[],req:d.req||[],kob:d.kob||[],cfg:d.cfg||null}),saveLocal()}
  else S=Object.assign(S,d);
- if(!Array.isArray(S.kob))S.kob=[];const m1=migrer(),m2=normAll();if(m1||m2)saveLocal();
+ if(!Array.isArray(S.kob))S.kob=[];const m1=migrer(),m2=normAll();S.req.forEach(x=>delete x._elevSlettet);if(m1||m2)saveLocal();
 }
 let raf=0;const sched=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;refresh(false)})};
 
@@ -374,7 +377,7 @@ function b64url(str){const b=new TextEncoder().encode(str);let s='';for(let i=0;
 function infopakkeData(r){const c=cfg();const sk=skole(r.skole);
  const a=(r.avd||[]).filter(l=>l.status==='ja').map(l=>{const x=avdBy(l.avdId);if(!x)return{navn:'(fjernet avdeling)',antall:+l.antall||0};
   const par=x.parent?avdBy(x.parent):null;return{navn:par?par.navn:x.navn,antall:+l.antall||0,kontakt:x.kontakt,tlf:x.telefon,sted:x.sted,prosjekt:par?x.navn:undefined}});
- return rensk({v:1,r:{id:r.id,skole:r.skole,kort:sk?.kort,trinn:r.trinn,linje:r.linje,fra:r.fra,til:r.til,laerer:{navn:r.kontakt?.navn,tlf:r.kontakt?.tlf,epost:r.kontakt?.epost}},a,f:c.felles||{},forms:c.forms})}
+ return rensk({v:1,r:{id:r.id,skole:r.skole,kort:sk?.kort,trinn:r.trinn,linje:r.linje,fra:r.fra,til:r.til,laerer:{navn:r.kontakt?.navn,tlf:r.kontakt?.tlf,epost:r.kontakt?.epost},elever:Array.isArray(r.elever)&&r.elever.length?r.elever.slice():undefined},a,f:c.felles||{},forms:c.forms})}
 const infopakkeUrl=r=>INFOPAKKE_URL+b64url(JSON.stringify(infopakkeData(r)));
 function listerJs(){const c=cfg();const o={oppdatert:today(),skoler:c.skoler.filter(s=>!s.eksempel).map(s=>({id:s.id,navn:s.navn,kort:s.kort||s.navn,linjer:{Vg1:(s.linjer||{}).Vg1||[],Vg2:(s.linjer||{}).Vg2||[],Vg3:(s.linjer||{}).Vg3||[]}})),laerefag:LAEREFAG.slice()};
  return'window.UTPL_LISTER = '+JSON.stringify(o,null,2)+';\n'}
@@ -595,13 +598,14 @@ function shReq(id){const r=S.req.find(x=>x.id===id);if(!r)return`<div class="sh-
  ${(r.avd||[]).some(l=>l.status==='ja')?(()=>{const u=infopakkeUrl(r),c=cfg(),ja=(r.avd||[]).filter(l=>l.status==='ja');const m=[];
   if(!['sted','tid','ringNavn','ringTlf'].every(k=>c.felles?.[k]))m.push('felles oppmøteinfo');if(!c.forms)m.push('Forms-lenke');
   ja.forEach(l=>{const x=avdBy(l.avdId);if(x&&!x.sted)m.push('sted for '+avdNavn(l.avdId))});
-  return`<div class="blk"><h3>Infopakke</h3><p class="kv" style="margin-top:0">Åpner infopakke-siden med forespørselen og avdelingene som har sagt ja (${ja.length}). Elevnavn skrives inn der og lagres ikke.</p>
+  return`<div class="blk"><h3>Infopakke</h3><p class="kv" style="margin-top:0">Åpner infopakke-siden med forespørselen og avdelingene som har sagt ja (${ja.length}). ${r.elever&&r.elever.length?`Elevnavnene (${r.elever.length}) følger med og står ferdig utfylt.`:'Elevnavn skrives inn der.'} Infopakke-siden lagrer ingenting.</p>
   ${m.length?`<p class="kv" style="margin:0 0 10px">Mangler i admin: ${m.map(esc).join(', ')}. Vises som «mangler» på arket.</p>`:''}
   <div class="row"><a class="btn pri" href="${esc(u)}" target="_blank" rel="noopener">Lag infopakke</a><button class="btn sm" data-act="copyv" data-v="${esc(u)}">Kopier lenke</button></div></div>`})():''}
  <div class="blk"><h3>Svar til skolen</h3>${svarFrist?`<p class="kv" style="margin-top:0">Mottatt ${fy(r.mottatt)} · frist ${fy(svarFrist)} · ${r.forsteSvar?`første svar ${fy(r.forsteSvar)} ${r.forsteSvar<=svarFrist?'<span class="sent">innen fristen</span>':'<span style="color:var(--orink);font-weight:600">etter fristen</span>'}`:(svarFrist<t?'<span style="color:var(--orink);font-weight:600">ikke svart – forfalt</span>':'ikke svart ennå')}</p>`:''}${mails}</div>
  <div class="blk"><h3>Detaljer fra skolen</h3><dl class="dl">
   ${r.skjemaId?`<dt>Innsendings-ID</dt><dd>${esc(r.skjemaId)} (fra skjemaet)</dd>`:''}
   ${r.periodeOmtrent?`<dt>Periode</dt><dd><span style="color:var(--orink);font-weight:600">Omtrentlig</span> – skolen oppga uker (${esc(uke(r))}), ikke nøyaktige datoer</dd>`:''}
+  <dt>Elever</dt><dd>${elevTxt(r)}</dd>
   <dt>Kontaktperson</dt><dd>${esc(r.kontakt?.navn||'–')}${r.kontakt?.epost?'<br>'+esc(r.kontakt.epost):''}${r.kontakt?.tlf?'<br>tlf '+esc(r.kontakt.tlf):''}</dd>
   <dt>Varighet og form</dt><dd>${esc(r.varighet||'–')} · ${r.form==='annet'?'Annet: '+esc(r.formTekst||''):r.form==='endag'?'<span style="color:var(--orink);font-weight:600">Én dag i uka over tid (innvilges sjelden)</span>':'Sammenhengende uker'}</dd>
   <dt>Fag av interesse</dt><dd>${(r.fag||[]).map(f=>`<span class="chip">${esc(f)}</span>`).join('')||'–'}</dd>
@@ -611,6 +615,10 @@ function shReq(id){const r=S.req.find(x=>x.id===id);if(!r)return`<div class="sh-
  <button class="btn dan" data-act="delreq">Slett forespørselen</button><div id="delConf"></div>
  </div>`}
 
+function elevTxt(r){const e=Array.isArray(r.elever)?r.elever:[];if(!e.length)return CLOSED.includes(r.status)?'<span class="kv">Ingen lagret (slettes når forespørselen er avsluttet)</span>':'<span class="kv">Ikke oppgitt – legg inn med «Rediger» når navnene kommer</span>';
+ return e.map(n=>esc(n)).join('<br>')+(e.length!==(+r.antall||0)?`<br><span style="color:var(--orink);font-weight:600">${e.length} navn, ${+r.antall||0} elever</span>`:'')+'<br><span class="kv">Slettes når forespørselen er avsluttet.</span>'}
+const elevLinjer=t=>String(t||'').split(/\r?\n/).map(x=>x.replace(/\s+/g,' ').trim().slice(0,120)).filter(Boolean).slice(0,99);
+
 /* ---------- ark: skjema forespørsel ---------- */
 function shReqForm(id){const r=id?S.req.find(x=>x.id===id):{type:'reell',trinn:'Vg1',antall:'',form:'sammenhengende',fag:[],motivert:false,mottatt:today(),kontakt:{}};
  const sk=cfg().skoler;const curS=r.skole||sk[0]?.navn;const ln=(skole(curS)?.linjer||{})[r.trinn||'Vg1']||[];
@@ -618,11 +626,12 @@ function shReqForm(id){const r=id?S.req.find(x=>x.id===id):{type:'reell',trinn:'
  return`<div class="sh-head"><h2>${id?'Rediger '+esc(id):'Ny forespørsel'}</h2><button class="btn sm" data-act="${id?'req':'close'}" data-id="${esc(id||'')}">Avbryt</button></div>
  <form class="sh-body" id="rf" novalidate>
  <p class="reqnote">Felt merket <b class="rq">*</b> må fylles ut.</p>
- <p class="note warn" style="margin-top:0">Ikke skriv elevnavn eller andre opplysninger om elevene her.</p>
+ <p class="note warn" style="margin-top:0">Ikke skriv andre opplysninger om elevene enn navn.</p>
  <div class="blk"><label class="fld"><span>Skole<b class="rq" aria-hidden="true">*</b></span><select id="f-skole" aria-required="true">${sk.map(s=>opt(s.navn,s.navn,s.navn===curS)).join('')}${curS&&!skole(curS)?opt(curS,curS+' (ikke i listen)',true):''}</select><small>Ny skole legges til under Mer.</small></label>
  <div class="two"><label class="fld"><span>Trinn<b class="rq" aria-hidden="true">*</b></span><select id="f-trinn" aria-required="true">${['Vg1','Vg2','Vg3'].map(t=>opt(t,t,t===(r.trinn||'Vg1'))).join('')}</select></label>
  <label class="fld"><span>Linje<b class="rq" aria-hidden="true">*</b></span><select id="f-linje" aria-required="true">${ln.length?'':opt('','Ingen linjer – legg til under Mer')}${ln.map(l=>opt(l,l,l===r.linje)).join('')}${r.linje&&!ln.includes(r.linje)?opt(r.linje,r.linje,true):''}</select></label></div>
- <div class="two"><label class="fld"><span>Antall elever<b class="rq" aria-hidden="true">*</b></span><input type="number" min="1" id="f-antall" aria-required="true" value="${esc(r.antall)}"></label><label class="fld"><span>Dato mottatt</span><input type="date" id="f-mottatt" value="${esc(r.mottatt||today())}"></label></div></div>
+ <div class="two"><label class="fld"><span>Antall elever<b class="rq" aria-hidden="true">*</b></span><input type="number" min="1" id="f-antall" aria-required="true" value="${esc(r.antall)}"></label><label class="fld"><span>Dato mottatt</span><input type="date" id="f-mottatt" value="${esc(r.mottatt||today())}"></label></div>
+ ${CLOSED.includes(r.status)?'<p class="kv" style="margin:0">Elevnavn kan ikke legges inn på en avsluttet forespørsel.</p>':`<label class="fld"><span>Elever (valgfritt)</span><textarea id="f-elever" rows="3" placeholder="Ett navn per linje" spellcheck="false" autocomplete="off">${esc((r.elever||[]).join('\n'))}</textarea><small>Bare navn. Slettes automatisk når forespørselen er avsluttet.</small></label>`}</div>
  <div class="blk"><h3>Periode</h3><div id="rcal" class="rcal" aria-label="Velg periode"></div><div class="two"><label class="fld"><span>Fra<b class="rq" aria-hidden="true">*</b></span><input type="date" id="f-fra" aria-required="true" value="${esc(r.fra||'')}"></label><label class="fld"><span>Til</span><input type="date" id="f-til" value="${esc(r.til||'')}"><small>Tom = én uke (fra + 4 dager)</small></label></div><p class="kv" style="margin:0 0 10px">Du kan også skrive datoene direkte i feltene.</p>
  <label class="fld"><span>Varighet</span><input type="text" id="f-varighet" value="${esc(r.varighet||'')}" placeholder="F.eks. 2 uker. Fylles ut av seg selv hvis tom"></label>
  <div class="fld"><span>Form</span><div><label class="chk"><input type="radio" name="form" value="sammenhengende" ${!['annet','endag'].includes(r.form)?'checked':''}> Sammenhengende uker</label><label class="chk"><input type="radio" name="form" value="endag" ${r.form==='endag'?'checked':''}> Én dag i uka over tid</label><label class="chk"><input type="radio" name="form" value="annet" ${r.form==='annet'?'checked':''}> Annet</label></div><small>Én dag i uka over tid innvilges sjelden.</small></div>
@@ -644,9 +653,12 @@ function saveReqForm(id){const g=x=>$('#f-'+x)?.value.trim()??'';const old=id?ge
  const omtrentEndret=!!(old&&old.periodeOmtrent&&(old.fra!==fra||old.til!==til));
  const r=Object.assign(old||{avd:[],sendt:{},logg:[],eksempel:false},{type,skole:g('skole'),trinn:g('trinn'),linje:g('linje'),antall:+g('antall'),mottatt:g('mottatt')||today(),fra,til,varighet,form,formTekst:g('formtekst'),
   fag:[...document.querySelectorAll('input[name=fag]:checked')].map(x=>x.value),kontakt:{navn:g('knavn'),epost:g('kepost'),tlf:g('ktlf')},motivert:$('#f-motivert').checked,fritekst:g('fritekst')});
+ const ev=$('#f-elever')?elevLinjer($('#f-elever').value):null,evFor=JSON.stringify(old?.elever||[]);
+ if(ev){if(ev.length)r.elever=ev;else delete r.elever}
  if(!old){const y=today().slice(0,4);const n=Math.max(0,...S.req.map(x=>(x.id.match(new RegExp('^U-'+y+'-(\\d+)$'))||[])[1]).filter(Boolean).map(Number))+1;
   r.id=`U-${y}-${String(n).padStart(3,'0')}`;r.status='mottatt';r.statusDato=today();r.opprettet=today();logg(r,'Registrert som '+SM[r.status].n.toLowerCase())}
  else logg(r,'Opplysninger endret')
+ if(ev&&JSON.stringify(ev)!==evFor)logg(r,ev.length?`Elevnavn ${evFor==='[]'?'lagt inn':'endret'} (${ev.length})`:'Elevnavn fjernet')
  if(omtrentEndret){r.periodeOmtrent=false;logg(r,'Periode satt til nøyaktige datoer (var omtrentlig fra skjemaet)')}
  upReq(r);openSheet({type:'req',id:r.id});toast('Lagret')}
 
@@ -664,14 +676,14 @@ function parseSkjema(t){const i=(t||'').indexOf('UTPL1.');if(i<0)return{err:'Fan
  catch(e){return{err:'Koden kunne ikke leses. Den kan ha blitt endret i e-posten. Legg inn manuelt fra oppsummeringen.'}}}
 function skjemaTilReq(o){const s=v=>String(v??'').trim().slice(0,2000);const d=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')?v:'';
  return{type:'reell',varTidlig:o.t==='tidlig',skole:s(o.s),trinn:['Vg1','Vg2','Vg3'].includes(o.tr)?o.tr:s(o.tr),linje:s(o.l),antall:Math.max(0,Math.min(999,parseInt(o.a)||0)),fra:d(o.f),til:d(o.ti)||d(o.f),periodeOmtrent:!!o.po,varighet:s(o.va),
-  form:['sammenhengende','endag','annet'].includes(o.fo)?o.fo:'sammenhengende',formTekst:s(o.ft),fag:Array.isArray(o.fg)?o.fg.filter(x=>typeof x==='string').map(s):[],kontakt:{navn:s(o.kn),epost:s(o.ke),tlf:s(o.kt)},motivert:!!o.m,fritekst:s(o.x),skjemaId:s(o.id),skjemaSendt:d(o.d)}}
+  form:['sammenhengende','endag','annet'].includes(o.fo)?o.fo:'sammenhengende',formTekst:s(o.ft),fag:Array.isArray(o.fg)?o.fg.filter(x=>typeof x==='string').map(s):[],kontakt:{navn:s(o.kn),epost:s(o.ke),tlf:s(o.kt)},motivert:!!o.m,fritekst:s(o.x),skjemaId:s(o.id),skjemaSendt:d(o.d),elever:Array.isArray(o.el)?elevLinjer(o.el.filter(x=>typeof x==='string').join('\n')):[]}}
 function prevSkjema(r){const dup=S.req.find(x=>x.skjemaId&&x.skjemaId===r.skjemaId);const sk=skole(r.skole);const lnOk=sk&&((sk.linjer||{})[r.trinn]||[]).includes(r.linje);
  return`<div class="blk"><h3>Dette blir registrert</h3>
  ${dup?`<div class="note warn">Denne innsendingen (${esc(r.skjemaId)}) er allerede lest inn som ${esc(dup.id)}. <button class="btn sm" data-act="req" data-id="${esc(dup.id)}">Åpne ${esc(dup.id)}</button></div>`:''}
  ${!sk?`<div class="note warn">«${esc(r.skole)}» er ikke i skolelisten. Forespørselen vises med fullt skolenavn. Legg skolen til under Mer hvis den blir fast.</div>`:!lnOk?`<div class="note warn">Linjen «${esc(r.trinn+' '+r.linje)}» finnes ikke i listen for ${esc(sk.kort)}.</div>`:''}
  ${r.form==='endag'?'<div class="note warn">Skolen ber om én dag i uka over tid. Dette innvilges sjelden.</div>':''}
  ${r.varTidlig?'<div class="note gul">Skjemaet ble sendt som tidlig estimat (gammel versjon av skjemaet). Det registreres som vanlig forespørsel med status «Mottatt».</div>':''}
- <dl class="dl"><dt>Skole</dt><dd>${esc(r.skole)}</dd><dt>Klasse</dt><dd>${esc(linjeTxt(r))}</dd><dt>Antall</dt><dd>${esc(antTxt(r))}</dd>
+ <dl class="dl"><dt>Skole</dt><dd>${esc(r.skole)}</dd><dt>Klasse</dt><dd>${esc(linjeTxt(r))}</dd><dt>Antall</dt><dd>${esc(antTxt(r))}</dd><dt>Elever</dt><dd>${r.elever.length?r.elever.map(esc).join('<br>')+(r.elever.length!==r.antall?`<br><span style="color:var(--orink);font-weight:600">${r.elever.length} navn, ${r.antall} elever</span>`:''):'Ikke oppgitt'}</dd>
  <dt>Periode</dt><dd>${r.fra?(r.periodeOmtrent?'Omtrent ':'')+esc(uke(r))+' ('+(r.periodeOmtrent?'ca. ':'')+esc(periode(r))+')':'–'}</dd><dt>Varighet og form</dt><dd>${esc(r.varighet||'–')} · ${esc(FORMNAVN[r.form])}${r.formTekst?': '+esc(r.formTekst):''}</dd>
  <dt>Fag</dt><dd>${r.fag.map(f=>`<span class="chip">${esc(f)}</span>`).join('')||'–'}</dd><dt>Kontaktperson</dt><dd>${esc(r.kontakt.navn)}${r.kontakt.epost?'<br>'+esc(r.kontakt.epost):''}${r.kontakt.tlf?'<br>tlf '+esc(r.kontakt.tlf):''}</dd>
  <dt>Motivasjon</dt><dd>${r.motivert?'Lærer bekrefter':'<span style="color:var(--orink);font-weight:600">Ikke bekreftet</span>'}</dd><dt>Melding</dt><dd>${esc(r.fritekst||'–')}</dd>
@@ -680,8 +692,8 @@ function prevSkjema(r){const dup=S.req.find(x=>x.skjemaId&&x.skjemaId===r.skjema
 const FORMNAVN={sammenhengende:'Sammenhengende uker',endag:'Én dag i uka over tid',annet:'Annet'};
 function opprettFraSkjema(p,mottatt){if(S.req.some(x=>x.skjemaId&&x.skjemaId===p.skjemaId))return toast('Allerede lest inn');
  const y=today().slice(0,4);const n=Math.max(0,...S.req.map(x=>(x.id.match(new RegExp('^U-'+y+'-(\\d+)$'))||[])[1]).filter(Boolean).map(Number))+1;
- const r=Object.assign({avd:[],sendt:{},logg:[],eksempel:false},clone(p),{id:`U-${y}-${String(n).padStart(3,'0')}`,status:'mottatt',mottatt,statusDato:today(),opprettet:today()});const varT=r.varTidlig;delete r.varTidlig;
- logg(r,'Registrert som '+SM[r.status].n.toLowerCase());if(varT)logg(r,'Skjemaet var sendt som tidlig estimat (gammel versjon) – registrert som vanlig forespørsel');logg(r,'Lest inn fra skjema ('+p.skjemaId+')');pasted=null;upReq(r);openSheet({type:'req',id:r.id});toast('Opprettet '+r.id)}
+ const r=Object.assign({avd:[],sendt:{},logg:[],eksempel:false},clone(p),{id:`U-${y}-${String(n).padStart(3,'0')}`,status:'mottatt',mottatt,statusDato:today(),opprettet:today()});const varT=r.varTidlig;delete r.varTidlig;if(!r.elever.length)delete r.elever;
+ logg(r,'Registrert som '+SM[r.status].n.toLowerCase());if(varT)logg(r,'Skjemaet var sendt som tidlig estimat (gammel versjon) – registrert som vanlig forespørsel');logg(r,'Lest inn fra skjema ('+p.skjemaId+')'+(r.elever?` med elevnavn (${r.elever.length})`:''));pasted=null;upReq(r);openSheet({type:'req',id:r.id});toast('Opprettet '+r.id)}
 function markErr(pre,errs,boxSel){document.querySelectorAll('#panel .fld.err').forEach(f=>{f.classList.remove('err');f.querySelector('.errtxt')?.remove();f.querySelector('[aria-invalid]')?.removeAttribute('aria-invalid')});
  const box=$(boxSel);if(!errs.length){box.hidden=true;return false}
  for(const[k,m]of errs){const el=$('#'+pre+k),f=el?.closest('.fld');if(!f)continue;f.classList.add('err');el.setAttribute('aria-invalid','true');f.insertAdjacentHTML('beforeend',`<small class="errtxt">${esc(m)}</small>`)}
@@ -843,7 +855,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
  if(a==='import2'){let x;try{x=JSON.parse($('#itxt').value)}catch(err){return toast('Teksten er ikke en gyldig eksport')}
   if(!x||x.type!=='utplassering-eksport'||!Array.isArray(x.avd)||!Array.isArray(x.req))return toast('Teksten er ikke en gyldig eksport');
   b.disabled=true;b.textContent='Importerer …';const oldA=S.avd.map(v=>v.id),oldR=S.req.map(v=>v.id),oldK=S.kob.map(v=>v.id);
-  S.avd=x.avd;S.req=x.req;S.kob=Array.isArray(x.kob)?x.kob:[];S.cfg=x.cfg||null;migrer();normAll();
+  S.avd=x.avd;S.req=x.req;S.kob=Array.isArray(x.kob)?x.kob:[];S.cfg=x.cfg||null;migrer();normAll();S.req.forEach(x=>delete x._elevSlettet);
   if(mode==='db'){for(const v of x.avd)await put('avdelinger',v);for(const v of x.req)await put('foresporsler',v);for(const id of oldA)if(!x.avd.some(v=>v.id===id))await del('avdelinger',id);for(const id of oldR)if(!x.req.some(v=>v.id===id))await del('foresporsler',id);for(const v of S.kob)await put('koblinger',v);for(const id of oldK)if(!S.kob.some(v=>v.id===id))await del('koblinger',id);if(x.cfg)await put('config',Object.assign({id:'main'},x.cfg))}else saveLocal();
   refresh();return toast('Importert')}
 });
@@ -869,7 +881,7 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset;{const f=e
  else if(d.ch==='larsak'){l.arsak=el.value}else if(d.ch==='larsaktekst'){l.arsakTekst=el.value}
  else if(d.ch==='lsjekk'){l.nySjekk=el.value}
  upReq(r)});
-function setStatus(r,s){if(r.status===s)return;r.status=s;r.statusDato=today();if(s==='mottatt'&&!r.mottatt)r.mottatt=today();logg(r,'Status: '+SM[s].n)}
+function setStatus(r,s){if(r.status===s)return;r.status=s;r.statusDato=today();if(s==='mottatt'&&!r.mottatt)r.mottatt=today();logg(r,'Status: '+SM[s].n);slettElever(r)}
 document.addEventListener('input',e=>{const f=e.target.closest?.('.fld.err');if(f&&e.target.type!=='checkbox'&&(e.target.value||'').trim()){f.classList.remove('err');f.querySelector('.errtxt')?.remove();e.target.removeAttribute('aria-invalid')}
  if(e.target.id==='q'){ui.q=e.target.value;refresh(false)}});
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='rf')saveReqForm(sheet.id);if(e.target.id==='af')saveAvd(sheet.id,sheet.parent)});

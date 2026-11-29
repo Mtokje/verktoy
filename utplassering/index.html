@@ -98,6 +98,24 @@ footer a{color:inherit}
 [hidden]{display:none!important}
 @media(max-width:420px){.two{grid-template-columns:1fr}.sum{grid-template-columns:1fr;gap:0}.sum dt{margin-top:8px}}
 @media(max-width:360px){.cards{grid-template-columns:1fr}}
+
+/* Periodekalender: start og slutt i samme visning (samme oppførsel som i admin) */
+.rcal{border:1px solid var(--line2);border-radius:var(--r);padding:10px;margin-bottom:12px;background:var(--card)}
+.rc-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.rc-h b{font:600 17px var(--sans)}
+.rc-nav{width:44px;height:40px;border:1px solid var(--line2);border-radius:var(--r);background:var(--card);font-size:20px;cursor:pointer;color:var(--ink)}
+.rc-g{display:grid;grid-template-columns:40px repeat(7,minmax(0,1fr));gap:3px}
+.rc-g .hd{font-size:12px;color:var(--mut);text-align:center;padding:2px 0}
+.rc-w{font:600 12px var(--sans);color:var(--mut);border:1px dashed var(--line2);border-radius:var(--r);background:transparent;min-height:42px;cursor:pointer;padding:0}
+.rc-w:hover:not(:disabled){border-color:var(--mut)}
+.rc-d{min-height:42px;border:0;border-radius:var(--r);background:transparent;cursor:pointer;font:15px var(--sans);color:var(--ink);padding:0}
+.rc-d.we{color:var(--mut)}.rc-d.out{visibility:hidden}
+.rc-d:disabled,.rc-w:disabled{opacity:.35;cursor:default}
+.rc-d.in{background:var(--sky2);border-radius:0}
+.rc-d.s,.rc-d.e{background:#081E32;color:#fff;font-weight:600}
+.rc-d.today:not(.s):not(.e){box-shadow:inset 0 0 0 2px var(--sky)}
+.rc-d:focus-visible,.rc-w:focus-visible,.rc-nav:focus-visible{outline:3px solid var(--or);outline-offset:1px}
+.rc-sum{font-size:14px;margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rc-clear{border:0;background:transparent;color:var(--mut);text-decoration:underline;cursor:pointer;font:14px var(--sans);padding:4px}
 </style>
 </head>
 <body>
@@ -151,11 +169,13 @@ footer a{color:inherit}
     <h2><span class="num">02</span>Når og hvordan</h2>
     <fieldset class="q" id="q-periode">
       <legend>Periode</legend>
+      <div id="rcal" class="rcal" aria-label="Velg periode"></div>
       <div class="two">
         <label class="fld"><span>Fra</span><input type="date" id="fra"></label>
         <label class="fld"><span>Til</span><input type="date" id="til"></label>
       </div>
       <div class="weeks" id="weeks" aria-live="polite"></div>
+      <p class="hint" style="margin:2px 0 0">Du kan også skrive datoene direkte i feltene.</p>
     </fieldset>
     <fieldset class="q" id="q-form">
       <legend>Hvordan skal utplasseringen gå?</legend>
@@ -294,10 +314,40 @@ function renderLinjer(keep){
 }
 
 /* ---------- Dynamikk ---------- */
+/* ---------- Periodekalender (start og slutt i samme kalender, ukenummer velger man–fre) ---------- */
+const MND=['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
+const DGK=['sø','ma','ti','on','to','fr','lø'];
+const mandag=s=>{const d=pd(s);d.setDate(d.getDate()-((d.getDay()+6)%7));return ds(d)};
+let rc=null;
+function rcFokus(){const v=$('#fra').value||ds(new Date());const d=pd(v);rc={y:d.getFullYear(),m:d.getMonth()}}
+function drawCal(){const box=$('#rcal');if(!box)return;if(!rc)rcFokus();
+ const fra=$('#fra').value,til=$('#til').value,t=ds(new Date());
+ const last=new Date(rc.y,rc.m+1,0);const d=pd(mandag(ds(new Date(rc.y,rc.m,1))));
+ const now=new Date();const kanTilbake=rc.y>now.getFullYear()||(rc.y===now.getFullYear()&&rc.m>now.getMonth());
+ let h=`<div class="rc-h"><button type="button" class="rc-nav" data-rc="nav" data-n="-1" aria-label="Forrige måned" ${kanTilbake?'':'disabled'}>‹</button><b>${MND[rc.m]} ${rc.y}</b><button type="button" class="rc-nav" data-rc="nav" data-n="1" aria-label="Neste måned">›</button></div><div class="rc-g"><span class="hd">Uke</span>${['ma','ti','on','to','fr','lø','sø'].map(x=>`<span class="hd">${x}</span>`).join('')}`;
+ while(d<=last){const mo=ds(d),fr=plusDager(mo,4);
+  h+=`<button type="button" class="rc-w" data-rc="uke" data-d="${mo}" aria-label="Velg uke ${isoWeek(mo)}, mandag til fredag" ${fr<t?'disabled':''}>${isoWeek(mo)}</button>`;
+  for(let i=0;i<7;i++){const x=ds(d),inM=d.getMonth()===rc.m;
+   const c=[inM?'':'out',i>4?'we':'',x===fra?'s':'',x===til?'e':'',fra&&til&&x>fra&&x<til?'in':'',x===t?'today':''].filter(Boolean).join(' ');
+   h+=`<button type="button" class="rc-d ${c}" data-rc="dag" data-d="${x}" aria-label="${DGK[d.getDay()]} ${fy(x)}" ${inM?'':'tabindex="-1" aria-hidden="true"'} ${x<t?'disabled':''}>${d.getDate()}</button>`;
+   d.setDate(d.getDate()+1)}}
+ const sum=fra?`Valgt: <b>${DGK[pd(fra).getDay()]} ${fy(fra)}${til?' – '+DGK[pd(til).getDay()]+' '+fy(til):''}</b>${til?'':' · trykk på sluttdato'}<button type="button" class="rc-clear" data-rc="nullstill">Nullstill</button>`
+  :'Trykk på startdato og deretter sluttdato. Trykk på et ukenummer for å velge hele uka (man–fre).';
+ box.innerHTML=h+`</div><div class="rc-sum" aria-live="polite">${sum}</div>`}
+function settPeriode(f,t){$('#fra').value=f;$('#til').value=t;$('#til').min=f||'';clearBad($('#q-periode'));sync()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rc]');if(!b||b.disabled)return;const k=b.dataset.rc,x=b.dataset.d;
+ if(k==='nav'){rc.m+=+b.dataset.n;if(rc.m<0){rc.m=11;rc.y--}if(rc.m>11){rc.m=0;rc.y++}return drawCal()}
+ if(k==='nullstill')return settPeriode('','');
+ const f=$('#fra').value,t=$('#til').value;
+ if(k==='dag'){if(!f||t||x<f)settPeriode(x,'');else settPeriode(f,x);return}
+ if(k==='uke'){const fr=plusDager(x,4);
+  if(f&&t&&x>t)settPeriode(f,fr);else if(f&&!t&&fr>=f)settPeriode(f,fr);else if(f&&t&&fr<f)settPeriode(x,t);else settPeriode(x,fr)}});
+
 function sync(){
  $('#annenSkole').hidden=val('skole')!=='annen';
  const f=val('form');$('#formFri').hidden=f!=='annet';$('#endagWarn').hidden=f!=='endag';
  const pv=periodeVerdi();
+ drawCal();
  $('#weeks').textContent=pv.fra&&pv.til&&pv.til>=pv.fra?ukeTxt(pv.fra,pv.til)+' · '+varighetFra(pv.fra,pv.til):'';
  const a=+$('#antall').value||0;$('#antallHint').textContent=a>8?'Mange elever på én gang kan bli fordelt på flere avdelinger, eller få delvis plass.':'';
  const en=elevListe().length,ew=$('#elevWarn');ew.hidden=!(en&&a&&en!==a);if(!ew.hidden)ew.textContent=`Du har skrevet ${en} navn, men antall elever er ${a}. Det går fint å sende likevel – resten kan komme i personalskjemaet.`;
@@ -306,6 +356,7 @@ function sync(){
 document.addEventListener('change',e=>{
  const n=e.target.name,id=e.target.id;
  if(n==='skole'||n==='trinn')renderLinjer();
+ if(id==='fra'&&e.target.value)rcFokus();
  if(id==='fra'){const t=$('#til');t.min=e.target.value;if(e.target.value&&(!t.value||t.value<e.target.value)){const d=pd(e.target.value);d.setDate(d.getDate()+4);t.value=ds(d)}}
  clearBad(e.target.closest('.q'));sync();
 });

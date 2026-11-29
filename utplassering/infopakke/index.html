@@ -181,6 +181,13 @@ a{color:var(--ink);text-underline-offset:3px}
   <section class="sec sum" id="fraAdmin" hidden>
     <h2><span class="num">1</span>Forespørsel fra admin</h2>
     <dl id="sumDl"></dl>
+    <details id="laererEdit" style="margin-top:10px"><summary>Endre lærer for disse arkene</summary>
+      <p class="hint" style="margin:6px 0 8px">Gjelder bare arkene du lager nå. Lagres ikke. Vil du endre det for godt, gjør det på forespørselen i admin.</p>
+      <label class="fld"><span>Navn</span><input type="text" data-ll="navn" autocomplete="off"></label>
+      <div class="two">
+        <label class="fld"><span>Telefon</span><input type="tel" data-ll="tlf" autocomplete="off"></label>
+        <label class="fld"><span>E-post <span class="opt">(tilbakemeldingen sendes hit)</span></span><input type="email" data-ll="epost" autocomplete="off"></label>
+      </div></details>
     <details style="margin-top:10px"><summary>Endre første dag eller oppmøtetid for alle ark</summary>
       <div class="two" style="margin-top:8px">
         <label class="fld"><span>Første dag</span><input type="date" data-r="dag1"></label>
@@ -397,7 +404,7 @@ function mangler(e,i){const m=[];
   if(!i.kontakt)m.push('kontaktperson');
   if(!i.tlf)m.push('telefon til kontaktperson')}
  if(!R.laerer.navn)m.push('lærerens navn');
- if(!R.laerer.tlf)m.push('lærerens telefon');
+ if(!R.laerer.tlf)m.push('lærerens telefon'+(FRA_ADMIN?' (kan fylles inn under «Endre lærer for disse arkene»)':''));
  if(!R.laerer.epost)m.push('lærerens e-post (tilbakemeldingen går da bare til Stord Academy)');
  if(!fLenke(fVals(i)))m.push('Forms-lenke til elevens tilbakemelding'+(FRA_ADMIN?' (legges inn i admin under «Mer»)':''));
  return m}
@@ -481,6 +488,18 @@ function merkFelt(){
   ['#forHand [data-r=id]','#forHand [data-r=fra]','#forHand [data-r=til]','#forHand [data-r=tid]','[data-l=navn]','[data-l=tlf]','[data-l=epost]','[data-f=sted]','[data-f=ringNavn]','[data-f=ringTlf]','#formsFri'].forEach(s=>{const e=$(s);if(e)e.classList.toggle('miss',tom(s))})}}
 
 /* ====== Oppsummering fra admin ====== */
+function avdLinje(a){const mt=t=>`<span class="mtag">${esc(t||'mangler')}</span>`;
+ const endret=a.std&&(a.kontakt!==a.std.kontakt||a.tlf!==a.std.tlf)?' <span class="opt">(endret for denne utplasseringen)</span>':'';
+ return `${a.kontakt?esc(a.kontakt):mt('kontakt mangler')} · ${a.tlf?esc(a.tlf):mt('tlf mangler')} · ${stedTxt(a)?esc(stedTxt(a)):mt('sted mangler')}${endret}`}
+function tegnAvdListe(){
+ A.forEach(a=>{if(!a.std)a.std={kontakt:a.kontakt,tlf:a.tlf}});
+ $('#avdListe').innerHTML=A.length?A.map(a=>`<li data-a="${a.key}"><b>${esc(avdNavn(a)||'(uten navn)')}</b> <span class="cnt" data-cnt="${a.key}"></span><div class="m">${avdLinje(a)}</div>
+  <details style="margin-top:4px"><summary>Endre kontaktperson for denne utplasseringen</summary>
+   <p class="hint" style="margin:6px 0 8px">Gjelder alle ark for denne avdelingen nå. Standard i admin endres ikke${a.std.kontakt?' (standard: '+esc(a.std.kontakt)+(a.std.tlf?', '+esc(a.std.tlf):'')+')':''}.</p>
+   <div class="two"><label class="fld"><span>Kontaktperson</span><input type="text" data-ak="kontakt" value="${esc(a.kontakt)}" autocomplete="off"></label>
+   <label class="fld"><span>Telefon</span><input type="tel" data-ak="tlf" value="${esc(a.tlf)}" autocomplete="off"></label></div>
+   <button type="button" class="btn sm ghost" data-std="${a.key}">Tilbake til standard</button></details></li>`).join(''):'<li>Ingen avdeling har sagt ja i lenken.</li>';
+ tegnTelling()}
 function tegnSum(){
  const mt=t=>`<span class="mtag">${esc(t||'mangler')}</span>`;const v=x=>x?esc(x):mt();
  const rows=[['Ref.',v(R.id)],['Skole',v([R.skole,linjeTxt()].filter(Boolean).join(', '))],['Periode',periodeTxt(R.fra,R.til)?esc(periodeTxt(R.fra,R.til)):mt()],
@@ -489,7 +508,7 @@ function tegnSum(){
   ['Oppmøtested',v(F.sted)],['Ring hvis ingen møter',F.ringNavn&&F.ringTlf?esc(F.ringNavn+', '+F.ringTlf):mt()],
   ['Elevens skjema (F)',FORMS&&/^https:\/\//.test(FORMS)?'Forms-lenke er med':mt('Forms-lenke mangler')]];
  $('#sumDl').innerHTML=rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
- $('#avdListe').innerHTML=A.length?A.map(a=>`<li><b>${esc(avdNavn(a)||'(uten navn)')}</b> <span class="cnt" data-cnt="${a.key}"></span><div class="m">${a.kontakt?esc(a.kontakt):mt('kontakt mangler')} · ${a.tlf?esc(a.tlf):mt('tlf mangler')} · ${stedTxt(a)?esc(stedTxt(a)):mt('sted mangler')}</div></li>`).join(''):'<li>Ingen avdeling har sagt ja i lenken.</li>';
+ 
  $('[data-r=dag1]').value=R.dag1;$('[data-r=tid]').value=R.tid}
 
 /* ====== For hånd ====== */
@@ -521,7 +540,12 @@ if(!FRA_ADMIN){
  $('#nyAvd').onclick=()=>{A.push({key:uid(),navn:'',antall:0,kontakt:'',tlf:'',sted:'',prosjekt:'',kart:[]});tegnMAvd();tegnElever();$$('#mAvd [data-af=navn]').pop().focus()};
  $('#mAvd').addEventListener('click',ev=>{const b=ev.target.closest('[data-fjernavd]');if(!b)return;A=A.filter(a=>a.key!==b.dataset.fjernavd);E.forEach(e=>{if(!A.find(a=>a.key===e.ak))e.ak=A[0]?A[0].key:''});tegnMAvd();tegnElever();tegn()});
 }else{
- $('#fraAdmin').addEventListener('input',ev=>{const el=ev.target;if(el.dataset.r){R[el.dataset.r]=el.value;tegnSum();tegnSnart()}});
+ $('#fraAdmin').addEventListener('input',ev=>{const el=ev.target;
+  if(el.dataset.r){R[el.dataset.r]=el.value;tegnSum();tegnSnart()}
+  else if(el.dataset.ll){R.laerer[el.dataset.ll]=el.value.trim();tegnSum();tegnSnart()}
+  else if(el.dataset.ak){const li=el.closest('li[data-a]');const a=A.find(x=>x.key===li.dataset.a);a[el.dataset.ak]=el.value.trim();li.querySelector('.m').innerHTML=avdLinje(a);tegnSnart()}});
+ $('#avdListe').addEventListener('click',ev=>{const b=ev.target.closest('[data-std]');if(!b)return;const a=A.find(x=>x.key===b.dataset.std);a.kontakt=a.std.kontakt;a.tlf=a.std.tlf;
+  const li=b.closest('li');li.querySelector('[data-ak=kontakt]').value=a.kontakt;li.querySelector('[data-ak=tlf]').value=a.tlf;li.querySelector('.m').innerHTML=avdLinje(a);tegnSnart()});
 }
 
 /* ====== Elever ====== */
@@ -562,7 +586,7 @@ $('#arkene').addEventListener('click',ev=>{const b=ev.target.closest('[data-prin
 
 /* ====== Start ====== */
 if(L.feil){$('#lenkeFeil').innerHTML='<b>Lenken fra admin kunne ikke brukes.</b> '+L.feil;$('#lenkeFeil').hidden=false}
-if(FRA_ADMIN){$('#fraAdmin').hidden=false;tegnSum()}
+if(FRA_ADMIN){$('#fraAdmin').hidden=false;tegnSum();tegnAvdListe();['navn','tlf','epost'].forEach(k=>$(`[data-ll=${k}]`).value=R.laerer[k]||'');if(!R.laerer.tlf||!R.laerer.navn||!R.laerer.epost)$('#laererEdit').open=true}
 else{$('#forHand').hidden=false;fyllSkoler();fyllLinjer();tegnMAvd();
  if(!LISTER){$('#forHand .warn').insertAdjacentHTML('beforeend','<br>Listen over skoler kunne ikke lastes. Skriv skole og linje selv.')}}
 addEventListener('hashchange',()=>location.reload());

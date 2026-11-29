@@ -59,6 +59,7 @@ main{max-width:1100px;margin:0 auto;padding:20px max(4vw,16px) 40px}
 .tiles{display:grid;gap:10px;grid-template-columns:repeat(5,minmax(0,1fr));margin:14px 0 22px}
 .tile.ny{background:var(--sky2)}
 .mot{font-weight:600;color:var(--ink)}
+.sistinfo{font-size:13px;color:var(--mut);margin:14px 0 4px}.sistinfo b{color:var(--ink);font-weight:600}
 .filters .sortlbl{margin-left:auto;align-self:center;font-size:13px;color:var(--mut)}
 .tile{background:var(--card);border:0;border-top:1px solid var(--line0);border-radius:var(--r);padding:12px 14px}
 .tile b{display:block;font:300 clamp(30px,5vw,42px)/1.05 var(--serif)}
@@ -364,7 +365,7 @@ function put(col,obj){
   return queues[p]}
  saveLocal();return Promise.resolve()}
 function del(col,id){if(mode==='db'){const p=col+'/'+id;queues[p]=(queues[p]||Promise.resolve()).then(()=>db.doc(p).delete()).catch(()=>toast('Kunne ikke slette.'));return queues[p]}saveLocal();return Promise.resolve()}
-function upReq(r){const i=S.req.findIndex(x=>x.id===r.id);r.endret=today();if(i<0)S.req.push(r);else S.req[i]=r;put('foresporsler',r);refresh()}
+function upReq(r){const i=S.req.findIndex(x=>x.id===r.id);r.endret=today();r.endretTs=new Date().toISOString();if(meId)r.endretAv=meId;else delete r.endretAv;if(i<0)S.req.push(r);else S.req[i]=r;put('foresporsler',r);refresh()}
 function upAvd(a){const i=S.avd.findIndex(x=>x.id===a.id);if(i<0)S.avd.push(a);else S.avd[i]=a;put('avdelinger',a);refresh()}
 function upCfg(c){S.cfg=c;put('config',Object.assign({id:'main'},c));refresh()}
 const getReq=id=>clone(S.req.find(r=>r.id===id));
@@ -379,6 +380,12 @@ function normReq(r){let e=false;
 /* Elevnavn slettes når forespørselen er avsluttet (grunnlagsdokumentet 4.1 og kap. 7). Logglinjen nevner ikke navnene. */
 function slettElever(r){if(!CLOSED.includes(r.status)||!Array.isArray(r.elever))return false;const n=r.elever.length;delete r.elever;if(n)logg(r,`Elevnavn slettet (${n}) – forespørselen er avsluttet`);return true}
 const normAll=()=>S.req.reduce((n,r)=>n+(normReq(r)?1:0),0);
+/* «Sist endret» (grunnlagsdokumentet v1.23): endretTs = tidspunkt, endretAv = id fra user-kapasiteten (aldri navn). Navn hentes ved visning. */
+let uNs=null,meId=null;const NAVN={};
+async function navnHent(ids){ids=[...new Set(ids)].filter(i=>i&&!(i in NAVN));if(!ids.length||!uNs||typeof uNs.profiles!=='function')return;ids.forEach(i=>NAVN[i]='');try{const ps=await uNs.profiles(ids);let ny=false;for(const i of ids){const n=ps&&ps[i]&&ps[i].name||'';if(n){NAVN[i]=n;ny=true}}if(ny&&curView()==='foresporsler'&&ui.filter==='sist')refresh(false)}catch(e){}}
+const endretKey=r=>r.endretTs||(r.endret?r.endret+'T00:00:00':'');
+const endretTxt=r=>{let t;if(r.endretTs){const d=new Date(r.endretTs);t=`${DG[d.getDay()]} ${d.getDate()}.${d.getMonth()+1}. kl. ${pad(d.getHours())}.${pad(d.getMinutes())}`}else t=DG[pd(r.endret).getDay()]+' '+fm(r.endret);
+ const hvem=r.endretAv?(r.endretAv===meId?'deg':NAVN[r.endretAv]||''):'';return'Endret '+t+(hvem?' av '+hvem:'')};
 const logg=(r,t)=>{(r.logg=r.logg||[]).unshift({d:today(),t})};
 
 function sub(col,apply){return db.collection(col).onSnapshot(s=>{apply(s.docs.map(d=>Object.assign({},d.data(),{id:d.id})));if(!s.metadata.fromCache)loaded[{avdelinger:'avd',foresporsler:'req',koblinger:'kob'}[col]||'cfg']=true;check();sched()},e=>{note='Lagringen svarer ikke ('+(e?.code||'feil')+'). Det du ser kan være utdatert.';sched()})}
@@ -525,14 +532,15 @@ function reqCard(r){const s=SM[r.status]||SM.mottatt;const nf=tasks().find(x=>x.
  ${(r.avd||[]).length?`<div class="meta">${progTxt(r)}</div>${barOf(r)}`:''}
  ${nf?`<div class="meta" style="color:${nf.due<=today()?'var(--orink)':''}">Neste: ${esc(nf.t)} – ${esc(dueLbl(nf.due))}</div>`:''}</button>`}
 function vReqs(){
- const G={aktive:r=>!CLOSED.includes(r.status),avsluttet:r=>CLOSED.includes(r.status),alle:()=>true};
+ const G={aktive:r=>!CLOSED.includes(r.status),avsluttet:r=>CLOSED.includes(r.status),alle:()=>true,sist:r=>!!endretKey(r)};const sist=ui.filter==='sist';
  const q=ui.q.trim().toLowerCase();
- const list=S.req.filter(G[ui.filter]).filter(r=>!q||[r.id,r.skole,kort(r.skole),r.linje,r.trinn,...(r.fag||[])].join(' ').toLowerCase().includes(q)).sort(ui.sort==='mottatt'?(a,b)=>(b.mottatt||b.opprettet||'').localeCompare(a.mottatt||a.opprettet||'')||b.id.localeCompare(a.id):(a,b)=>(a.fra||'9').localeCompare(b.fra||'9'));
+ const list=S.req.filter(G[ui.filter]).filter(r=>!q||[r.id,r.skole,kort(r.skole),r.linje,r.trinn,...(r.fag||[])].join(' ').toLowerCase().includes(q)).sort(sist?(a,b)=>endretKey(b).localeCompare(endretKey(a)):ui.sort==='mottatt'?(a,b)=>(b.mottatt||b.opprettet||'').localeCompare(a.mottatt||a.opprettet||'')||b.id.localeCompare(a.id):(a,b)=>(a.fra||'9').localeCompare(b.fra||'9'));
+ const vis=sist?list.slice(0,10):list;if(sist)navnHent(vis.map(r=>r.endretAv));
  const n=k=>S.req.filter(G[k]).length;
  return`<div class="row between"><h1>Forespørsler</h1><div class="row"><button class="btn" data-act="paste">Lim inn fra skjema</button><button class="btn pri" data-act="newreq">+ Ny forespørsel</button></div></div>
- <div class="filters" role="group" aria-label="Filter">${[['aktive','Aktive'],['avsluttet','Avsluttet'],['alle','Alle']].map(([k,l])=>`<button data-act="filter" data-k="${k}" aria-pressed="${ui.filter===k}">${l} (${n(k)})</button>`).join('')}<span class="sortlbl" id="sortlbl">Sorter:</span><span role="group" aria-labelledby="sortlbl" style="display:flex;gap:6px">${[['oppstart','Oppstart'],['mottatt','Sist mottatt']].map(([k,l])=>`<button data-act="sort" data-k="${k}" aria-pressed="${ui.sort===k}">${l}</button>`).join('')}</span></div>
+ <div class="filters" role="group" aria-label="Filter">${[['aktive','Aktive'],['avsluttet','Avsluttet'],['alle','Alle']].map(([k,l])=>`<button data-act="filter" data-k="${k}" aria-pressed="${ui.filter===k}">${l} (${n(k)})</button>`).join('')}<button data-act="filter" data-k="sist" aria-pressed="${sist}" title="De 10 forespørslene som sist er endret, av deg eller Grace">Sist endret (10)</button>${sist?'':`<span class="sortlbl" id="sortlbl">Sorter:</span><span role="group" aria-labelledby="sortlbl" style="display:flex;gap:6px">${[['oppstart','Oppstart'],['mottatt','Sist mottatt']].map(([k,l])=>`<button data-act="sort" data-k="${k}" aria-pressed="${ui.sort===k}">${l}</button>`).join('')}</span>`}</div>${sist?'<p class="kv" style="margin:-4px 0 10px">De 10 forespørslene der noe sist er endret, nyeste først – av deg eller Grace.</p>':''}
  <div class="fld"><input type="text" id="q" placeholder="Søk på skole, linje, fag eller ID" value="${esc(ui.q)}" aria-label="Søk"></div>
- ${list.length?list.map(reqCard).join(''):'<div class="card empty">Ingen forespørsler her.</div>'}`}
+ ${vis.length?vis.map(r=>sist?`<div class="sistinfo"><b>${esc(endretTxt(r))}</b>${r.logg&&r.logg[0]?' · '+esc(r.logg[0].t):''}</div>`+reqCard(r):reqCard(r)).join(''):'<div class="card empty">Ingen forespørsler her.</div>'}`}
 
 function vCal(){
  const t=today();if(!ui.calStart)ui.calStart=addDays(monday(t),-7);
@@ -1207,7 +1215,7 @@ addEventListener('hashchange',()=>{window.scrollTo(0,0);refresh(false)});
 refresh();
 (async()=>{let w=0;while(!(window.claude&&typeof window.claude.use==='function')&&w<20){await new Promise(r=>setTimeout(r,100));w++}
  let d=null;if(window.claude&&typeof window.claude.use==='function'){try{d=await window.claude.use('db')}catch(e){d=null}}
- if(d){db=d;mode='db';startDb();try{const u=await window.claude.use('user');const kan=u&&u.can?await u.can('data.write'):null;if(kan===false){lesTilgang=true;sched()}}catch(e){}}else{mode='lokal';startLocal()}refresh(false)})();
+ if(d){db=d;mode='db';startDb();try{const u=await window.claude.use('user');uNs=u;try{meId=u&&typeof u.id==='function'?await u.id():null}catch(e){meId=null}const kan=u&&u.can?await u.can('data.write'):null;if(kan===false){lesTilgang=true;sched()}}catch(e){}}else{mode='lokal';startLocal()}refresh(false)})();
 }
 </script>
 </body>

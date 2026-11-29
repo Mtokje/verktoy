@@ -157,7 +157,7 @@ html.printing .part{width:15px;height:15px;font-size:9px}html.printing .part.x{w
 html.printing .nr{min-width:17px;height:17px;font-size:9px}
 html.printing svg.edges text{font-size:9px}
 html.printing h2{font-size:14px;margin:8px 0 4px}
-html.printing .spor{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+html.printing .spor{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 html.printing .spor .card{padding:4px 6px}
 html.printing .spor .kort{font-size:9.5px;margin:1px 0 0}html.printing .spor .card .uendret{font-size:9px}
 html.printing .sl{width:16px;height:16px;font-size:9px}
@@ -231,12 +231,12 @@ html.printing .foot{font-size:10px}
    lenker i listene under, og oppdater META. Resten tegnes automatisk.
    ===================================================================== */
 const META={
- versjon:'0.11 (utkast)',
+ versjon:'0.12 (utkast)',
  dato:'29.11.2026',
- grunnlag:'1.16',
- kilder:'statusnotatene for del A–F og opplysninger fra Mats per 29.11.2026'
+ grunnlag:'1.22',
+ kilder:'statusnotatene for del A–F per 29.11.2026 kl. 21'
 };
-const BANNER='<b>Én regel for Grace:</b> admin lager oppgavene på «I dag». Kopier teksten, send fra utplassering.stord@akersolutions.com og trykk «Merk som sendt».<br><b>Merk:</b> Grace har ikke egen tilgang til admin ennå – Mats inviterer henne med «Can edit». <span class="warn">ikke klart ennå</span> = ikke laget, ikke avklart eller ikke testet.';
+const BANNER='<b>Én regel for Grace:</b> admin lager oppgavene på «I dag». Trykk «Åpne i e-post», velg avsender utplassering.stord@akersolutions.com, send, og trykk «Merk som sendt». «Kopier» er reserve.<br><b>Merk:</b> Grace er invitert til admin; det er ikke testet ennå at hun kan lagre. <span class="warn">ikke klart ennå</span> = ikke laget, ikke avklart eller ikke testet.';
 
 const ADMIN='https://claude.ai/artifact/6vVyXiZpntzz1R3wbDVuin';
 const GH='https://mtokje.github.io/verktoy/utplassering/';
@@ -281,7 +281,7 @@ const STEG=[
   tekst:['Faglærer fyller ut skjemaet på mobil eller PC (ca. 3 minutter): skole og linje, periode, antall elever og kontaktperson. Elevnavn er valgfritt – bare navn, ingen andre opplysninger.','«Åpne e-post» lager en ferdig e-post til utplassering.stord@akersolutions.com. Læreren sender den selv.'],
   ikke:'Ikke testet med e-post sendt gjennom et ekte e-postprogram (Outlook, Gmail, iOS Mail) eller med en ekte lærer.'},
  {id:2,rolle:'grace',fase:1,t:'Registrerer og svarer skolen',del:['B'],st:['mottatt'],
-  tekst:['I admin: «Lim inn fra skjema», lim inn hele e-posten og trykk «Opprett forespørsel». Forespørselen får forespørsels-ID (U-ÅÅÅÅ-NNN). Kom den på telefon: «+ Ny forespørsel».','Den står under «Nye forespørsler» øverst på «I dag». Trykk «Svar til skolen: mottatt» og send innen 3 arbeidsdager. Svaret er uforpliktende og gir skolen forespørsels-ID. Tvil om prioritering: se sidespor A.'],
+  tekst:['I admin: «Lim inn fra skjema», lim inn hele e-posten og trykk «Opprett forespørsel». Forespørselen får forespørsels-ID (U-ÅÅÅÅ-NNN). Kom den på telefon: «+ Ny forespørsel».','Den står under «Nye forespørsler» øverst på «I dag». Trykk «Svar til skolen: mottatt», så «Åpne i e-post», og send innen 3 arbeidsdager. Svaret er uforpliktende og gir skolen forespørsels-ID. Tvil om prioritering: se sidespor A.'],
   ikke:'«Lim inn fra skjema» er ikke testet med en e-post som er sendt gjennom et ekte e-postprogram og åpnet i innboksen.'},
  {id:3,rolle:'grace',fase:2,t:'Spør avdelinger',del:['A','B'],st:['behandling'],
   tekst:['Legg til avdeling på forespørselen. Avdelinger som er koblet til linjen står først, deretter avdelinger med passende fag.','Send «Første henvendelse». Avdelingen får «Venter svar», og forespørselen «Under behandling». Purring kommer av seg selv på «I dag» (sidespor C).']},
@@ -315,7 +315,7 @@ const STEG=[
   tekst:['Når til-datoen er passert, foreslår admin «Gjennomført». Bekreft forslaget. Elevnavnene slettes da automatisk fra admin.','Tilbakemeldingene i innboksen utplassering.stord slettes innen 1. august.']}
 ];
 // Hjelpekort i en bane som peker til et sidespor
-const REF=[{rolle:'mats',fase:1,spor:'A',t:'Avgjør ved tvil om prioritering'}];
+const REF=[{rolle:'mats',fase:1,spor:'A',t:'Avgjør ved tvil om prioritering'},{rolle:'mats',fase:6,spor:'E',t:'Følger med i «Statistikk»'}];
 
 /* Piler: [fra, til, type, etikett, rute]. type: next = neste steg, hand = flyttes for hånd, qr = QR-lenke (fylles ut av seg selv).
    rute: L/R = tegnes utenom kortene på venstre/høyre side */
@@ -333,13 +333,16 @@ const SIDESPOR=[
  {b:'C',t:'Avslag: nei eller ingen svar',fra:'Steg 3–5',hvem:['avd','grace'],st:['avslatt'],kort:'Purring etter 3 arbeidsdager, avslag 3 dager senere.',
   tekst:['Svarer ikke avdelingen, kommer «Purring til …» på «I dag» etter 3 arbeidsdager. Purringen sier at manglende svar regnes som avslag. 3 arbeidsdager senere: trykk Sett «Ingen tilbakemelding».','Sier ingen avdeling ja (nei eller ingen svar), foreslår admin «Avslått» med årsak. Grace bekrefter og sender «Svar til skolen: avslått». Elevnavn slettes automatisk.']},
  {b:'D',t:'Avlyst av skolen',fra:'Når som helst',hvem:['skole','grace'],st:['avlyst'],kort:'Skolen trekker forespørselen.',
-  tekst:['Skolen gir beskjed om at utplasseringen ikke blir noe av. Grace setter status «Avlyst av skolen». Elevnavn slettes automatisk. Det finnes ingen egen e-postmal for dette.']}
+  tekst:['Skolen gir beskjed om at utplasseringen ikke blir noe av. Grace setter status «Avlyst av skolen». Elevnavn slettes automatisk. Det finnes ingen egen e-postmal for dette.']},
+ {b:'E',t:'Statistikk',fra:'Når som helst',hvem:['mats','grace'],st:[],kort:'Fanen «Statistikk» i admin. Eksport til Excel for Copilot.',
+  tekst:['Fanen «Statistikk» i admin viser tall for 2, 6 eller 12 måneder eller alt: elever per avdeling, svar fra avdelingene, avslagsårsaker, skole og linje, og svar til skolen innen fristen.','«Eksporter til Excel» lager en fil med arket «Les meg», til bruk i Copilot. Filen har ingen elevnavn. «Hvordan avdelingene tar imot» kommer når elevtilbakemeldingen i Forms er i bruk.'],
+  ikke:'Excel-filen er ikke åpnet i Microsoft Excel eller brukt i Copilot.'}
 ];
 
 /* Hva ligger hvor: tre steder. n = navn, url = lenke (valgfri), d = hva det er, tg = hvem som har tilgang */
 const HVOR=[
  {t:'I Claude',s:'Privat. Krever innlogging med Claude-konto.',liste:[
-  {n:'Admin (del A og B)',url:ADMIN,d:'Forespørsler, avdelinger, kart, kalender og personalskjema. Elevnavn ligger her til forespørselen er avsluttet.',tg:'Mats. Grace inviteres med «Can edit». Aldri «Anyone with the link».'},
+  {n:'Admin (del A, B og G)',url:ADMIN,d:'Forespørsler, avdelinger, kart, kalender, personalskjema og statistikk. Elevnavn ligger her til forespørselen er avsluttet.',tg:'Mats og Grace (invitert med «Can edit»). Aldri «Anyone with the link».'},
   {n:'Prosjektet «Utplassering»',url:null,d:'Grunnlagsdokument, statusnotater, designprofil og sjekkliste.',tg:'Mats.'}]},
  {t:'På GitHub',s:'Offentlige sider på mtokje.github.io. De lagrer ingenting og har ingen data – de får det de trenger i lenken eller fra den som fyller ut.',liste:[
   {n:'Startside',url:GH+'oversikt.html',d:'Lenker til alle delene.',tg:'Åpen.'},
@@ -369,7 +372,7 @@ const HUSKEKORT=[
   verktoy:['C']},
  {rolle:'grace',hoved:true,tittel:'Grace – koordinator',intro:'Du har den daglige driften, i admin og i innboksen. Rekkefølgen for en vanlig dag står i «En dag for Grace».',
   steg:[
-   {t:'Ny forespørsel: «Lim inn fra skjema» i admin, og send «Svar til skolen: mottatt» innen 3 arbeidsdager.'},
+   {t:'Ny forespørsel: «Lim inn fra skjema» i admin, og send «Svar til skolen: mottatt» innen 3 arbeidsdager.',ikke:'ikke testet med e-post sendt gjennom et ekte e-postprogram'},
    {t:'Spør avdelingene med «Første henvendelse». Purring og påminnelser kommer av seg selv på «I dag».'},
    {t:'Registrer svarene, bekreft statusen admin foreslår, og send svaret til skolen.'},
    {t:'Bekreftet: last ned personalskjemaene fra forespørselen og legg dem ved «Svar til skolen: bekreftet».'},
@@ -377,17 +380,17 @@ const HUSKEKORT=[
    {t:'«Lag infopakke», sjekk navn og det som står med rødt, skriv ut tosidig, og del ut arkene når elevene møter på Ankomstsenteret.'},
    {t:'Etter siste dag: bekreft «Gjennomført».'}
   ],
-  husk:['Hver e-post: kopier fra admin → send fra utplassering.stord@akersolutions.com → «Merk som sendt».','Du er den eleven ringer hvis ingen møter første dag.','Skriv bare navn i feltet «Elever». De slettes automatisk når forespørselen avsluttes.'],
-  ikke:'Du har ikke egen tilgang til admin ennå. Mats inviterer deg med «Can edit».',
+  husk:['Hver e-post: «Åpne i e-post» → velg avsender utplassering.stord@akersolutions.com → send → «Merk som sendt». «Kopier» er reserve.','Du er den eleven ringer hvis ingen møter første dag.','Skriv bare navn i feltet «Elever». De slettes automatisk når forespørselen avsluttes.'],
+  ikke:'Du er invitert til admin. Det er ikke testet ennå at du kan lagre.',
   verktoy:['B','D']},
  {rolle:'mats',hoved:true,tittel:'Admin – Mats (eier)',intro:'Du eier admin og oppsettet, og avgjør tvilstilfeller. Den daglige driften er Graces.',
   steg:[
    {t:'Står noe under «Hos Mats» på «I dag»: avgjør om forespørselen skal prioriteres, før noen avdeling spørres. Nei: avslag med årsak «Ikke prioritert (skole/klasse)».'},
-   {t:'Inviter Grace til admin med «Can edit» og sjekk at hun kan lagre.',ikke:'ikke gjort ennå'},
+   {t:'Grace er invitert med «Can edit». Sjekk sammen med henne at hun kan lagre.',ikke:'ikke testet ennå'},
    {t:'Hold avdelingsregisteret oppdatert: kontaktperson, telefon, e-post og kartnummer.'},
-   {t:'Oppmøteinfo og Forms-lenken ligger under «Mer». Endre dem der ved behov.'},
-   {t:'Fjern eksempeldataene (EKS) under «Mer» når systemet tas i bruk.'},
-   {t:'Endres skoler, linjer eller lærefag: «Mer» → «Kopier lister til skjemaet», og lim innholdet inn i utplassering/lister.js.'},
+      {t:'Følg med i fanen «Statistikk». «Eksporter til Excel» lager en fil uten elevnavn, med arket «Les meg», til bruk i Copilot.',ikke:'Excel-filen er ikke åpnet i Excel eller brukt i Copilot'},
+   {t:'Når vanlig drift starter: «Slett eksempelsettet» under «Statistikk» (EKS-S001–S060) og «Fjern eksempler» under «Mer» (EKS-1 til EKS-5).'},
+   {t:'Endres skoler, linjer eller lærefag (en linje fjernes med × under «Mer» → «Skoler og linjer»): trykk «Kopier lister til skjemaet», og lim innholdet inn i utplassering/lister.js.'},
    {t:'Av og til: «Mer» → «Eksporter» → «Kopier» som sikkerhetskopi. Den kan inneholde elevnavn – lagre den trygt og slett gamle.'}
   ],
   husk:['Endringer i systemet: oppdater grunnlagsdokumentet først, deretter delene.'],
@@ -421,7 +424,7 @@ const HUSKEKORT=[
 ];
 
 /* En dag for Grace: punkter i rekkefølge. t = overskrift, p = tekst, punkt = underpunkter, ikke = «ikke klart ennå» (valgfri). */
-const DAG_INTRO='Ta punktene i rekkefølge, og hopp over det som ikke gjelder i dag. Admin åpner du fra lenken i Claude; innboksen er utplassering.stord@akersolutions.com.';
+const DAG_INTRO='Ta punktene i rekkefølge, og hopp over det som ikke gjelder i dag. Admin åpner du fra lenken i Claude; innboksen er utplassering.stord@akersolutions.com. E-post sender du slik: «Åpne i e-post» → velg avsender utplassering.stord@akersolutions.com → send → «Merk som sendt».';
 const DAG=[
  {t:'Sjekk innboksen',p:'Se hva som har kommet siden sist:',punkt:[
   'Forespørsel fra skjemaet (emnet begynner med «Forespørsel om utplassering») → punkt 2.',
@@ -431,9 +434,9 @@ const DAG=[
   'Endring eller avlysning fra skolen → åpne forespørselen og rett den. Avlyst: sett status «Avlyst av skolen».']},
  {t:'Legg inn nye forespørsler',p:'Admin → «I dag» → «Lim inn fra skjema». Lim inn hele e-posten, sjekk forhåndsvisningen og trykk «Opprett forespørsel». Den havner under «Nye forespørsler». Kom forespørselen på telefon: «+ Ny forespørsel».',
   ikke:'ikke testet med en e-post sendt gjennom et ekte e-postprogram'},
- {t:'Gå gjennom «I dag» ovenfra',p:'«Nye forespørsler», «Forfalt» og «I dag» er åpne. Trykk på en rad for å åpne forespørselen.',punkt:[
-  'Nye forespørsler: trykk «Svar til skolen: mottatt» → kopier → send → «Merk som sendt». Åpne så forespørselen, legg til avdelingen og send «Første henvendelse» på samme måte. I tvil om den skal prioriteres: sett «Til vurdering hos Mats».',
-  'Rader med «Åpne e-postmal» (purring, påminnelse, svar til skolen): kopier → send → «Merk som sendt».',
+ {t:'Gå gjennom «I dag» ovenfra',p:'«Nye forespørsler», «Forfalt» og «I dag» er åpne. Trykk på en rad for å åpne forespørselen. Trykk på en teller øverst for å se bare den gruppen, og trykk igjen for å se alt.',punkt:[
+  'Nye forespørsler: trykk «Svar til skolen: mottatt» og send e-posten. Åpne så forespørselen, legg til avdelingen og send «Første henvendelse» på samme måte. I tvil om den skal prioriteres: sett «Til vurdering hos Mats».',
+  'Rader med «Åpne e-postmal» (purring, påminnelse, svar til skolen): send e-posten.',
   'Rader med Sett «Ingen tilbakemelding»: avdelingen har ikke svart på purringen. Trykk på knappen.',
   'Du er ferdig når «Forfalt» og «I dag» står på 0.']},
  {t:'Registrer svar fra avdelinger',p:'Åpne forespørselen og registrer svaret på avdelingen:',punkt:[
@@ -482,14 +485,14 @@ ROLLER.forEach((r,i)=>{
  FASER.forEach((f,fi)=>{
   const st=STEG.filter(s=>s.rolle===r.k&&s.fase===fi),rf=REF.filter(x=>x.rolle===r.k&&x.fase===fi);
   if(!st.length&&!rf.length)return;
-  h+=`<div class="cell" style="grid-row:${row};grid-column:${fi+2}">`+st.map(card).join('')+rf.map(x=>`<button class="card ghost" data-spor="${x.spor}"><span class="top"><span class="sl">${x.spor}</span><span class="uendret">Sidespor ${x.spor}</span></span><span class="tt">${esc(x.t)}</span><span class="bt"><span class="sts">${chip('vurdering')}</span></span></button>`).join('')+'</div>';
+  h+=`<div class="cell" style="grid-row:${row};grid-column:${fi+2}">`+st.map(card).join('')+rf.map(x=>`<button class="card ghost" data-spor="${x.spor}"><span class="top"><span class="sl">${x.spor}</span><span class="uendret">Sidespor ${x.spor}</span></span><span class="tt">${esc(x.t)}</span><span class="bt"><span class="sts">${(SIDESPOR.find(p=>p.b===x.spor)?.st||[]).map(chip).join('')}</span></span></button>`).join('')+'</div>';
  });
 });
 function card(s){
  return`<button class="card" data-steg="${s.id}" aria-label="Steg ${s.id}: ${esc(s.t)}"><span class="top"><span class="nr">${s.id}</span><span class="ps">${s.del.map(part).join('')}</span></span><span class="tt">${esc(s.t)}</span><span class="bt">${s.st.length?stHtml(s):''}${s.hake?`<span class="hake">✓ ${esc(s.hake)}</span>`:''}${s.ikke?'<span class="warn">ikke klart ennå</span>':''}</span></button>`}
 flow.innerHTML=h+'<svg class="edges" id="edges" aria-hidden="true"></svg>';
 
-$('#spor').innerHTML=SIDESPOR.map(p=>`<button class="card" data-spor="${p.b}"><span class="top"><span class="sl">${p.b}</span><span class="tt" style="margin:0">${esc(p.t)}</span></span><span class="kort">${esc(p.kort)}</span><span class="bt"><span class="sts">${p.st.map(chip).join('')}</span><span class="uendret">${esc(p.fra)} · ${p.hvem.map(k=>esc(rolle(k).n)).join(', ')}</span></span></button>`).join('');
+$('#spor').innerHTML=SIDESPOR.map(p=>`<button class="card" data-spor="${p.b}"><span class="top"><span class="sl">${p.b}</span><span class="tt" style="margin:0">${esc(p.t)}</span></span><span class="kort">${esc(p.kort)}</span><span class="bt"><span class="sts">${p.st.map(chip).join('')}</span><span class="uendret">${esc(p.fra)} · ${p.hvem.map(k=>esc(rolle(k).n)).join(', ')}</span>${p.ikke?'<span class="warn">ikke klart ennå</span>':''}</span></button>`).join('');
 
 function verktoy(dels,plain){
  const v=dels.filter(d=>d!=='X');if(!v.length)return'';
@@ -513,11 +516,11 @@ $('#hk').innerHTML=HUSKEKORT.filter(k=>k.hoved).map(kort).join('');
 $('#hk2').innerHTML=HUSKEKORT.filter(k=>!k.hoved).map(kort).join('');
 
 /* en dag for Grace */
-$('#dagbox').innerHTML=`<div class="box w"><b>Ikke klart ennå:</b> Grace har ikke egen tilgang til admin. Mats inviterer henne med «Can edit».</div><p>${esc(DAG_INTRO)}</p><ol class="dg">${DAG.map(d=>`<li><h4>${esc(d.t)}</h4>${d.p?`<p>${esc(d.p)}</p>`:''}${d.punkt?`<ul>${d.punkt.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${ikk(d.ikke)}</li>`).join('')}</ol>`;
+$('#dagbox').innerHTML=`<div class="box w"><b>Ikke klart ennå:</b> Grace er invitert til admin, men det er ikke testet at hun kan lagre.</div><p>${esc(DAG_INTRO)}</p><ol class="dg">${DAG.map(d=>`<li><h4>${esc(d.t)}</h4>${d.p?`<p>${esc(d.p)}</p>`:''}${d.punkt?`<ul>${d.punkt.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${ikk(d.ikke)}</li>`).join('')}</ol>`;
 
 /* alle steg */
 $('#list').innerHTML=STEG.map(s=>`<li><div class="h"><span class="nr">${s.id}</span><b>${esc(s.t)}</b><span class="uendret">${esc(rolle(s.rolle).n)} · ${esc(FASER[s.fase])}</span>${s.del.map(part).join('')}${stHtml(s)}${s.hake?`<span class="hake">✓ ${esc(s.hake)}</span>`:''}</div>${s.tekst.map(t=>`<p>${esc(t)}</p>`).join('')}${s.ikke?`<p><span class="warn">ikke klart ennå</span> ${esc(s.ikke)}</p>`:''}${verktoy(s.del,true)}</li>`).join('')+
- SIDESPOR.map(p=>`<li><div class="h"><span class="sl">${p.b}</span><b>Sidespor: ${esc(p.t)}</b><span class="uendret">${esc(p.fra)} · ${p.hvem.map(k=>esc(rolle(k).n)).join(', ')}</span>${p.st.map(chip).join('')}</div>${p.tekst.map(t=>`<p>${esc(t)}</p>`).join('')}</li>`).join('');
+ SIDESPOR.map(p=>`<li><div class="h"><span class="sl">${p.b}</span><b>Sidespor: ${esc(p.t)}</b><span class="uendret">${esc(p.fra)} · ${p.hvem.map(k=>esc(rolle(k).n)).join(', ')}</span>${p.st.map(chip).join('')}</div>${p.tekst.map(t=>`<p>${esc(t)}</p>`).join('')}${p.ikke?`<p><span class="warn">ikke klart ennå</span> ${esc(p.ikke)}</p>`:''}</li>`).join('');
 $('#foot').innerHTML=FOT.map(t=>`<p>${esc(t)}</p>`).join('');
 
 /* panel */
@@ -534,7 +537,7 @@ function openSteg(s){
 function openSpor(b){
  const p=SIDESPOR.find(x=>x.b===b);
  pc.innerHTML=`<p class="k">Sidespor ${p.b} · ${esc(p.fra)} · ${p.hvem.map(k=>esc(rolle(k).n)).join(', ')}</p><h3 id="pt">${esc(p.t)}</h3>
- <dl><dt>Status</dt><dd><span class="sts">${p.st.map(chip).join('')}</span></dd></dl>${p.tekst.map(t=>`<p>${esc(t)}</p>`).join('')}${verktoy(['B'])}`;
+ ${p.st.length?`<dl><dt>Status</dt><dd><span class="sts">${p.st.map(chip).join('')}</span></dd></dl>`:''}${p.tekst.map(t=>`<p>${esc(t)}</p>`).join('')}${p.ikke?`<div class="box w"><b>Ikke klart ennå:</b> ${esc(p.ikke)}</div>`:''}${verktoy(['B'])}`;
  show();
 }
 function show(){panel.classList.add('on');$('#px').focus()}

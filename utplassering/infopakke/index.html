@@ -378,7 +378,8 @@ const PH=['ID','AVDELING','SKOLE','LINJE','PERIODE'];
 function fLenke(vals){let u=(FORMS||'').trim();if(!/^https:\/\//.test(u))return '';
  PH.forEach(p=>{const v=encodeURIComponent(vals[p]||'');u=u.split('{'+p+'}').join(v).replace(new RegExp('%7B'+p+'%7D','gi'),v)});return u}
 const fVals=i=>({ID:R.id,AVDELING:i.avdNavn,SKOLE:R.skole,LINJE:linjeTxt(),PERIODE:periodeTxt(i.fra,i.til)});
-function qrSvg(text){try{const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true}).replace('<svg ','<svg shape-rendering="crispEdges" ')}catch(e){return '<div class="qrmiss">Lenken er for lang for QR-kode</div>'}}
+/* Lange lenker (Forms) får lavere feilkorrigering (L) for større ruter. Hvit kant på 2 ruter gjør koden lettere å lese for mobilkamera. */
+function qrSvg(text){try{const q=qrcode(0,text.length>350?'L':'M');q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:8,scalable:true}).replace('<svg ','<svg shape-rendering="crispEdges" ')}catch(e){return '<div class="qrmiss">Lenken er for lang for QR-kode</div>'}}
 
 /* ====== Mangler ====== */
 function mangler(e,i){const m=[];

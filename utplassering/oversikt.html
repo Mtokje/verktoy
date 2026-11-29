@@ -47,9 +47,7 @@ main{max-width:880px;margin:0 auto;padding:24px 18px 48px}
 .card .links a::after{content:" →"}
 .card ol{margin:2px 0 0;padding-left:18px;font-size:14px;color:var(--mut);line-height:1.4}
 .card ol li{margin-bottom:3px}
-.card.off{background:transparent;border:1px dashed var(--line2);border-top:3px dashed var(--mut)}
-.card.off .go{color:var(--mut)}.card.off .go::after{content:""}
-.ikke{display:inline-block;font-size:12px;font-weight:600;background:#FFF1DC;color:#6B3B00;padding:2px 6px;margin-top:4px;align-self:flex-start}
+.card.fast .go{color:var(--mut)}.card.fast .go::after{content:""}
 .list{margin:0;padding-left:20px;font-size:14px;color:var(--mut)}
 .list li{margin-bottom:4px}.list b{color:var(--ink);font-weight:600}
 footer{max-width:880px;margin:0 auto;padding:0 18px 36px;font-size:13px;color:var(--mut)}
@@ -65,7 +63,7 @@ footer a{color:inherit}
 </div></header>
 
 <main>
-  <p class="note"><b>Dette er en testversjon.</b> Delene henger sammen, men settes i full drift først når alt er prøvd ut. Har du en direktelenke til en av delene, virker den uten denne siden. Admin er en Claude-artefakt som bare Mats kan åpne foreløpig.</p>
+  <p class="note"><b>Dette er en testversjon.</b> Delene henger sammen, men settes i full drift først når alt er prøvd ut. Har du en direktelenke til en av delene, virker den uten denne siden. Admin er en Claude-artefakt; bare de som er invitert, kan åpne den.</p>
 
   <section class="sec">
     <h2><span class="n">01</span>Test som …</h2>
@@ -83,7 +81,6 @@ footer a{color:inherit}
         <span class="t">Grace – koordinator</span>
         <span class="d">Starter på «I dag» i admin. Admin lager oppgavene og e-posttekstene.</span>
         <ol><li>«Lim inn fra skjema» med e-posten fra skolen, og send «Svar til skolen: mottatt».</li><li>Legg til avdeling, send «Første henvendelse», og registrer svaret.</li><li>Last ned personalskjema per elev og send med «bekreftet».</li><li>«Lag infopakke», skriv ut tosidig og avslutt med «Gjennomført».</li></ol>
-        <span class="ikke">Ikke klart ennå: Grace er ikke invitert ennå – test rollen fra Mats sin konto</span>
         <div class="links"><a href="https://claude.ai/artifact/6vVyXiZpntzz1R3wbDVuin">Åpne admin</a><a href="bruksanvisning/#hk-grace">Huskekort</a></div>
       </div>
       <div class="card box">
@@ -112,7 +109,6 @@ footer a{color:inherit}
         <span class="t">Utplasseringselev</span>
         <span class="d">Får infopakke-arket på papir eller som PDF.</span>
         <ol><li>Forsiden: oppmøte (Ankomstsenteret, mandag kl. 08:00), hvem du ringer, avdeling, kontaktperson, forventninger og sikkerhetsregler.</li><li>Baksiden: kart med Ankomstsenteret og avdelingen.</li><li>Siste dag: vis den svarte koden, og skann den blå selv.</li></ol>
-        <span class="ikke">Ikke klart ennå: den blå koden mangler til Forms-skjemaet er laget</span>
         <div class="links"><a href="infopakke/">Åpne infopakken</a><a href="bruksanvisning/#hk-elev">Huskekort</a></div>
       </div>
     </div>
@@ -146,7 +142,7 @@ footer a{color:inherit}
         <span class="d">Fylles ut av kontaktpersonen siste dag. Åpnes via den svarte QR-koden, der elevens navn er forhåndsutfylt.</span>
         <span class="go">Åpne skjemaet</span>
       </a>
-      <div class="card off">
+      <div class="card fast">
         <span class="who">Del F · Eleven</span>
         <span class="t">Elevens tilbakemelding</span>
         <span class="d">Anonymt skjema i Microsoft Forms. Åpnes via den blå QR-koden på arket.</span>
@@ -167,18 +163,6 @@ footer a{color:inherit}
     </div>
   </section>
 
-  <section class="sec">
-    <h2><span class="n">03</span>Ikke klart ennå</h2>
-    <p class="lead">Dette vil vises som «mangler» eller ikke virke under testen.</p>
-    <ul class="list">
-      <li><b>Elevens tilbakemelding</b> (Forms) er ikke laget. Arket viser «MANGLER» i stedet for den blå koden.</li>
-      <li><b>Grace</b> er ikke invitert til admin.</li>
-      <li><b>Personalskjemaet</b> er ikke åpnet i Word eller avklart med Ankomstsenteret.</li>
-      <li><b>Kartnummer</b> mangler for Kaldbøying og Stillas, og noen nummer skal bekreftes.</li>
-      <li><b>Kontaktperson</b> mangler for Lager og CNC/Automasjon/Robotikk.</li>
-      <li><b>Eksempeldata</b> (EKS-1 til EKS-5 og Fitjar vgs) ligger i admin og kan brukes i testen.</li>
-    </ul>
-  </section>
 </main>
 
 <footer>Stord Academy, Aker Solutions Stord Yard · Oppdatert 29.11.2026 · <a href="../">Tilbake til Verktøykassen</a></footer>

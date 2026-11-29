@@ -567,12 +567,11 @@ function avdCard(a){const fag=[...(a.fag||[]).map(f=>`<span class="chip">${esc(f
  <div class="r"><span>E-post</span><span>${orAvk(a.epost)}</span></div>
  <div class="r"><span>Sted</span><span>${a.sted?esc(a.sted):stedKart(a.kart)?`${esc(stedKart(a.kart))} <span class="kv">(fra kartet)</span>`:avk}</span></div>
  <div class="r"><span>Kart</span><span>${kartListe(a.kart).length?`${kartListe(a.kart).map(n=>`<span class="chip">${esc(kartNavn(n))}</span>`).join('')}<div class="kartlite">${kartSvg(a.kart)}</div>`:avk}</span></div>
- <div class="r"><span>Kapasitet</span><span>${a.kapasitet||a.kapasitet===0?esc(a.kapasitet)+' elever samtidig':avk}</span></div>
  ${c.b||c.res?`<div class="r"><span>Kommende</span><span>${c.b} bekreftet · ${c.res} reservert</span></div>`:''}`}</div>`}
 function vAvd(){
  const top=S.avd.filter(a=>!a.parent).sort((a,b)=>(a.rek??99)-(b.rek??99)||a.navn.localeCompare(b.navn));
  const cv=coverage();
- let miss=0;for(const a of top){if(a.gruppe)continue;if(!(a.fag||[]).length&&!(a.usikre||[]).length)miss++;if(!S.kob.some(k=>k.avdId===a.id))miss++;if(!a.kontakt)miss++;if(!a.telefon)miss++;if(!a.epost)miss++;if(!stedVis(a))miss++;if(a.kapasitet==null||a.kapasitet==='')miss++}
+ let miss=0;for(const a of top){if(a.gruppe)continue;if(!(a.fag||[]).length&&!(a.usikre||[]).length)miss++;if(!S.kob.some(k=>k.avdId===a.id))miss++;if(!a.kontakt)miss++;if(!a.telefon)miss++;if(!a.epost)miss++;if(!stedVis(a))miss++}
  return`<div class="row between"><h1>Avdelinger</h1><button class="btn pri" data-act="newavd">+ Ny avdeling</button></div>
  <nav class="seg" aria-label="Visning" style="margin:10px 0"><a href="#avdelinger" aria-current="page">Register</a><a href="#koblinger">Koblinger</a></nav>
  <p class="note">${top.length} avdelinger · ${miss} felt må avklares. Felt merket ${avk} mangler.</p>
@@ -998,13 +997,12 @@ function shAvd(id,parent){const a=id?avdBy(id):{navn:'',fag:[],usikre:[],linjer:
  ${a.gruppe?'':`<div class="blk"><h3>Fag</h3><p class="kv" style="margin-top:0">Trykk én gang for ja, to ganger for usikkert (?), tre ganger for å fjerne.</p>${LAEREFAG.map(f=>`<button type="button" class="tri" data-act="tri" data-f="${esc(f)}" data-s="${st(f)}">${esc(f)}${st(f)===2?' ?':''}</button>`).join('')}
  <label class="fld" style="margin-top:10px"><span>Andre fag</span><input type="text" id="a-andre" value="${esc(other)}"><small>Skill med komma. Skriv ? bak for usikkert, f.eks. «Transportfaget?».</small></label></div>
  <div class="blk"><h3>Aktuelle linjer</h3><p class="kv" style="margin:0">Hvilke linjer på hvilke skoler som passer, og med hvilke fag, settes i koblingskartet under Avdelinger → Koblinger.</p></div>
- <div class="blk"><h3>Kontakt og kapasitet</h3><label class="fld"><span>Kontaktperson</span><input type="text" id="a-kontakt" value="${esc(a.kontakt||'')}"></label>
+ <div class="blk"><h3>Kontakt</h3><label class="fld"><span>Kontaktperson</span><input type="text" id="a-kontakt" value="${esc(a.kontakt||'')}"></label>
  <div class="two"><label class="fld"><span>Telefon</span><input type="tel" id="a-telefon" value="${esc(a.telefon||'')}"></label><label class="fld"><span>E-post</span><input type="email" id="a-epost" value="${esc(a.epost||'')}"></label></div>
  <label class="fld"><span>Sted (valgfritt)</span><input type="text" id="a-sted" value="${esc(a.sted||'')}" placeholder="f.eks. inngang, etasje eller hvem man melder seg til"><small>Kartnummeret under er nok. Bruk feltet til en kort veibeskrivelse. Vises i infopakken.</small></label>
  <label class="fld"><span>Kart (nummer på områdekartet)</span><input type="text" id="a-kart" value="${esc(kartListe(a.kart).join(', '))}" placeholder="f.eks. 5, 33" autocomplete="off"><small>Skriv nummeret, eller trykk på kartet for å velge og fjerne. Vises med ring rundt i infopakken.</small></label>
  <div id="a-kartnavn" class="kv" style="margin:-4px 0 8px">${kartListe(a.kart).map(n=>esc(kartNavn(n))).join(' · ')}</div>
- <div class="kartvelg" id="a-kartsvg">${kartSvg(a.kart,{full:true,velg:true})}</div>
- <div class="two"><label class="fld"><span>Kapasitet (elever samtidig)</span><input type="number" min="0" id="a-kap" value="${esc(a.kapasitet??'')}"><small>Tomt = avklares</small></label></div></div>`}
+ <div class="kartvelg" id="a-kartsvg">${kartSvg(a.kart,{full:true,velg:true})}</div></div>`}
  <div id="aerr" class="note warn" hidden></div>
  <button class="btn pri" type="button" data-act="saveavd" style="width:100%">Lagre</button>
  ${id&&!a.gruppe?`<button type="button" class="btn dan" style="margin-top:14px" data-act="delavd" data-id="${esc(id)}">Fjern ${isP?'prosjektet':'avdelingen'}</button><div id="delAConf"></div>`:''}</form>`}
@@ -1014,7 +1012,7 @@ function saveAvd(id,parent){const a=id?clone(avdBy(id)):{id:null,parent:parent||
  a.navn=g('navn');a.merknad=g('merknad');
  if(!a.gruppe){a.fag=[];a.usikre=[];document.querySelectorAll('.tri').forEach(b=>{if(b.dataset.s==='1')a.fag.push(b.dataset.f);if(b.dataset.s==='2')a.usikre.push(b.dataset.f)});
   g('andre').split(',').map(s=>s.trim()).filter(Boolean).forEach(s=>s.endsWith('?')?a.usikre.push(s.slice(0,-1).trim()):a.fag.push(s));
-  delete a.linjer;a.kontakt=g('kontakt');a.telefon=g('telefon');a.epost=g('epost');a.sted=g('sted');a.kart=kartListe(g('kart')).filter(n=>KART.punkter[n]);a.kapasitet=g('kap')===''?null:+g('kap')}
+  delete a.linjer;a.kontakt=g('kontakt');a.telefon=g('telefon');a.epost=g('epost');a.sted=g('sted');a.kart=kartListe(g('kart')).filter(n=>KART.punkter[n])}/* Kapasitet er tatt ut av skjemaet (Mats 29.11.2026); lagret verdi beholdes urørt. */
  if(!a.id){let base=a.navn.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ø/g,'o').replace(/æ/g,'ae').replace(/å/g,'a').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'avd';let x=base,i=2;while(avdBy(x))x=base+'-'+i++;a.id=x}
  upAvd(a);closeSheet();toast('Lagret')}
 

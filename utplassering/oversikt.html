@@ -41,6 +41,17 @@ main{max-width:880px;margin:0 auto;padding:24px 18px 48px}
 .card.ext .who::after{content:" · Claude-artefakt";font-weight:500;text-transform:none;letter-spacing:0}
 .note{background:var(--card);padding:12px 14px;font-size:14px;color:var(--mut);margin-bottom:28px}
 .note b{color:var(--ink);font-weight:600}
+.card.box{min-height:0}
+.card .links{margin-top:auto;display:flex;flex-wrap:wrap;gap:6px 16px;padding-top:6px}
+.card .links a{font-size:14px;font-weight:600}
+.card .links a::after{content:" →"}
+.card ol{margin:2px 0 0;padding-left:18px;font-size:14px;color:var(--mut);line-height:1.4}
+.card ol li{margin-bottom:3px}
+.card.off{background:transparent;border:1px dashed var(--line2);border-top:3px dashed var(--mut)}
+.card.off .go{color:var(--mut)}.card.off .go::after{content:""}
+.ikke{display:inline-block;font-size:12px;font-weight:600;background:#FFF1DC;color:#6B3B00;padding:2px 6px;margin-top:4px;align-self:flex-start}
+.list{margin:0;padding-left:20px;font-size:14px;color:var(--mut)}
+.list li{margin-bottom:4px}.list b{color:var(--ink);font-weight:600}
 footer{max-width:880px;margin:0 auto;padding:0 18px 36px;font-size:13px;color:var(--mut)}
 footer a{color:inherit}
 </style>
@@ -54,60 +65,123 @@ footer a{color:inherit}
 </div></header>
 
 <main>
-  <p class="note"><b>Dette er en testversjon.</b> Delene henger sammen, men settes i full drift først når alt er prøvd ut. Har du en direktelenke til en av delene, virker den uten denne siden.</p>
+  <p class="note"><b>Dette er en testversjon.</b> Delene henger sammen, men settes i full drift først når alt er prøvd ut. Har du en direktelenke til en av delene, virker den uten denne siden. Admin og bruksanvisningen er Claude-artefakter som bare Mats kan åpne foreløpig.</p>
 
   <section class="sec">
-    <h2><span class="n">01</span>For skolen</h2>
-    <p class="lead">Skolen starter her når de vil sende elever på utplassering.</p>
+    <h2><span class="n">01</span>Test som …</h2>
+    <p class="lead">Velg en rolle og følg stegene. Bruk oppdiktede navn. Huskekortet for hver rolle står i bruksanvisningen.</p>
     <div class="grid">
-      <a class="card" href="./">
+      <div class="card box">
         <span class="who">Skolen</span>
-        <span class="t">Forespørselsskjema</span>
-        <span class="d">Kort skjema der skolen oppgir antall elever, linje, periode og fag. Sendes som ferdig e-post til Stord Academy.</span>
-        <span class="go">Åpne skjemaet</span>
-      </a>
+        <span class="t">Faglærer</span>
+        <span class="d">Starter i forespørselsskjemaet på mobil eller PC.</span>
+        <ol><li>Fyll ut med en tenkt klasse og oppdiktede navn, og skriv «TEST» i meldingen.</li><li>Trykk «Åpne e-post» og send til utplassering.stord@akersolutions.com.</li><li>Svaret fra Stord Academy har referansenummer (U-…). Når plassene er bekreftet, kommer ett delvis utfylt personalskjema per elev.</li></ol>
+        <div class="links"><a href="./">Åpne skjemaet</a><a href="https://claude.ai/artifact/TuYw6cx5LLJdoS8xvVtBWW">Huskekort</a></div>
+      </div>
+      <div class="card box">
+        <span class="who">Stord Academy</span>
+        <span class="t">Grace – koordinator</span>
+        <span class="d">Starter på «I dag» i admin. Admin lager oppgavene og e-posttekstene.</span>
+        <ol><li>«Lim inn fra skjema» med e-posten fra skolen, og send «Svar til skolen: mottatt».</li><li>Legg til avdeling, send «Første henvendelse», og registrer svaret.</li><li>Last ned personalskjema per elev og send med «bekreftet».</li><li>«Lag infopakke», skriv ut tosidig og avslutt med «Gjennomført».</li></ol>
+        <span class="ikke">Ikke klart ennå: Grace er ikke invitert ennå – test rollen fra Mats sin konto</span>
+        <div class="links"><a href="https://claude.ai/artifact/6vVyXiZpntzz1R3wbDVuin">Åpne admin</a><a href="https://claude.ai/artifact/TuYw6cx5LLJdoS8xvVtBWW">Huskekort</a></div>
+      </div>
+      <div class="card box">
+        <span class="who">Stord Academy</span>
+        <span class="t">Mats – eier</span>
+        <span class="d">Avgjør tvilstilfeller og holder oppsettet i orden.</span>
+        <ol><li>«I dag» → «Hos Mats»: avgjør om en forespørsel skal prioriteres.</li><li>«Avdelinger»: kontaktperson, telefon, e-post og kartnummer. «Koblinger»: linjer mot avdelinger.</li><li>«Mer»: oppmøteinfo, Forms-lenke, frister, skoler og linjer, sikkerhetskopi.</li></ol>
+        <div class="links"><a href="https://claude.ai/artifact/6vVyXiZpntzz1R3wbDVuin">Åpne admin</a><a href="https://claude.ai/artifact/TuYw6cx5LLJdoS8xvVtBWW">Huskekort</a></div>
+      </div>
+      <div class="card box">
+        <span class="who">Avdelingen</span>
+        <span class="t">Avdelingsleder</span>
+        <span class="d">Har ingen egen side. Får e-post fra utplassering.stord@akersolutions.com og svarer på den.</span>
+        <ol><li>Første henvendelse: svar ja (antall), nei eller «kan ikke avgjøre nå».</li><li>Purring etter 3 arbeidsdager – uten svar 3 dager senere regnes det som nei.</li><li>Påminnelse ca. 4 uker før: oppgi kontaktperson og oppmøtested.</li></ol>
+        <div class="links"><a href="https://claude.ai/artifact/6vVyXiZpntzz1R3wbDVuin">Se e-posttekstene i admin</a><a href="https://claude.ai/artifact/TuYw6cx5LLJdoS8xvVtBWW">Huskekort</a></div>
+      </div>
+      <div class="card box">
+        <span class="who">Kontaktpersonen</span>
+        <span class="t">I produksjon</span>
+        <span class="d">Starter fra den svarte QR-koden på elevens ark siste dag.</span>
+        <ol><li>Lag en infopakke i admin, skriv ut og skann den svarte koden med mobilen.</li><li>Fyll ut fire valg, kommentar og «Fylt ut av» (ca. 2 minutter).</li><li>«Send tilbakemelding» åpner e-post til læreren og utplassering.stord.</li></ol>
+        <div class="links"><a href="tilbakemelding/">Åpne skjemaet uten QR</a><a href="https://claude.ai/artifact/TuYw6cx5LLJdoS8xvVtBWW">Huskekort</a></div>
+      </div>
+      <div class="card box">
+        <span class="who">Eleven</span>
+        <span class="t">Utplasseringselev</span>
+        <span class="d">Får infopakke-arket på papir eller som PDF.</span>
+        <ol><li>Forsiden: oppmøte, hvem du ringer, avdeling, kontaktperson, forventninger og sikkerhetsregler.</li><li>Baksiden: kart med Ankomstsenteret og avdelingen.</li><li>Siste dag: vis den svarte koden, og skann den blå selv.</li></ol>
+        <span class="ikke">Ikke klart ennå: den blå koden mangler til Forms-skjemaet er laget</span>
+        <div class="links"><a href="infopakke/">Åpne infopakken</a><a href="https://claude.ai/artifact/TuYw6cx5LLJdoS8xvVtBWW">Huskekort</a></div>
+      </div>
     </div>
   </section>
 
   <section class="sec">
-    <h2><span class="n">02</span>Administrasjon</h2>
-    <p class="lead">Stord Academy håndterer forespørsler, avdelinger og kalender her.</p>
+    <h2><span class="n">02</span>Delene</h2>
+    <p class="lead">Alle delene i systemet. Admin er kilden for avdelinger, kontaktpersoner og oppmøteinfo; infopakken får dem fra «Lag infopakke».</p>
     <div class="grid">
+      <a class="card" href="./">
+        <span class="who">Del C · Skolen</span>
+        <span class="t">Forespørselsskjema</span>
+        <span class="d">Skole, linje, antall elever, periode, fag og eventuelt elevnavn. Sendes som ferdig e-post til Stord Academy.</span>
+        <span class="go">Åpne skjemaet</span>
+      </a>
       <a class="card ext" href="https://claude.ai/artifact/6vVyXiZpntzz1R3wbDVuin">
-        <span class="who">Stord Academy</span>
+        <span class="who">Del A og B · Stord Academy</span>
         <span class="t">Admin-oversikt</span>
-        <span class="d">Forespørsler, statusflyt, kalender, avdelingsregister og e-postmaler. Lager også infopakken.</span>
+        <span class="d">Forespørsler, statusflyt, kalender, avdelingsregister med kart, koblinger, e-postmaler og personalskjema. Lager også infopakken.</span>
         <span class="go">Åpne admin</span>
       </a>
+      <a class="card" href="infopakke/">
+        <span class="who">Del D · Stord Academy</span>
+        <span class="t">Infopakke til elev</span>
+        <span class="d">A4-ark per elev: oppmøte, kontaktperson, avdeling, forventninger, sikkerhetsregler og QR-koder, med kart på baksiden. Åpnes vanligvis fra admin.</span>
+        <span class="go">Åpne infopakken</span>
+      </a>
+      <a class="card" href="tilbakemelding/">
+        <span class="who">Del E · Kontaktpersonen</span>
+        <span class="t">Tilbakemelding om elev</span>
+        <span class="d">Fylles ut av kontaktpersonen siste dag. Åpnes via den svarte QR-koden, der elevens navn er forhåndsutfylt.</span>
+        <span class="go">Åpne skjemaet</span>
+      </a>
+      <div class="card off">
+        <span class="who">Del F · Eleven</span>
+        <span class="t">Elevens tilbakemelding</span>
+        <span class="d">Anonymt skjema i Microsoft Forms. Åpnes via den blå QR-koden på arket.</span>
+        <span class="go">Ikke laget ennå</span>
+      </div>
+      <a class="card ext" href="https://claude.ai/artifact/TuYw6cx5LLJdoS8xvVtBWW">
+        <span class="who">Alle roller</span>
+        <span class="t">Bruksanvisning</span>
+        <span class="d">Flyten steg for steg i seks baner, sidespor, huskekort per rolle og oversikt over verktøy og tilgang.</span>
+        <span class="go">Åpne bruksanvisningen</span>
+      </a>
       <a class="card" href="admin-lokal.html">
-        <span class="who">Stord Academy</span>
+        <span class="who">Del A og B · Reserve</span>
         <span class="t">Admin – lokal reserve</span>
-        <span class="d">Samme oversikt uten innlogging. Tom til du importerer en sikkerhetskopi. Data lagres bare i denne nettleseren.</span>
+        <span class="d">Samme oversikt uten innlogging, men uten personalskjema. Tom til du importerer en sikkerhetskopi. Data lagres bare i denne nettleseren.</span>
         <span class="go">Åpne reserven</span>
       </a>
     </div>
   </section>
 
   <section class="sec">
-    <h2><span class="n">03</span>Når eleven kommer</h2>
-    <p class="lead">Infopakken lages normalt fra «Lag infopakke» i admin. Tilbakemeldingen åpnes fra QR-koden på elevens ark.</p>
-    <div class="grid">
-      <a class="card" href="infopakke/">
-        <span class="who">Stord Academy</span>
-        <span class="t">Infopakke til elev</span>
-        <span class="d">Lager A4-ark med oppmøte, kontaktperson, avdeling, forventninger og QR-koder. Åpnes vanligvis fra admin.</span>
-        <span class="go">Åpne infopakken</span>
-      </a>
-      <a class="card" href="tilbakemelding/">
-        <span class="who">Kontaktpersonen</span>
-        <span class="t">Tilbakemelding om elev</span>
-        <span class="d">Fylles ut av kontaktpersonen siste dag. Åpnes via QR-koden på arket, der elevens navn er forhåndsutfylt.</span>
-        <span class="go">Åpne skjemaet</span>
-      </a>
-    </div>
+    <h2><span class="n">03</span>Ikke klart ennå</h2>
+    <p class="lead">Dette vil vises som «mangler» eller ikke virke under testen.</p>
+    <ul class="list">
+      <li><b>Oppmøtested og oppmøtetid</b> er ikke lagt inn i admin. Hvem eleven ringer (Grace Maagad) er lagt inn.</li>
+      <li><b>Elevens tilbakemelding</b> (Forms) er ikke laget. Arket viser «MANGLER» i stedet for den blå koden.</li>
+      <li><b>Grace</b> er ikke invitert til admin.</li>
+      <li><b>Personalskjemaet</b> er ikke åpnet i Word eller avklart med Ankomstsenteret.</li>
+      <li><b>Kartnummer</b> mangler for Kaldbøying og Stillas, og noen nummer skal bekreftes.</li>
+      <li><b>Kontaktperson</b> mangler for Lager og CNC/Automasjon/Robotikk.</li>
+      <li><b>Eksempeldata</b> (EKS-1 til EKS-5 og Fitjar vgs) ligger i admin og kan brukes i testen.</li>
+    </ul>
   </section>
 </main>
 
-<footer>Stord Academy, Aker Solutions Stord Yard · <a href="../">Tilbake til Verktøykassen</a></footer>
+<footer>Stord Academy, Aker Solutions Stord Yard · Oppdatert 29.11.2026 · <a href="../">Tilbake til Verktøykassen</a></footer>
 </body>
 </html>

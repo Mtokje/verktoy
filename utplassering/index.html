@@ -113,7 +113,7 @@ footer a{color:inherit}
 <form id="form" novalidate>
   <div class="privacy" role="note">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-    <span><b>Elevnavn er valgfritt.</b> Vet dere hvem som skal, kan dere skrive navnene under «Antall elever». Skriv ikke andre opplysninger om elevene. Personalskjema sendes som før når plassene er bekreftet.</span>
+    <span><b>Elevnavn er valgfritt.</b> Vet dere hvem som skal, kan dere skrive navnene under «Antall elever». Skriv ikke andre opplysninger om elevene. Når plassene er bekreftet, får dere et delvis utfylt personalskjema per elev.</span>
   </div>
 
   <div id="errbox" class="errbox" role="alert" tabindex="-1" hidden></div>
@@ -403,7 +403,7 @@ function prepDone(){const d=collect();$('#doneId').textContent=state.sid;
   ['Vi registrerer forespørselen','Dere får et referansenummer (f.eks. U-2026-014) i svaret fra oss.'],
   ['Svar innen 3 arbeidsdager','Vi bekrefter at forespørselen er mottatt og sier hva vi gjør videre.'],
   ['Vi spør aktuelle avdelinger','Endelig svar om plass kommer som regel tidligst ca. én måned før oppstart. Dere kan få plass til alle, noen eller ingen.'],
-  ['Når plassene er bekreftet','Dere sender personalskjema med navn på elevene til utplassering.stord@akersolutions.com. Elevene får informasjon om oppmøte og kontaktperson før oppstart.']]
+  ['Når plassene er bekreftet','Dere får ett delvis utfylt personalskjema per elev. Fyll ut feltene merket XX og send skjemaene tilbake til utplassering.stord@akersolutions.com. Elevene får informasjon om oppmøte og kontaktperson før oppstart.']]
   .map(([b,t])=>`<li><b>${esc(b)}</b>${esc(t)}</li>`).join('')}
 
 $('#form').addEventListener('submit',e=>{e.preventDefault();const d=collect();const E=validate(d);showErrors(E);if(E.length)return;

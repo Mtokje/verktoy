@@ -56,6 +56,16 @@ main{max-width:1100px;margin:0 auto;padding:20px max(4vw,16px) 40px}
 .sec small{color:var(--mut);font-size:14px}
 .task{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:14px;border-bottom:1px solid var(--line);align-items:start}
 .task:last-child{border-bottom:0}
+.task.klikk{cursor:pointer}.task.klikk:hover{background:var(--sky2)}.task.klikk:focus-visible{outline:2px solid var(--line0);outline-offset:-2px}
+.sec.fold{display:block}
+.fold-b{display:flex;align-items:baseline;gap:10px;width:100%;background:none;border:0;padding:4px 0;margin:0;cursor:pointer;color:inherit;font:inherit;text-align:left}
+.fold-b h2{margin:0}.fold-b small{color:var(--mut);font-size:14px}
+.fold-b .chev{align-self:center;width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s;flex:none;margin:0 2px}
+.fold-b[aria-expanded=true] .chev{transform:rotate(45deg)}
+.fold-b:hover h2{text-decoration:underline;text-underline-offset:3px}
+button.tile{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
+button.tile:hover:not(:disabled){outline:2px solid var(--line0);outline-offset:-2px}
+button.tile:disabled{cursor:default}
 .due{font-size:13px;font-weight:600;white-space:nowrap;padding:3px 8px;border-radius:var(--r);background:var(--soft);min-width:78px;text-align:center}
 .due.over{background:var(--or);color:#081E32}.due.now{background:var(--sky);color:var(--skyink)}
 .task .t{font-weight:600}.task .s{font-size:14px;color:var(--mut)}
@@ -454,23 +464,31 @@ function listerJs(){const c=cfg();const o={oppdatert:today(),skoler:c.skoler.fil
 function vToday(){
  const T=tasks().filter(x=>x.mal!=='skole-mottatt'),t=today(),soon=addWd(t,5),f=F();
  const nye=S.req.filter(erNy).map(r=>({r,due:addWd(r.mottatt,f.svarSkole)})).sort((a,b)=>a.due.localeCompare(b.due)||a.r.id.localeCompare(b.r.id));
- const nyRow=({r,due})=>`<div class="task"><span class="due ${due<t?'over':due===t?'now':''}">${esc(dueLbl(due))}</span><div><div class="t">${esc(kort(r.skole))} · ${esc(linjeTxt(r))} · ${esc(antTxt(r))} ${eksB(r)}</div><div class="s"><span class="mot">${esc(motTxt(r))}</span> · ${esc(r.id)} · ${esc(uke(r))}${r.status!=='mottatt'?' · '+esc(SM[r.status]?.n||''):''}</div>
-  <div class="acts"><button class="btn sm pri" data-act="mal" data-id="${esc(r.id)}" data-key="skole-mottatt" data-li="">Svar til skolen: mottatt</button><button class="btn sm" data-act="req" data-id="${esc(r.id)}">Åpne forespørsel</button></div></div></div>`;
- const over=T.filter(x=>x.due&&x.due<t),now=T.filter(x=>x.due===t),snart=T.filter(x=>x.due>t&&x.due<=soon),sen=T.filter(x=>x.due>soon),mats=T.filter(x=>x.k==='mats');
- const row=x=>`<div class="task"><span class="due ${x.due<t?'over':x.due===t?'now':''}">${x.due?esc(dueLbl(x.due)):'Venter'}</span><div><div class="t">${esc(x.t)} ${eksB(x.r)}</div><div class="s">${esc(x.s)}</div>
-  <div class="acts">${x.mal?`<button class="btn sm pri" data-act="mal" data-id="${esc(x.r.id)}" data-key="${x.mal}" data-li="${x.li??''}">Åpne e-postmal</button>`:''}${x.act==='ingen'?`<button class="btn sm pri" data-act="ingen" data-id="${esc(x.r.id)}" data-li="${x.li}">Sett «Ingen tilbakemelding»</button>`:''}<button class="btn sm" data-act="req" data-id="${esc(x.r.id)}">Åpne forespørsel</button></div></div></div>`;
- const grp=(h,a,sm)=>a.length?`<div class="sec"><h2>${h}</h2><small>${sm||a.length}</small></div><div class="list">${a.map(row).join('')}</div>`:'';
+ const dueCls=d=>d<t?'over':d===t?'now':'';
+ const wrap=(r,inner)=>`<div class="task klikk" data-act="req" data-id="${esc(r.id)}" tabindex="0" aria-label="Åpne forespørsel ${esc(r.id)}">${inner}</div>`;
+ const nyRow=({r,due})=>wrap(r,`<span class="due ${dueCls(due)}">${esc(dueLbl(due))}</span><div><div class="t">${esc(kort(r.skole))} · ${esc(linjeTxt(r))} · ${esc(antTxt(r))} ${eksB(r)}</div><div class="s"><span class="mot">${esc(motTxt(r))}</span> · ${esc(r.id)} · ${esc(uke(r))}${r.status!=='mottatt'?' · '+esc(SM[r.status]?.n||''):''}</div>
+  <div class="acts"><button class="btn sm pri" data-act="mal" data-id="${esc(r.id)}" data-key="skole-mottatt" data-li="">Svar til skolen: mottatt</button></div></div>`);
+ const over=T.filter(x=>x.due&&x.due<t),now=T.filter(x=>x.due===t),snart=T.filter(x=>x.due>t&&x.due<=soon),sen=T.filter(x=>x.due>soon),mats=T.filter(x=>x.k==='mats').map(x=>Object.assign({},x,{due:null}));
+ const row=x=>{const acts=`${x.mal?`<button class="btn sm pri" data-act="mal" data-id="${esc(x.r.id)}" data-key="${x.mal}" data-li="${x.li??''}">Åpne e-postmal</button>`:''}${x.act==='ingen'?`<button class="btn sm pri" data-act="ingen" data-id="${esc(x.r.id)}" data-li="${x.li}">Sett «Ingen tilbakemelding»</button>`:''}`;
+  return wrap(x.r,`<span class="due ${x.due?dueCls(x.due):''}">${x.due?esc(dueLbl(x.due)):'Venter'}</span><div><div class="t">${esc(x.t)} ${eksB(x.r)}</div><div class="s">${esc(x.s)}</div>${acts?`<div class="acts">${acts}</div>`:''}</div>`)};
+ const fold=k=>!!foldState()[k];
+ const grp=(k,h,a,sm,rf)=>a.length?`<div class="sec fold" id="sec-${k}"><button type="button" class="fold-b" data-act="fold" data-k="${k}" aria-expanded="${fold(k)}"><span class="chev" aria-hidden="true"></span><h2>${h}</h2><small>${sm||a.length}</small></button></div>${fold(k)?`<div class="list">${a.map(rf||row).join('')}</div>`:''}`:'';
+ const tile=(k,n,lbl,cls)=>`<button type="button" class="tile ${n?cls:''}" data-act="gotosec" data-k="${k}" ${n?'':'disabled'} aria-label="${lbl}: ${n}"><b>${n}</b><span>${lbl}</span></button>`;
  // neste 4 uker
  const end=addDays(t,28);let b=0,res=0,ua=0;
  for(const r of S.req){if(['avslatt','avlyst'].includes(r.status)||!r.fra||r.fra>end||(r.til||r.fra)<t)continue;const c=cnt(r);b+=c.b;res+=c.res;if(!['bekreftet','gjennomfort'].includes(r.status))ua+=Math.max(0,(+r.antall||0)-c.b-c.res)}
  return`<div class="row between"><h1>Hva må gjøres i dag</h1><div class="row"><button class="btn" data-act="paste">Lim inn fra skjema</button><button class="btn pri" data-act="newreq">+ Ny forespørsel</button></div></div>
- <div class="tiles"><div class="tile ${nye.length?'ny':''}"><b>${nye.length}</b><span>Nye forespørsler</span></div><div class="tile ${over.length?'hot':''}"><b>${over.length}</b><span>Forfalt</span></div><div class="tile"><b>${now.length}</b><span>I dag</span></div><div class="tile"><b>${snart.length}</b><span>Neste 5 arbeidsdager</span></div><div class="tile"><b>${mats.length}</b><span>Hos Mats</span></div></div>
+ <div class="tiles">${tile('nye',nye.length,'Nye forespørsler','ny')}${tile('over',over.length,'Forfalt','hot')}${tile('idag',now.length,'I dag','')}${tile('snart',snart.length,'Neste 5 arbeidsdager','')}${tile('mats',mats.length,'Hos Mats','')}</div>
  <p class="note">Neste 4 uker: <b>${b}</b> elever bekreftet · <b>${res}</b> reservert · <b>${ua}</b> ikke avklart. <a href="#kalender">Se kalenderen</a></p>
  ${!over.length&&!now.length&&!nye.length?'<div class="card empty">Ingen frister i dag. Godt jobbet.</div>':''}
- ${nye.length?`<div class="sec"><h2>Nye forespørsler</h2><small>${nye.length} · ikke besvart – svar innen ${f.svarSkole} arbeidsdager</small></div><div class="list">${nye.map(nyRow).join('')}</div>`:''}
- ${grp('Forfalt',over)}${grp('I dag',now)}${grp('Neste 5 arbeidsdager',snart)}${grp('Hos Mats',mats.map(x=>Object.assign({},x,{due:null})),'Tvil om prioritering')}
- ${sen.length?`<div class="sec"><h2>Senere</h2><small>${sen.length}</small><button class="btn sm ghost" data-act="senere">${ui.senere?'Skjul':'Vis'}</button></div>${ui.senere?`<div class="list">${sen.map(row).join('')}</div>`:''}`:''}`;
+ ${grp('nye','Nye forespørsler',nye,`${nye.length} · ikke besvart – svar innen ${f.svarSkole} arbeidsdager`,nyRow)}
+ ${grp('over','Forfalt',over)}${grp('idag','I dag',now)}${grp('snart','Neste 5 arbeidsdager',snart)}${grp('mats','Hos Mats',mats,`${mats.length} · tvil om prioritering`)}${grp('sen','Senere',sen)}`;
 }
+/* Hvilke grupper på «I dag» som er åpne. Standard: nye, forfalt og i dag åpne; resten lukket. Huskes i nettleseren. */
+const FOLD_STD={nye:1,over:1,idag:1,snart:0,mats:0,sen:0};
+let foldMem=null;
+function foldState(){if(!foldMem){foldMem=Object.assign({},FOLD_STD);try{Object.assign(foldMem,JSON.parse(localStorage.getItem('utplassering-fold')||'{}'))}catch(e){}}return foldMem}
+function setFold(k,v){foldState()[k]=v?1:0;try{localStorage.setItem('utplassering-fold',JSON.stringify(foldMem))}catch(e){}}
 
 function reqCard(r){const s=SM[r.status]||SM.mottatt;const nf=tasks().find(x=>x.r.id===r.id&&x.due);
  return`<button class="req" style="--c:${s.bar||s.c}" data-act="req" data-id="${esc(r.id)}"><div class="top2"><span><b>${esc(kort(r.skole))} · ${esc(linjeTxt(r))}</b> ${eksB(r)}</span>${pill(r.status,r.psSendt)}</div>
@@ -923,7 +941,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
  if(a==='ksave'){const k=clone(S.kob.find(x=>x.id===d.id));k.fag=[...new Set([...[...document.querySelectorAll('input[name=kfag]:checked')].map(x=>x.value),...$('#k-andre').value.split(',').map(x=>x.trim()).filter(Boolean)])];const i=S.kob.findIndex(x=>x.id===k.id);S.kob[i]=k;put('koblinger',k);closeSheet();refresh();return toast('Lagret')}
  if(a==='kdel'){$('#kdelConf').innerHTML=`<div class="confirm">Fjerne koblingen? <button class="btn sm dan" data-act="kdel2" data-id="${esc(d.id)}">Ja, fjern</button></div>`;return}
  if(a==='kdel2'){S.kob=S.kob.filter(x=>x.id!==d.id);del('koblinger',d.id);closeSheet();refresh();return toast('Koblingen er fjernet')}
- if(a==='senere'){ui.senere=!ui.senere;return refresh()}
+ if(a==='fold'){setFold(d.k,!foldState()[d.k]);return refresh()}
+ if(a==='gotosec'){setFold(d.k,true);refresh();const el=document.getElementById('sec-'+d.k);if(el){el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});el.querySelector('.fold-b')?.focus({preventScroll:true})}return}
  if(a==='cal'){const n=+d.d;ui.calStart=n?addDays(ui.calStart,n*7):addDays(monday(today()),-7);return refresh()}
  if(a==='tri'){e.preventDefault();const s=(+b.dataset.s+1)%3;b.dataset.s=s;b.textContent=b.dataset.f+(s===2?' ?':'');return}
  if(a==='ingen'){const r=getReq(d.id),l=r.avd[+d.li];l.status='ingen';l.svarDato=today();logg(r,'Ingen tilbakemelding fra '+avdNavn(l.avdId)+' etter purring');upReq(r);return openSheet({type:'req',id:r.id})}
@@ -983,6 +1002,7 @@ document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='rf')
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches?.('#rf input,#af input')){e.preventDefault();e.target.closest('#rf')?saveReqForm(sheet.id):saveAvd(sheet.id,sheet.parent)}});
 document.addEventListener('focusout',()=>{if(pendingSheet)setTimeout(()=>{const ae=document.activeElement;if(!$('#panel').contains(ae)||!/^(INPUT|TEXTAREA)$/.test(ae.tagName)){pendingSheet=false;renderSheet(true)}},0)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet)closeSheet()});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('.task.klikk')){e.preventDefault();e.target.click()}});
 addEventListener('hashchange',()=>{window.scrollTo(0,0);refresh(false)});
 
 /* ---------- oppstart ---------- */

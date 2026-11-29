@@ -36,6 +36,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .bnav a[aria-current=page]{color:light-dark(#081E32,#A9E0FF);background:var(--soft)}
 .bnav svg{width:22px;height:22px}
 .bnav .badge{position:absolute;top:2px;right:14%;margin:0}
+.badge.n{background:light-dark(#081E32,#A9E0FF);color:light-dark(#fff,#081E32)}
 main{max-width:1100px;margin:0 auto;padding:20px max(4vw,16px) 40px}
 .note{font-size:14px;color:var(--mut);margin:0 0 14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .note.warn{background:var(--orbg);color:var(--orink);padding:10px 12px;border-radius:var(--r)}
@@ -43,7 +44,10 @@ main{max-width:1100px;margin:0 auto;padding:20px max(4vw,16px) 40px}
 .between{justify-content:space-between}
 .card{background:var(--card);border:0;border-top:1px solid var(--line0);border-radius:var(--r);padding:16px}
 .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
-.tiles{display:grid;gap:10px;grid-template-columns:repeat(4,minmax(0,1fr));margin:14px 0 22px}
+.tiles{display:grid;gap:10px;grid-template-columns:repeat(5,minmax(0,1fr));margin:14px 0 22px}
+.tile.ny{background:var(--sky2)}
+.mot{font-weight:600;color:var(--ink)}
+.filters .sortlbl{margin-left:auto;align-self:center;font-size:13px;color:var(--mut)}
 .tile{background:var(--card);border:0;border-top:1px solid var(--line0);border-radius:var(--r);padding:12px 14px}
 .tile b{display:block;font:300 clamp(30px,5vw,42px)/1.05 var(--serif)}
 .tile span{font-size:13px;color:var(--mut)}
@@ -191,7 +195,7 @@ a{color:var(--ink);text-underline-offset:3px}
 @media(min-width:1000px){.kwrap{grid-template-columns:minmax(0,1fr) 330px}.kpanel{position:sticky;top:16px;align-self:start}}
 @media(max-width:999px){.kpanel{position:fixed;left:0;right:0;bottom:0;max-height:40vh;overflow:auto;z-index:15;border-radius:0;box-shadow:0 -8px 30px rgba(0,0,0,.22)}.kpanel.idle{display:none}.kspacer{display:block;height:52vh}}
 @media(max-width:760px){.kpanel{bottom:68px}.kmap{padding:10px 6px;grid-template-columns:minmax(0,1fr) minmax(44px,.55fr) minmax(0,1fr)}.ktile{font-size:13px}}
-@media(max-width:760px){.tabs{display:none}.bnav{display:grid}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.tabs{display:none}.bnav{display:grid}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles .tile:first-child{grid-column:1/-1}.filters .sortlbl{margin-left:0;flex-basis:100%}}
 @media(min-width:761px){body{padding-bottom:0}}
 @media(max-width:600px){.week{grid-template-columns:minmax(0,1fr);gap:6px}.dl{grid-template-columns:minmax(0,1fr)}.dl dt{margin-top:6px}.two{grid-template-columns:minmax(0,1fr)}.task{grid-template-columns:minmax(0,1fr)}.task .acts{grid-column:1}.due{justify-self:start}}
 @media(prefers-reduced-motion:no-preference){.sheet-panel{animation:inn .18s ease-out}@keyframes inn{from{transform:translateX(30px);opacity:.6}}}
@@ -236,7 +240,7 @@ const DEF_CFG={frister:{svarSkole:3,purring1:3,ingenSvar:3,paminnelseUker:4},sko
 const NAV=[['i-dag','I dag','M4 12h16M4 6h16M4 18h10'],['foresporsler','Forespørsler','M5 4h14v16H5zM8 9h8M8 13h8M8 17h5'],['kalender','Kalender','M4 6h16v14H4zM4 10h16M9 3v5M15 3v5'],['avdelinger','Avdelinger','M3 20V9l6-4v15M9 20V5l12 4v11M3 20h18'],['mer','Mer','M5 12h.01M12 12h.01M19 12h.01']];
 
 let S={avd:[],req:[],kob:[],cfg:null};let lesTilgang=false;let mode='laster',db=null,note='',sheet=null,pendingSheet=false;
-const ui={filter:'aktive',q:'',calStart:null,calAvslag:false,senere:false,kSel:null,kSkole:'alle',kF:{fag:'',avd:'',linje:''},kSkjul:true};
+const ui={filter:'aktive',sort:'oppstart',q:'',calStart:null,calAvslag:false,senere:false,kSel:null,kSkole:'alle',kF:{fag:'',avd:'',linje:''},kSkjul:true};
 const loaded={avd:false,req:false,kob:false,cfg:false};
 
 /* ---------- datoer ---------- */
@@ -253,6 +257,9 @@ const isoWeek=s=>{const d=pd(s);const t=new Date(Date.UTC(d.getFullYear(),d.getM
 const monday=s=>{const d=pd(s);d.setDate(d.getDate()-((d.getDay()+6)%7));return ds(d)};
 const uke=r=>{if(!r.fra)return'periode ikke satt';const a=isoWeek(r.fra),b=isoWeek(r.til||r.fra);return a===b?'uke '+a:'uke '+a+'–'+b};
 const periode=r=>r.fra?fy(r.fra)+(r.til&&r.til!==r.fra?'–'+fy(r.til):''):'';
+const motTxt=r=>r.mottatt?'Mottatt '+DG[pd(r.mottatt).getDay()]+' '+fy(r.mottatt):'';
+/* Nye forespørsler: mottatt, ikke besvart (samme regel som oppgaven «Svar til skolen»). */
+const erNy=r=>!!(r.mottatt&&!r.forsteSvar&&!['avslatt','avlyst'].includes(r.status));
 const dueLbl=d=>{const t=today();if(d<t)return'Forfalt '+fm(d);if(d===t)return'I dag';return DG[pd(d).getDay()]+' '+fm(d)};
 
 /* ---------- oppslag og utregning ---------- */
@@ -445,7 +452,10 @@ function listerJs(){const c=cfg();const o={oppdatert:today(),skoler:c.skoler.fil
 
 /* ---------- visninger ---------- */
 function vToday(){
- const T=tasks(),t=today(),soon=addWd(t,5);
+ const T=tasks().filter(x=>x.mal!=='skole-mottatt'),t=today(),soon=addWd(t,5),f=F();
+ const nye=S.req.filter(erNy).map(r=>({r,due:addWd(r.mottatt,f.svarSkole)})).sort((a,b)=>a.due.localeCompare(b.due)||a.r.id.localeCompare(b.r.id));
+ const nyRow=({r,due})=>`<div class="task"><span class="due ${due<t?'over':due===t?'now':''}">${esc(dueLbl(due))}</span><div><div class="t">${esc(kort(r.skole))} · ${esc(linjeTxt(r))} · ${esc(antTxt(r))} ${eksB(r)}</div><div class="s"><span class="mot">${esc(motTxt(r))}</span> · ${esc(r.id)} · ${esc(uke(r))}${r.status!=='mottatt'?' · '+esc(SM[r.status]?.n||''):''}</div>
+  <div class="acts"><button class="btn sm pri" data-act="mal" data-id="${esc(r.id)}" data-key="skole-mottatt" data-li="">Svar til skolen: mottatt</button><button class="btn sm" data-act="req" data-id="${esc(r.id)}">Åpne forespørsel</button></div></div></div>`;
  const over=T.filter(x=>x.due&&x.due<t),now=T.filter(x=>x.due===t),snart=T.filter(x=>x.due>t&&x.due<=soon),sen=T.filter(x=>x.due>soon),mats=T.filter(x=>x.k==='mats');
  const row=x=>`<div class="task"><span class="due ${x.due<t?'over':x.due===t?'now':''}">${x.due?esc(dueLbl(x.due)):'Venter'}</span><div><div class="t">${esc(x.t)} ${eksB(x.r)}</div><div class="s">${esc(x.s)}</div>
   <div class="acts">${x.mal?`<button class="btn sm pri" data-act="mal" data-id="${esc(x.r.id)}" data-key="${x.mal}" data-li="${x.li??''}">Åpne e-postmal</button>`:''}${x.act==='ingen'?`<button class="btn sm pri" data-act="ingen" data-id="${esc(x.r.id)}" data-li="${x.li}">Sett «Ingen tilbakemelding»</button>`:''}<button class="btn sm" data-act="req" data-id="${esc(x.r.id)}">Åpne forespørsel</button></div></div></div>`;
@@ -454,25 +464,26 @@ function vToday(){
  const end=addDays(t,28);let b=0,res=0,ua=0;
  for(const r of S.req){if(['avslatt','avlyst'].includes(r.status)||!r.fra||r.fra>end||(r.til||r.fra)<t)continue;const c=cnt(r);b+=c.b;res+=c.res;if(!['bekreftet','gjennomfort'].includes(r.status))ua+=Math.max(0,(+r.antall||0)-c.b-c.res)}
  return`<div class="row between"><h1>Hva må gjøres i dag</h1><div class="row"><button class="btn" data-act="paste">Lim inn fra skjema</button><button class="btn pri" data-act="newreq">+ Ny forespørsel</button></div></div>
- <div class="tiles"><div class="tile ${over.length?'hot':''}"><b>${over.length}</b><span>Forfalt</span></div><div class="tile"><b>${now.length}</b><span>I dag</span></div><div class="tile"><b>${snart.length}</b><span>Neste 5 arbeidsdager</span></div><div class="tile"><b>${mats.length}</b><span>Hos Mats</span></div></div>
+ <div class="tiles"><div class="tile ${nye.length?'ny':''}"><b>${nye.length}</b><span>Nye forespørsler</span></div><div class="tile ${over.length?'hot':''}"><b>${over.length}</b><span>Forfalt</span></div><div class="tile"><b>${now.length}</b><span>I dag</span></div><div class="tile"><b>${snart.length}</b><span>Neste 5 arbeidsdager</span></div><div class="tile"><b>${mats.length}</b><span>Hos Mats</span></div></div>
  <p class="note">Neste 4 uker: <b>${b}</b> elever bekreftet · <b>${res}</b> reservert · <b>${ua}</b> ikke avklart. <a href="#kalender">Se kalenderen</a></p>
- ${!over.length&&!now.length?'<div class="card empty">Ingen frister i dag. Godt jobbet.</div>':''}
+ ${!over.length&&!now.length&&!nye.length?'<div class="card empty">Ingen frister i dag. Godt jobbet.</div>':''}
+ ${nye.length?`<div class="sec"><h2>Nye forespørsler</h2><small>${nye.length} · ikke besvart – svar innen ${f.svarSkole} arbeidsdager</small></div><div class="list">${nye.map(nyRow).join('')}</div>`:''}
  ${grp('Forfalt',over)}${grp('I dag',now)}${grp('Neste 5 arbeidsdager',snart)}${grp('Hos Mats',mats.map(x=>Object.assign({},x,{due:null})),'Tvil om prioritering')}
  ${sen.length?`<div class="sec"><h2>Senere</h2><small>${sen.length}</small><button class="btn sm ghost" data-act="senere">${ui.senere?'Skjul':'Vis'}</button></div>${ui.senere?`<div class="list">${sen.map(row).join('')}</div>`:''}`:''}`;
 }
 
 function reqCard(r){const s=SM[r.status]||SM.mottatt;const nf=tasks().find(x=>x.r.id===r.id&&x.due);
  return`<button class="req" style="--c:${s.bar||s.c}" data-act="req" data-id="${esc(r.id)}"><div class="top2"><span><b>${esc(kort(r.skole))} · ${esc(linjeTxt(r))}</b> ${eksB(r)}</span>${pill(r.status,r.psSendt)}</div>
- <div class="meta">${esc(r.id)} · ${esc(antTxt(r))} · ${esc(uke(r))}${r.fra?' ('+esc(periode(r))+')':''}</div>
+ <div class="meta">${r.mottatt?`<span class="mot">${esc(motTxt(r))}</span> · `:''}${esc(r.id)} · ${esc(antTxt(r))} · ${esc(uke(r))}${r.fra?' ('+esc(periode(r))+')':''}</div>
  ${(r.avd||[]).length?`<div class="meta">${progTxt(r)}</div>${barOf(r)}`:''}
  ${nf?`<div class="meta" style="color:${nf.due<=today()?'var(--orink)':''}">Neste: ${esc(nf.t)} – ${esc(dueLbl(nf.due))}</div>`:''}</button>`}
 function vReqs(){
  const G={aktive:r=>!CLOSED.includes(r.status),avsluttet:r=>CLOSED.includes(r.status),alle:()=>true};
  const q=ui.q.trim().toLowerCase();
- const list=S.req.filter(G[ui.filter]).filter(r=>!q||[r.id,r.skole,kort(r.skole),r.linje,r.trinn,...(r.fag||[])].join(' ').toLowerCase().includes(q)).sort((a,b)=>(a.fra||'9').localeCompare(b.fra||'9'));
+ const list=S.req.filter(G[ui.filter]).filter(r=>!q||[r.id,r.skole,kort(r.skole),r.linje,r.trinn,...(r.fag||[])].join(' ').toLowerCase().includes(q)).sort(ui.sort==='mottatt'?(a,b)=>(b.mottatt||b.opprettet||'').localeCompare(a.mottatt||a.opprettet||'')||b.id.localeCompare(a.id):(a,b)=>(a.fra||'9').localeCompare(b.fra||'9'));
  const n=k=>S.req.filter(G[k]).length;
  return`<div class="row between"><h1>Forespørsler</h1><div class="row"><button class="btn" data-act="paste">Lim inn fra skjema</button><button class="btn pri" data-act="newreq">+ Ny forespørsel</button></div></div>
- <div class="filters" role="group" aria-label="Filter">${[['aktive','Aktive'],['avsluttet','Avsluttet'],['alle','Alle']].map(([k,l])=>`<button data-act="filter" data-k="${k}" aria-pressed="${ui.filter===k}">${l} (${n(k)})</button>`).join('')}</div>
+ <div class="filters" role="group" aria-label="Filter">${[['aktive','Aktive'],['avsluttet','Avsluttet'],['alle','Alle']].map(([k,l])=>`<button data-act="filter" data-k="${k}" aria-pressed="${ui.filter===k}">${l} (${n(k)})</button>`).join('')}<span class="sortlbl" id="sortlbl">Sorter:</span><span role="group" aria-labelledby="sortlbl" style="display:flex;gap:6px">${[['oppstart','Oppstart'],['mottatt','Sist mottatt']].map(([k,l])=>`<button data-act="sort" data-k="${k}" aria-pressed="${ui.sort===k}">${l}</button>`).join('')}</span></div>
  <div class="fld"><input type="text" id="q" placeholder="Søk på skole, linje, fag eller ID" value="${esc(ui.q)}" aria-label="Søk"></div>
  ${list.length?list.map(reqCard).join(''):'<div class="card empty">Ingen forespørsler her.</div>'}`}
 
@@ -842,8 +853,8 @@ function setSent(id,key,li,d){const r=getReq(id);r.sendt=r.sendt||{};
 const SKRIV_MELD='<p class="note warn" role="alert" style="border:2px solid #B3261E"><b>Du har ikke skrivetilgang til denne oversikten.</b> Endringer du gjør, blir ikke lagret. Be Mats gi deg tilgangen «Can edit» via «Del».</p>';
 /* ---------- rendering ---------- */
 function curView(){const h=location.hash.slice(1);return NAV.some(n=>n[0]===h)||h==='koblinger'?h:'i-dag'}
-function navHtml(bottom){const v=curView()==='koblinger'?'avdelinger':curView(),over=tasks().filter(x=>x.due&&x.due<=today()).length;
- return NAV.map(([k,l,d])=>`<a href="#${k}" ${v===k?'aria-current="page"':''}>${bottom?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`:''}${l}${k==='i-dag'&&over?`<span class="badge">${over}</span>`:''}</a>`).join('')}
+function navHtml(bottom){const v=curView()==='koblinger'?'avdelinger':curView(),over=tasks().filter(x=>x.due&&x.due<=today()).length,aktive=S.req.filter(r=>!CLOSED.includes(r.status)).length;
+ return NAV.map(([k,l,d])=>`<a href="#${k}" ${v===k?'aria-current="page"':''}>${bottom?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`:''}${l}${k==='i-dag'&&over?`<span class="badge">${over}</span>`:''}${k==='foresporsler'&&aktive?`<span class="badge n" title="Åpne forespørsler">${aktive}</span>`:''}</a>`).join('')}
 function refresh(forceSheet=true){
  $('#tabs').innerHTML=navHtml(false);$('#bnav').innerHTML=navHtml(true);
  const v=curView();const banner=(lesTilgang?SKRIV_MELD:'')+(note?`<p class="note warn">${esc(note)}</p>`:'')+(mode==='laster'?'<p class="note">Kobler til lagring …</p>':mode==='lokal'?'<p class="note">Lokal modus – data lagres bare i denne nettleseren. Se Mer for eksport og import.</p>':'')+(S.req.some(r=>r.eksempel)&&v!=='mer'?'<p class="note"><span class="eks">EKSEMPEL</span> betyr oppdiktet testdata. Kan fjernes under Mer.</p>':'');
@@ -885,6 +896,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
  if(a==='newavd')return openSheet({type:'avd',id:null,parent:d.parent||null});
  if(a==='editavd')return openSheet({type:'avd',id:d.id});
  if(a==='filter'){ui.filter=d.k;return refresh()}
+ if(a==='sort'){ui.sort=d.k;return refresh()}
  if(a==='ksel'){ui.kSel=ui.kSel&&ui.kSel.t===d.t&&ui.kSel.k===d.k?null:{t:d.t,k:d.k};refresh();const el=document.querySelector('.ktile.sel');if(el&&innerWidth<1000){const y=el.getBoundingClientRect().top;if(y<70||y>innerHeight*.45)scrollTo({top:scrollY+y-90,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}return}
  if(a==='kclose'){ui.kSel=null;return refresh()}
  if(a==='kskole'){ui.kSkole=d.k;if(ui.kF.linje&&!ui.kF.linje.startsWith(d.k+'|')&&d.k!=='alle')ui.kF.linje='';return refresh()}

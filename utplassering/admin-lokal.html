@@ -59,6 +59,7 @@ main{max-width:1100px;margin:0 auto;padding:20px max(4vw,16px) 40px}
 .tiles{display:grid;gap:10px;grid-template-columns:repeat(5,minmax(0,1fr));margin:14px 0 22px}
 .tile.ny{background:var(--sky2)}
 .mot{font-weight:600;color:var(--ink)}
+.beskbox{margin-top:14px;padding:10px 12px;border-left:4px solid #E07B00;background:var(--soft);border-radius:var(--r)}
 .sistinfo{font-size:13px;color:var(--mut);margin:14px 0 4px}.sistinfo b{color:var(--ink);font-weight:600}
 .filters .sortlbl{margin-left:auto;align-self:center;font-size:13px;color:var(--mut)}
 .tile{background:var(--card);border:0;border-top:1px solid var(--line0);border-radius:var(--r);padding:12px 14px}
@@ -1026,7 +1027,7 @@ function saveAvd(id,parent){const a=id?clone(avdBy(id)):{id:null,parent:parent||
 
 /* ---------- ark: e-postmal ---------- */
 function mal(r,key,li){const l=li!==''&&li!=null?r.avd[+li]:null,a=l?avdBy(l.avdId):null,f=F(),t=today(),c=cnt(r);
- const fn=n=>(n||'').split(' ')[0];const hei=n=>fn(n)?`Hei ${fn(n)},`:'Hei,';const sig='\n\nMed vennlig hilsen\nStord Academy\nutplassering.stord@akersolutions.com';
+ const fn=n=>(n||'').split(' ')[0];const hei=n=>fn(n)?`Hei ${fn(n)},`:'Hei,';const sig='\n\nMed vennlig hilsen\nStord Academy\nutplassering.stord@akersolutions.com\n\n---\n'+MAL_UNDERTEKST;
  const lt=linjeTxt(r),u=uke(r),p=periode(r),n=+r.antall||0,ref=`\n\nReferanse: ${r.id}`;
  const avdList=(r.avd||[]).filter(x=>x.status==='ja').map(x=>`– ${avdNavn(x.avdId)}: ${x.antall} elev${+x.antall===1?'':'er'}${x.avklart?'':' (reservert)'}`).join('\n');
  const arsak=r.avslag==='Annet'?(r.avslagTekst||'Annet'):(r.avslag||'');
@@ -1043,8 +1044,19 @@ function mal(r,key,li){const l=li!==''&&li!=null?r.avd[+li]:null,a=l?avdBy(l.avd
 const sentDate=(r,key,li)=>{if(key.startsWith('skole'))return(r.sendt||{})[key];const l=r.avd[+li];return l?l[key==='henvendelse'?'henvendt':key]:null};
 /* «Åpne i e-post»: mailto-lenke med mottaker, emne og tekst. Linjeskift som CRLF (Outlook). Lange lenker kan kuttes i noen e-postprogrammer. */
 const MAILTO_MAKS=1900;
+const MAL_UNDERTEKST='Denne e-posten er satt opp automatisk i Stord Academys system for utplassering, men du kan fint svare direkte på den.';
+/* «Legg til beskjed»: settes inn etter hilsenen. mailto er ren tekst (kan ikke ha fet skrift), så der markeres den med store bokstaver og streker; «Kopier tekst» legger også en formatert versjon (fet) på utklippstavlen for Outlook. */
+const BESK_TIT='Beskjed/kommentar fra Aker:';
+function malTekst(){const t=document.getElementById('m-tekst')?.value||'',on=document.getElementById('m-besk-on')?.checked,b=(document.getElementById('m-besk')?.value||'').trim();
+ const hEsc=x=>esc(x).replace(/\r?\n/g,'<br>');
+ if(!on||!b)return{plain:t,html:hEsc(t),besk:false};
+ const i=t.indexOf('\n\n'),pre=i>=0?t.slice(0,i):'',post=i>=0?t.slice(i+2):t,strek='────────────────────';
+ const plain=(pre?pre+'\n\n':'')+strek+'\n'+BESK_TIT.toUpperCase()+'\n'+b+'\n'+strek+'\n\n'+post;
+ const html=(pre?hEsc(pre)+'<br><br>':'')+'<p style="border-left:4px solid #E07B00;padding:6px 10px;margin:0 0 12px"><b>'+esc(BESK_TIT)+'<br>'+hEsc(b)+'</b></p>'+hEsc(post);
+ return{plain,html,besk:true}}
+function malOppdater(){const a=document.getElementById('m-open');if(!a)return;const h=mailHref(a.dataset.adr,document.getElementById('m-emne')?.value,malTekst().plain);a.href=h;const w=document.getElementById('m-lang');if(w)w.hidden=h.length<=MAILTO_MAKS;const bw=document.getElementById('m-beskwrap');if(bw)bw.hidden=!document.getElementById('m-besk-on')?.checked}
 function mailHref(adr,emne,tekst){return'mailto:'+encodeURIComponent(adr||'').replace(/%40/g,'@')+'?subject='+encodeURIComponent(emne||'')+'&body='+encodeURIComponent((tekst||'').replace(/\r?\n/g,'\r\n'))}
-document.addEventListener('input',e=>{if(!e.target.matches?.('#m-emne,#m-tekst'))return;const a=document.getElementById('m-open');if(!a)return;const h=mailHref(a.dataset.adr,document.getElementById('m-emne')?.value,document.getElementById('m-tekst')?.value);a.href=h;const w=document.getElementById('m-lang');if(w)w.hidden=h.length<=MAILTO_MAKS});
+document.addEventListener('input',e=>{if(e.target.matches?.('#m-emne,#m-tekst,#m-besk'))malOppdater()});document.addEventListener('change',e=>{if(e.target.matches?.('#m-besk-on')){malOppdater();if(e.target.checked)document.getElementById('m-besk')?.focus()}});
 function shMal(id,key,li){const r=S.req.find(x=>x.id===id);const m=mal(r,key,li);const sd=sentDate(r,key,li);
  /* Personalskjema rett ved svaret «bekreftet»/«delvis»: last ned først, så åpne e-posten og legg ved (mailto kan ikke ta med vedlegg). */
  const psN=PS_MAL&&['skole-bekreftet','skole-delvis'].includes(key)&&['reservert','bekreftet'].includes(r.status)&&(r.avd||[]).some(l=>l.status==='ja')?psElever(r).length:0;
@@ -1053,7 +1065,8 @@ function shMal(id,key,li){const r=S.req.find(x=>x.id===id);const m=mal(r,key,li)
  <p class="kv" style="margin:0 0 10px">Åpner e-posten ferdig utfylt i e-postprogrammet ditt. Velg <b>Fra: utplassering.stord@akersolutions.com</b> før du sender.${psN?' <b>Legg ved personalskjemaene</b> fra steg 1.':['skole-bekreftet','skole-delvis'].includes(key)?' <b>Legg ved personalskjemaene</b> (last ned under «Personalskjema» på forespørselen).':''}${m.adr?'':' <b>E-postadressen mangler</b> – skriv inn mottakeren i e-posten.'} Åpnes ikke e-posten, bruk «Kopier» under.</p>
  <p class="kv avk" id="m-lang" ${mailHref(m.adr,m.emne,m.tekst).length>MAILTO_MAKS?'':'hidden'}>Teksten er lang. Sjekk at hele teksten kom med i e-posten, ellers bruk «Kopier tekst».</p>
  <label class="fld"><span>Emne</span><input type="text" id="m-emne" value="${esc(m.emne)}"></label><button class="btn sm" data-act="copy" data-t="m-emne">Kopier emne</button>
- <label class="fld" style="margin-top:12px"><span>Tekst – du kan endre før du åpner eller kopierer</span><textarea id="m-tekst" rows="14">${esc(m.tekst)}</textarea></label><button class="btn" data-act="copy" data-t="m-tekst">Kopier tekst</button></div>
+ <div class="beskbox"><label class="chk"><input type="checkbox" id="m-besk-on"> Legg til beskjed</label><div id="m-beskwrap" hidden><label class="fld" style="margin:8px 0 0"><span>Beskjed – kommer etter hilsenen med «${BESK_TIT}» foran, tydelig markert</span><textarea id="m-besk" rows="3" placeholder="For eksempel: Husk vernesko første dag."></textarea></label></div></div>
+ <label class="fld" style="margin-top:12px"><span>Tekst – du kan endre før du åpner eller kopierer</span><textarea id="m-tekst" rows="14">${esc(m.tekst)}</textarea></label><button class="btn" data-act="copymal">Kopier tekst</button></div>
  <div class="blk"><h3>Sendt?</h3>${sd?`<p style="margin:0 0 10px"><span class="sent">Merket sendt ${fy(sd)}</span></p><button class="btn sm" data-act="unsend" data-id="${esc(id)}" data-key="${key}" data-li="${esc(li)}">Angre</button>`:`<div class="row"><input type="date" id="m-dato" value="${today()}" style="max-width:200px" aria-label="Dato sendt"><button class="btn pri" data-act="send" data-id="${esc(id)}" data-key="${key}" data-li="${esc(li)}">Merk som sendt</button></div><p class="kv">Systemet sender ingenting selv. Send e-posten fra Outlook og huk av her.</p>`}</div></div>`}
 function setSent(id,key,li,d){const r=getReq(id);r.sendt=r.sendt||{};
  if(key.startsWith('skole')){if(d){r.sendt[key]=d;if(!r.forsteSvar)r.forsteSvar=d}else{delete r.sendt[key];if(!Object.keys(r.sendt).length)r.forsteSvar=null}}
@@ -1139,8 +1152,10 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
  if(a==='cal'){const n=+d.d;ui.calStart=n?addDays(ui.calStart,n*7):addDays(monday(today()),-7);return refresh()}
  if(a==='tri'){e.preventDefault();const s=(+b.dataset.s+1)%3;b.dataset.s=s;b.textContent=b.dataset.f+(s===2?' ?':'');return}
  if(a==='ingen'){const r=getReq(d.id),l=r.avd[+d.li];l.status='ingen';l.svarDato=today();logg(r,'Ingen tilbakemelding fra '+avdNavn(l.avdId)+' etter purring');upReq(r);return openSheet({type:'req',id:r.id})}
+ if(a==='copymal'){const x=malTekst();try{if(window.ClipboardItem&&navigator.clipboard?.write){await navigator.clipboard.write([new ClipboardItem({'text/plain':new Blob([x.plain],{type:'text/plain'}),'text/html':new Blob(['<div style="font-family:Calibri,Arial,sans-serif;font-size:11pt">'+x.html+'</div>'],{type:'text/html'})})]);toast(x.besk?'Kopiert – beskjeden blir fet når du limer inn i Outlook':'Kopiert');return}}catch(e){}
+  try{await navigator.clipboard.writeText(x.plain);toast('Kopiert')}catch(err){const t=$('#m-tekst');t.focus();t.select();toast('Marker teksten og kopier manuelt')}return}
  if(a==='copy'){const el=$('#'+d.t);try{await navigator.clipboard.writeText(el.value);toast('Kopiert')}catch(err){el.focus();el.select();try{document.execCommand('copy');toast('Kopiert')}catch(e2){toast('Marker teksten og kopier manuelt')}}return}
- if(a==='send'){setSent(d.id,d.key,d.li,$('#m-dato').value||today());toast('Merket som sendt');return openSheet({type:'req',id:d.id})}
+ if(a==='send'){const mb=malTekst().besk;setSent(d.id,d.key,d.li,$('#m-dato').value||today());if(mb){const rr=getReq(d.id);if(rr&&rr.logg&&rr.logg[0]&&/^Sendt/.test(rr.logg[0].t)){rr.logg[0].t+=' (med beskjed fra Aker)';upReq(rr)}}toast('Merket som sendt');return openSheet({type:'req',id:d.id})}
  if(a==='unsend'){setSent(d.id,d.key,d.li,null);return renderSheet(true)}
  if(a==='bruk'){const r=getReq(sheet.id);setStatus(r,d.s);if(d.a)r.avslag=d.a;upReq(r);return}
  if(a==='addline'){const r=getReq(sheet.id);const id=$('#addAvd').value;(r.avd=r.avd||[]).push({avdId:id,status:'venter',lagtTil:today()});logg(r,'Spurt: '+avdNavn(id));upReq(r);return}

@@ -228,7 +228,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const clone=o=>JSON.parse(JSON.stringify(o));
 const LAEREFAG=["Anleggsmaskinfører","Automatisering","Elektriker","Energimontør","Gjenvinning","Industrimaler","Industrimekaniker","Industrioppmåling","Industrirørlegger","Isolatør","Kran- og løfteoperasjon","Logistikk","NDT-kontrollør","Platearbeider","Sveis","Stillasbygger"];
 /* Linje → lærefag (grunnlagsdokumentet 3.3b). Nøkkel «trinn|linje», gjelder alle skoler. Standard fra 28.11.2026 (udir.no, utdanning.no, SNL). Lagres i config/main.linjefag når den endres under «Mer». */
-const LINJEFAG_STD={"Vg1|Bygg- og anleggsteknikk":["Anleggsmaskinfører","Industrimaler","Isolatør","Stillasbygger"],"Vg1|Elektro og datateknologi":["Automatisering","Elektriker","Energimontør","NDT-kontrollør"],"Vg1|Teknologi- og industrifag (TIP)":["Gjenvinning","Industrimekaniker","Industrioppmåling","Industrirørlegger","Kran- og løfteoperasjon","Logistikk","NDT-kontrollør","Platearbeider","Sveis"],"Vg1|Salg, service og reiseliv":[],"Vg1|Naturbruk":[],"Vg2|Automatisering":["Automatisering"],"Vg2|Elenergi og ekom":["Elektriker","Energimontør"],"Vg2|Industriteknologi":["Gjenvinning","Industrimekaniker","Industrioppmåling","Industrirørlegger","Kran- og løfteoperasjon","NDT-kontrollør","Platearbeider","Sveis"],"Vg2|Kjøretøy":[],"Vg2|Tømrer":[],"Vg3|Automatiseringsfaget":["Automatisering"]};
+const LINJEFAG_STD={"Vg1|Bygg- og anleggsteknikk":["Anleggsmaskinfører","Industrimaler","Isolatør","Stillasbygger"],"Vg1|Elektro og datateknologi":["Automatisering","Elektriker","Energimontør","NDT-kontrollør"],"Vg1|Teknologi- og industrifag (TIP)":["Gjenvinning","Industrimekaniker","Industrioppmåling","Industrirørlegger","Kran- og løfteoperasjon","Logistikk","NDT-kontrollør","Platearbeider","Sveis"],"Vg2|Automatisering":["Automatisering"],"Vg2|Elenergi og ekom":["Elektriker","Energimontør"],"Vg2|Industriteknologi":["Gjenvinning","Industrimekaniker","Industrioppmåling","Industrirørlegger","Kran- og løfteoperasjon","NDT-kontrollør","Platearbeider","Sveis"],"Vg2|Tømrer":[],"Vg3|Automatiseringsfaget":["Automatisering"]};
 const ARSAKER=["Ikke kapasitet","Perioden passer ikke","Én dag i uka over tid (innvilges sjelden)","Linje/fag ikke aktuelt","Manglende tilbakemelding fra avdeling","Ikke prioritert (skole/klasse)","Annet"];
 const STATUS=[
  {k:'mottatt',n:'Mottatt',c:'#1F6FB2',t:'#fff'},
@@ -243,10 +243,10 @@ const SM=Object.fromEntries(STATUS.map(s=>[s.k,s]));
 const L2=[{k:'venter',n:'Venter svar',c:'#F2C230'},{k:'ja',n:'Ja',c:'#1E8A4C'},{k:'nei',n:'Nei',c:'#C8372D'},{k:'kanikke',n:'Kan ikke avgjøre nå',c:'#7356BF'},{k:'ingen',n:'Ingen tilbakemelding',c:'#4A5A68'}];
 const L2M=Object.fromEntries(L2.map(s=>[s.k,s]));
 const CLOSED=['avslatt','avlyst','gjennomfort'];
-const LINJE_STD={Vg1:["Bygg- og anleggsteknikk","Elektro og datateknologi","Teknologi- og industrifag (TIP)","Salg, service og reiseliv"],Vg2:["Automatisering","Elenergi og ekom","Industriteknologi","Kjøretøy","Tømrer"],Vg3:["Automatiseringsfaget"]};
+const LINJE_STD={Vg1:["Bygg- og anleggsteknikk","Elektro og datateknologi","Teknologi- og industrifag (TIP)"],Vg2:["Automatisering","Elenergi og ekom","Industriteknologi","Tømrer"],Vg3:["Automatiseringsfaget"]};
 const DEF_CFG={frister:{svarSkole:3,purring1:3,ingenSvar:3,paminnelseUker:4},skoler:[
  {id:'stord',navn:'Stord vidaregåande skule',kort:'Stord vgs',linjer:LINJE_STD},
- {id:'bomlo',navn:'Bømlo vidaregåande skule',kort:'Bømlo vgs',linjer:{Vg1:["Elektro og datateknologi","Teknologi- og industrifag (TIP)","Naturbruk"],Vg2:["Automatisering","Elenergi og ekom","Industriteknologi"],Vg3:["Automatiseringsfaget"]}}]};
+ {id:'bomlo',navn:'Bømlo vidaregåande skule',kort:'Bømlo vgs',linjer:{Vg1:["Elektro og datateknologi","Teknologi- og industrifag (TIP)"],Vg2:["Automatisering","Elenergi og ekom","Industriteknologi"],Vg3:["Automatiseringsfaget"]}}]};
 const NAV=[['i-dag','I dag','M4 12h16M4 6h16M4 18h10'],['foresporsler','Forespørsler','M5 4h14v16H5zM8 9h8M8 13h8M8 17h5'],['kalender','Kalender','M4 6h16v14H4zM4 10h16M9 3v5M15 3v5'],['avdelinger','Avdelinger','M3 20V9l6-4v15M9 20V5l12 4v11M3 20h18'],['mer','Mer','M5 12h.01M12 12h.01M19 12h.01']];
 
 let S={avd:[],req:[],kob:[],cfg:null};let lesTilgang=false;let mode='laster',db=null,note='',sheet=null,pendingSheet=false;

@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Utplassering – bruksanvisning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300;6..72,400&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rolig og praktisk, som et prosesskart som henger på veggen på kontoret.
+   IDEA: et svømmebane-skjema som kan skrives ut på ett liggende A4-ark, med enkle ark per rolle bak.
+   PICTURE: flyten selv – seks baner, stegkort, piler som viser hva som flyttes for hånd.
+   COLOUR and TYPE: designprofil «A · Himmel» – hvit bunn, marine #081E32, lyseblå baner, himmelblått toppfelt; statusfargene fra admin bærer betydning. Newsreader + Schibsted Grotesk.
+   LAYOUT: flyten først, så hva som ligger hvor, bruksanvisning per rolle, Graces dag og alle steg. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#061626);--ink:light-dark(#081E32,#E8F1F8);--mut:light-dark(#4A5A68,#9FB3C4);
+ --rule:light-dark(#B9CCDA,#24415C);--lane:light-dark(#ECF9FF,#0A1F33);
+ --cardbg:light-dark(#ffffff,#0C2338);--teal:light-dark(#081E32,#A9E0FF);--hand:light-dark(#B35600,#FFB347);
+ --qr:light-dark(#1F6FB2,#7FC4F0);--next:light-dark(#8796A3,#6B8296);--warn:light-dark(#FFF1DC,#3B2A10);--warnink:light-dark(#6B3B00,#FFC266);
+ --sky:light-dark(#A9E0FF,#1B4A6E);--or:#FF9900;--r:3px;--serif:Newsreader,Georgia,"Times New Roman",serif;--sans:"Schibsted Grotesk",Arial,"Helvetica Neue",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);overflow-x:clip}
+a{color:var(--teal)}
+.sheet{max-width:1440px;margin:0 auto;padding:22px max(3vw,14px) 40px}
+header{background:var(--sky);color:light-dark(#081E32,#EAF6FF);margin:-22px calc(-1 * max(3vw,14px)) 14px;padding:18px max(3vw,14px) 18px}
+.endorse{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:500;letter-spacing:.02em}.endorse i{width:9px;height:9px;background:var(--or);flex:none}
+.brand{font:300 clamp(34px,4vw,46px)/1 var(--serif);margin:12px 0 10px}
+header h1{font:500 clamp(20px,2.2vw,26px)/1.15 var(--sans);margin:0 0 6px;text-wrap:balance}
+header .meta{color:inherit;opacity:.85}
+.lead{margin:0 0 4px;max-width:70ch}
+.meta{color:var(--mut);font-size:13px;margin:0}
+.bar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:flex-start;margin:12px 0 10px}
+.banner{border:1px solid var(--rule);border-top:2px solid var(--teal);background:var(--cardbg);padding:7px 12px;font-size:13.5px;border-radius:var(--r);flex:1 1 380px}
+.hint{font-size:13px;color:var(--mut);flex:0 1 300px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--mut);margin:6px 0 12px;align-items:center}
+.legend span{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.legend svg{flex:none}
+.sts{display:flex;flex-wrap:wrap;gap:4px}
+.st{display:inline-block;font-size:11px;font-weight:600;line-height:1.25;padding:2px 7px;border-radius:var(--r);max-width:100%}
+.part{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:var(--r);background:var(--ink);color:var(--bg);font:700 11px/1 var(--sans)}
+.part.x{width:auto;padding:0 5px;background:transparent;color:var(--mut);border:1px solid var(--mut);font-weight:600;font-size:10px}
+.nr{display:inline-grid;place-items:center;min-width:21px;height:21px;border-radius:0;background:var(--teal);color:var(--bg);font:700 11px/1 var(--sans);padding:0 4px}
+.warn{display:inline-block;font-size:10.5px;font-weight:600;color:var(--warnink);background:var(--warn);border:1px solid currentColor;border-radius:var(--r);padding:0 5px;white-space:nowrap}
+.hake{display:inline-block;font-size:10.5px;font-weight:600;color:#0F6B3A;border:1px solid #0F6B3A;border-radius:var(--r);padding:0 5px;white-space:nowrap}
+/* flyten */
+.wrap{overflow-x:auto;padding-bottom:6px}
+.flow{position:relative;display:grid;grid-template-columns:116px repeat(7,minmax(0,1fr));column-gap:22px;min-width:1060px;padding-right:30px}
+.ph{grid-row:1;font-size:11.5px;font-weight:600;letter-spacing:.02em;color:var(--teal);padding:0 0 6px;border-bottom:1px solid var(--teal);margin-bottom:0;line-height:1.2;align-self:end}
+.lanebg{grid-column:1/-1;background:var(--lane);border-bottom:1px solid var(--rule);margin-right:-30px;z-index:0}
+html.printing .lanebg{margin-right:-20px}
+.lanebg.alt{background:var(--bg)}
+.ln{grid-column:1;z-index:1;padding:10px 0 10px 8px;align-self:center}
+.ln b{display:block;font-size:14px}.ln small{color:var(--mut);font-size:11.5px;line-height:1.2;display:block}
+.cell{z-index:3;display:flex;flex-direction:column;gap:12px;padding:10px 0;justify-content:center}
+.card{all:unset;box-sizing:border-box;display:block;cursor:pointer;background:var(--cardbg);border:1px solid var(--rule);border-radius:var(--r);padding:6px 8px 7px;box-shadow:0 1px 2px #0000000d;transition:box-shadow .15s,border-color .15s}
+.card:hover{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal)}
+.card:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.card.ghost{border-style:dashed;background:transparent;box-shadow:none}
+.card .top{display:flex;align-items:center;gap:5px;margin-bottom:3px}
+.card .top .ps{margin-left:auto;display:flex;gap:3px}
+.card .tt{font-weight:600;font-size:13px;line-height:1.25;display:block;margin-bottom:4px}
+.card .bt{display:flex;flex-wrap:wrap;gap:3px 4px;align-items:center}
+.uendret{font-size:11px;color:var(--mut)}
+svg.edges{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:visible}
+svg.edges text{font:600 10.5px var(--sans)}
+/* sidespor */
+h2{font:400 24px/1.2 var(--serif);margin:22px 0 8px}
+.spor{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.spor .card{padding:7px 9px}
+.spor .card .tt{margin-bottom:2px}
+.spor .kort{font-size:12px;color:var(--mut);line-height:1.35;display:block;margin:2px 0 4px}
+.sl{display:inline-grid;place-items:center;width:21px;height:21px;border-radius:var(--r);border:1.5px dashed var(--teal);color:var(--teal);font:700 11px/1 var(--sans)}
+/* navigasjon */
+.secnav{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 6px;font-size:14px}.secnav a{text-decoration:none;font-weight:600;padding:8px 0}
+html{scroll-padding-top:16px}
+/* hva ligger hvor */
+.hvor{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.hv{border:1px solid var(--rule);border-top:2px solid var(--teal);border-radius:var(--r);background:var(--cardbg);padding:12px 14px}
+.hv h3{margin:0 0 2px;font-size:17px}.hv>p{margin:0 0 8px;font-size:13px;color:var(--mut)}
+.hv ul{list-style:none;margin:0;padding:0}.hv li{border-top:1px solid var(--rule);padding:7px 0;font-size:13.5px}
+.hv li b{display:block}.hv li span{display:block;font-size:12.5px;color:var(--mut)}
+.hv li .tg{color:var(--ink)}
+.prinsipp{margin:12px 0 0;font-size:14px;max-width:80ch}
+/* roller */
+.hk{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px}
+.hkc{border:1px solid var(--rule);border-radius:var(--r);padding:14px 16px 12px;background:var(--cardbg);break-inside:avoid}
+.hkc h3{margin:0 0 4px;font-size:17px;display:flex;align-items:center;gap:8px}
+.hkc h3 i{display:inline-block;width:10px;height:10px;border-radius:var(--r)}
+.hkc>p{margin:0 0 8px;font-size:13.5px;color:var(--mut)}
+.hkc ol{margin:0 0 8px;padding-left:22px;font-size:14px}.hkc ol li{margin:0 0 5px}
+.ik{display:block;font-size:12px;color:var(--warnink);margin-top:1px}
+.hkc ul{margin:0;padding-left:18px;font-size:13px;color:var(--mut)}
+.hkc .hh{font-size:12px;font-weight:700;margin:6px 0 2px;color:var(--ink)}
+.hkc .btn{min-height:32px;font-size:12.5px;padding:4px 10px}
+.hkc .box{margin:0 0 8px;font-size:12.5px}
+.lk{display:none;font-size:10px;color:var(--mut);margin-top:4px}
+.hk-sub{font:400 19px/1.2 var(--serif);margin:22px 0 4px}
+.hk-sub+.meta{margin-bottom:8px}
+/* en dag for Grace */
+.dag{border:1px solid var(--rule);border-radius:var(--r);background:var(--cardbg);padding:14px 18px 8px;max-width:920px}
+.dag>p{margin:0 0 8px;font-size:14px}
+.dag ol.dg{list-style:none;margin:0;padding:0;counter-reset:d}
+.dag ol.dg>li{counter-increment:d;position:relative;padding:10px 0 10px 40px;border-top:1px solid var(--rule)}
+.dag ol.dg>li::before{content:counter(d);position:absolute;left:0;top:10px;width:26px;height:26px;display:grid;place-items:center;background:var(--teal);color:var(--bg);font:700 13px/1 var(--sans)}
+.dag h4{margin:0 0 3px;font-size:15.5px}
+.dag li p{margin:0 0 3px;font-size:14px}
+.dag ul{margin:3px 0 0;padding-left:18px;font-size:14px}.dag ul li{margin:2px 0}
+.dag .box{margin:0 0 8px}
+/* panel */
+.panel{position:fixed;right:16px;top:16px;width:min(380px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;background:var(--cardbg);border:1px solid var(--rule);border-radius:var(--r);box-shadow:0 10px 40px #0003;padding:16px 18px 18px;z-index:20;display:none}
+.panel.on{display:block}
+.panel .x{all:unset;cursor:pointer;position:absolute;right:10px;top:8px;width:36px;height:36px;display:grid;place-items:center;border-radius:var(--r);font-size:22px;color:var(--mut)}
+.panel .x:focus-visible{outline:3px solid var(--teal)}
+.panel .k{font-size:12.5px;color:var(--mut);margin:0 36px 2px 0}
+.panel h3{margin:0 0 10px;font-size:18px;line-height:1.25}
+.panel dl{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;margin:0 0 10px;font-size:13.5px;align-items:center}
+.panel dt{color:var(--mut)}.panel dd{margin:0}
+.panel p{margin:0 0 8px;font-size:14px}
+.box{border-radius:var(--r);padding:8px 10px;font-size:13.5px;margin:8px 0 0}
+.box.w{background:var(--warn);color:var(--warnink)}.box.g{border:1px solid var(--rule)}
+.btn{display:inline-flex;align-items:center;min-height:36px;padding:6px 12px;border-radius:var(--r);background:var(--teal);color:var(--bg);text-decoration:none;font-weight:600;font-size:13.5px;margin:4px 6px 0 0}
+/* liste */
+details.all{margin-top:22px;border-top:1px solid var(--rule);padding-top:4px}
+details.all>summary{cursor:pointer;font:400 24px/1.2 var(--serif);padding:12px 0;min-height:44px}
+ol.list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px 22px}
+ol.list li{border-top:1px solid var(--rule);padding:8px 0;break-inside:avoid;font-size:13.5px}
+ol.list li .h{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:3px}
+ol.list li p{margin:0 0 4px}
+.foot{margin-top:24px;font-size:12.5px;color:var(--mut);border-top:1px solid var(--rule);padding-top:10px}
+.foot p{margin:0 0 4px}
+/* utskrift: klassen settes rett før utskrift, så pilene tegnes i riktig størrelse */
+html.printing .sheet{max-width:none;width:1060px;padding:0;margin:0}
+html.printing #p1{break-after:page;overflow:hidden}html.printing #p1in{transform-origin:0 0}
+html.printing .wrap{overflow:visible}
+html.printing .flow{min-width:0;width:auto;grid-template-columns:84px repeat(7,minmax(0,1fr));column-gap:16px;padding-right:20px}
+html.printing .ln{padding:4px 0 4px 6px}
+html.printing header{margin:0 0 6px;padding:6px 10px}html.printing .brand{font-size:22px;margin:3px 0 2px}html.printing .endorse{font-size:9.5px}html.printing header h1{font-size:15px;margin-bottom:1px}
+html.printing .lead,html.printing .hint{display:none}
+html.printing .meta,html.printing .banner{font-size:11px}
+html.printing .bar{margin:6px 0 4px}
+html.printing .banner{padding:3px 8px}
+html.printing .legend{font-size:9.5px;margin:2px 0 4px;gap:2px 10px}
+html.printing .ln b{font-size:12px}html.printing .ln small{font-size:9.5px}
+html.printing .ph{font-size:10px;padding-bottom:3px}
+html.printing .cell{padding:4px 0;gap:5px}
+html.printing .card{padding:4px 6px 5px;box-shadow:none}
+html.printing .card .tt{font-size:10.5px;margin:0;order:1;flex:1 1 calc(100% - 24px);line-height:1.2}
+html.printing .flow .card{display:flex;flex-wrap:wrap;align-items:center;gap:2px 3px}
+html.printing .flow .card .top,html.printing .flow .card .bt{display:contents}
+html.printing .flow .card .ps{order:2;margin-left:0}html.printing .flow .card .sts,html.printing .flow .card .hake,html.printing .flow .card .warn,html.printing .flow .card .sl{order:3}
+html.printing .flow .card .uendret{display:none}html.printing .flow .card.ghost .uendret{display:inline;order:3;font-size:9px}
+html.printing .st{white-space:nowrap;font-size:9px;padding:1px 5px}
+html.printing .warn,html.printing .hake{font-size:8.5px;padding:0 3px}
+html.printing .part{width:15px;height:15px;font-size:9px}html.printing .part.x{width:auto;font-size:8.5px}
+html.printing .nr{min-width:17px;height:17px;font-size:9px}
+html.printing svg.edges text{font-size:9px}
+html.printing h2{font-size:14px;margin:8px 0 4px}
+html.printing .spor{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+html.printing .spor .card{padding:4px 6px}
+html.printing .spor .kort{font-size:9.5px;margin:1px 0 0}html.printing .spor .card .uendret{font-size:9px}
+html.printing .sl{width:16px;height:16px;font-size:9px}
+html.printing h2.pb{break-before:page;margin-top:0;font-size:18px}
+html.printing .hvor{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+html.printing .hv{padding:8px 10px}html.printing .hv li{font-size:11px;padding:5px 0}html.printing .hv li span{font-size:10px}html.printing .hv>p{font-size:10.5px}
+html.printing .prinsipp{font-size:11.5px}
+html.printing .hk{grid-template-columns:1fr 1fr;gap:14px}
+html.printing .hkc{padding:8px 10px;font-size:11px}
+html.printing .hkc ol{font-size:11px}html.printing .hkc ol li{margin-bottom:3px}
+html.printing .ik{font-size:9.5px}html.printing .hkc ul{font-size:10.5px}html.printing .hkc>p{font-size:10.5px}
+html.printing .hkc h3{font-size:14px}html.printing .btn{display:none}html.printing .lk{display:block}
+html.printing .hk-sub{break-before:page;margin-top:0;font-size:16px}
+html.printing .dag{max-width:none;padding:8px 12px 4px}
+html.printing .dag>p,html.printing .dag li p,html.printing .dag ul{font-size:11.5px}html.printing .dag h4{font-size:12.5px}
+html.printing .dag ol.dg{columns:2;column-gap:22px}html.printing .dag ol.dg>li{padding:6px 0 6px 34px;break-inside:avoid}html.printing .dag ol.dg>li::before{top:6px;width:22px;height:22px;font-size:11px}
+html.printing details.all{break-before:page;margin-top:0;border:0}
+html.printing details.all>summary{font-size:16px;padding:0 0 6px;list-style:none}
+html.printing ol.list{grid-template-columns:1fr 1fr;gap:2px 22px}
+html.printing ol.list li{font-size:10.5px;padding:4px 0}
+html.printing .foot{font-size:10px}
+@page{size:A4 landscape;margin:8mm}
+@media print{.panel,.noprint{display:none!important}body{background:#fff;color:#081E32}.card{break-inside:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media(max-width:600px){.panel{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:70vh}ol.list{grid-template-columns:1fr}.dag{padding:12px}.dag ol.dg>li{padding-left:34px}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+</head>
+<body>
+<div class="sheet">
+<div id="p1"><div id="p1in">
+<header>
+ <div class="endorse"><i aria-hidden="true"></i>Aker Solutions · Stord Yard</div>
+ <div class="brand">Stord Academy</div>
+ <h1>Utplassering ved Stord Yard – slik går en forespørsel</h1>
+ <p class="lead">Fra skolen sender forespørsel til tilbakemeldingene er sendt. Hver bane er én rolle. Trykk på et steg for en kort forklaring og lenke til verktøyet.</p>
+ <p class="meta" id="meta"></p>
+</header>
+<div class="bar">
+ <div class="banner" id="banner"></div>
+ <div class="hint noprint">Skriv ut med Ctrl+P (Cmd+P på Mac). Side 1 er flyten. Deretter kommer hva som ligger hvor, bruksanvisning per rolle, Graces dag og alle steg.</div>
+</div>
+<nav class="secnav noprint"><a href="#flyten">Flyten</a><a href="#hvor">Hva ligger hvor</a><a href="#roller">Per rolle</a><a href="#dag">En dag for Grace</a><a href="#all">Alle steg</a></nav>
+<div class="legend" id="legend"></div>
+<div class="wrap" id="flyten"><div class="flow" id="flow"></div></div>
+<h2 id="sidespor">Sidespor</h2>
+<div class="spor" id="spor"></div>
+</div></div>
+
+<h2 id="hvor" class="pb">Hva ligger hvor</h2>
+<div class="hvor" id="hvorbox"></div>
+<p class="prinsipp" id="prinsipp"></p>
+
+<h2 id="roller" class="pb"><span id="huskekort"></span>Bruksanvisning per rolle</h2>
+<div class="hk" id="hk"></div>
+<h3 class="hk-sub">De andre rollene</h3>
+<p class="meta">Avdelingen svarer på e-post, og eleven og kontaktpersonen følger arket. Kortene under er for den som vil vite mer.</p>
+<div class="hk" id="hk2"></div>
+
+<h2 id="dag" class="pb">En dag for Grace</h2>
+<div class="dag" id="dagbox"></div>
+
+<details class="all" id="all"><summary>Alle steg forklart</summary><ol class="list" id="list"></ol></details>
+<div class="foot" id="foot"></div>
+</div>
+<aside class="panel" id="panel" role="dialog" aria-modal="false" aria-labelledby="pt"><button class="x" id="px" aria-label="Lukk">×</button><div id="pc"></div></aside>
+
+<script>
+{
+/* =====================================================================
+   INNHOLD – alt som skal oppdateres står her. Endre tekst, status eller
+   lenker i listene under, og oppdater META. Resten tegnes automatisk.
+   ===================================================================== */
+const META={
+ versjon:'0.11 (utkast)',
+ dato:'29.11.2026',
+ grunnlag:'1.16',
+ kilder:'statusnotatene for del A–F og opplysninger fra Mats per 29.11.2026'
+};
+const BANNER='<b>Én regel for Grace:</b> admin lager oppgavene på «I dag». Kopier teksten, send fra utplassering.stord@akersolutions.com og trykk «Merk som sendt».<br><b>Merk:</b> Grace har ikke egen tilgang til admin ennå – Mats inviterer henne med «Can edit». <span class="warn">ikke klart ennå</span> = ikke laget, ikke avklart eller ikke testet.';
+
+const ADMIN='https://claude.ai/artifact/6vVyXiZpntzz1R3wbDVuin';
+const GH='https://mtokje.github.io/verktoy/utplassering/';
+const BRUK=GH+'bruksanvisning/';
+const FORMS='https://forms.cloud.microsoft/e/BQECRLrvwZ';
+// Delene i systemet (grunnlagsdokumentet kap. 5)
+const DELER={
+ A:{n:'Avdelingsregister (i admin)',url:ADMIN},
+ B:{n:'Admin-oversikt',url:ADMIN},
+ C:{n:'Skjema til skolen',url:GH},
+ D:{n:'Infopakke',url:GH+'infopakke/'},
+ E:{n:'Kontaktpersonens skjema',url:GH+'tilbakemelding/',merk:'Åpnes via den svarte QR-koden på arket.'},
+ F:{n:'Elevens tilbakemelding (Microsoft Forms)',url:FORMS,merk:'Åpnes via den blå QR-koden på arket, ferdig utfylt.'},
+ X:{n:'Utenfor systemet',url:null}
+};
+// Nivå 1-statuser med farger slik de er i admin: [navn, bakgrunn, tekst, kant]
+const STATUS={
+ mottatt:['Mottatt','#1F6FB2','#fff'],
+ vurdering:['Til vurdering hos Mats','#7356BF','#fff'],
+ behandling:['Under behandling','#F2C230','#081E32'],
+ reservert:['Reservert','#A9DDB6','#0f3d1f'],
+ bekreftet:['Bekreftet','#1E8A4C','#fff'],
+ gjennomfort:['Gjennomført','#4A5A68','#fff'],
+ avslatt:['Avslått','#C8372D','#fff'],
+ avlyst:['Avlyst av skolen','transparent','#B3261E','1.5px dashed #C8372D']
+};
+
+const ROLLER=[
+ {k:'skole',n:'Skolen',s:'faglærer'},
+ {k:'grace',n:'Grace',s:'koordinator, Stord Academy'},
+ {k:'mats',n:'Mats',s:'eier, prioritering'},
+ {k:'avd',n:'Avdelingen',s:'avdelingsleder'},
+ {k:'elev',n:'Eleven',s:'utplasseringselev'},
+ {k:'kp',n:'Kontaktpersonen',s:'i produksjon'}
+];
+const FASER=['Forespørsel','Registrering','Avdelinger spørres','Svar og bekreftelse','Personalskjema og infopakke','Utplassering','Siste dag'];
+
+/* Steg: rolle, fase (0–6), del(er), st = status etterpå (tom = uendret), hake = avhuking,
+   tekst = 2–3 linjer, ikke = «ikke klart ennå»-grunn */
+const STEG=[
+ {id:1,rolle:'skole',fase:0,t:'Sender forespørsel',del:['C'],st:[],stTxt:'Ikke registrert ennå',
+  tekst:['Faglærer fyller ut skjemaet på mobil eller PC (ca. 3 minutter): skole og linje, periode, antall elever og kontaktperson. Elevnavn er valgfritt – bare navn, ingen andre opplysninger.','«Åpne e-post» lager en ferdig e-post til utplassering.stord@akersolutions.com. Læreren sender den selv.'],
+  ikke:'Ikke testet med e-post sendt gjennom et ekte e-postprogram (Outlook, Gmail, iOS Mail) eller med en ekte lærer.'},
+ {id:2,rolle:'grace',fase:1,t:'Registrerer og svarer skolen',del:['B'],st:['mottatt'],
+  tekst:['I admin: «Lim inn fra skjema», lim inn hele e-posten og trykk «Opprett forespørsel». Forespørselen får forespørsels-ID (U-ÅÅÅÅ-NNN). Kom den på telefon: «+ Ny forespørsel».','Den står under «Nye forespørsler» øverst på «I dag». Trykk «Svar til skolen: mottatt» og send innen 3 arbeidsdager. Svaret er uforpliktende og gir skolen forespørsels-ID. Tvil om prioritering: se sidespor A.'],
+  ikke:'«Lim inn fra skjema» er ikke testet med en e-post som er sendt gjennom et ekte e-postprogram og åpnet i innboksen.'},
+ {id:3,rolle:'grace',fase:2,t:'Spør avdelinger',del:['A','B'],st:['behandling'],
+  tekst:['Legg til avdeling på forespørselen. Avdelinger som er koblet til linjen står først, deretter avdelinger med passende fag.','Send «Første henvendelse». Avdelingen får «Venter svar», og forespørselen «Under behandling». Purring kommer av seg selv på «I dag» (sidespor C).']},
+ {id:4,rolle:'avd',fase:2,t:'Svarer ja, nei eller «kan ikke avgjøre nå»',del:[],st:[],
+  tekst:['Avdelingsleder svarer på e-posten. Ved ja: hvor mange elever, og om kontaktperson og oppmøtested er avklart. Gjelder forespørselen langt fram i tid, kan avdelingen svare «kan ikke avgjøre nå».']},
+ {id:5,rolle:'grace',fase:3,t:'Registrerer svaret og svarer skolen',del:['B'],st:['reservert','bekreftet'],
+  tekst:['Ja uten avhuking teller som reservert, ja med avhuking «Kontaktperson og oppmøtested avklart» som bekreftet. «Kan ikke avgjøre nå» får dato for ny sjekk. Nei får årsak (sidespor C).','Bekreft statusen admin foreslår, og send svaret til skolen som kommer på «I dag».']},
+ {id:6,rolle:'avd',fase:3,t:'Bekrefter kontaktperson og oppmøtested',del:['B'],st:['bekreftet'],
+  tekst:['Gjelder plasser som er reservert. Ca. 4 uker før oppstart sender Grace påminnelse (den kommer på «I dag»), og avdelingen gir navn på kontaktperson og oppmøtested.','Grace huker av «Kontaktperson og oppmøtested avklart», bekrefter «Bekreftet», laster ned personalskjemaene (under «Personalskjema» på forespørselen) og sender dem med «Svar til skolen: bekreftet».']},
+ {id:7,rolle:'skole',fase:4,t:'Fyller ut og returnerer personalskjema',del:['X'],st:[],
+  tekst:['Med svaret «bekreftet» får skolen ett delvis utfylt personalskjema per elev (Akers mal).','Skolen fyller ut feltene merket XX og sender skjemaene tilbake til utplassering.stord@akersolutions.com, merket med forespørsels-ID.']},
+ {id:8,rolle:'grace',fase:4,t:'Sender personalskjema til Ankomstsenteret',del:['X','B'],st:[],hake:'PS sendt',
+  tekst:['Grace sender personalskjemaene videre til Ankomstsenteret og huker av «Personalskjema sendt til Ankomstsenteret» på forespørselen. Den får merket «PS sendt».','Kom elevnavnene først nå: «Rediger» på forespørselen, feltet «Elever». Da står de ferdig i infopakken.']},
+ {id:9,rolle:'grace',fase:4,t:'Lager infopakke',del:['B','D'],st:[],
+  tekst:['Trykk «Lag infopakke» på forespørselen. Infopakke-siden åpnes med avdelinger, kontaktpersoner, kart, oppmøteinfo og elevnavn ferdig utfylt. Mangler navnene: lim dem inn og trykk «Legg til navnene».','Annen kontaktperson: «Endre kontaktperson for denne utplasseringen». Mangler lærerens telefon: «Endre lærer for disse arkene». Rødt = mangler; rett i admin og trykk «Lag infopakke» igjen. Skriv ut tosidig (kart på baksiden) og ta arkene med til Ankomstsenteret første dag. Ingenting lagres.'],
+  ikke:'Tosidig utskrift fra Graces PC er ikke testet.'},
+ {id:10,rolle:'elev',fase:5,t:'Møter på Ankomstsenteret første dag',del:['D'],st:[],
+  tekst:['Eleven møter på Ankomstsenteret (bygg 21) første dag, som standard mandag kl. 08:00, og får arket der av Stord Academy. Arket har kontaktperson, kart, regler og QR-kodene for siste dag.','Syk: gi beskjed til kontaktpersonen før arbeidstid, og til skolen.']},
+ {id:11,rolle:'kp',fase:5,t:'Tar imot og følger opp eleven',del:[],st:[],
+  tekst:['Helst møter kontaktpersonen eleven på Ankomstsenteret og følger til avdelingen. Kontaktpersonen er den faste personen eleven kan spørre hele perioden.','Eleven får HMS-intro og verneutstyr, og oppgaver tilpasset nivået. Elever under 18 jobber aldri alene og gjør ikke arbeid med høy risiko (reglene står på arket).']},
+ {id:12,rolle:'elev',fase:6,t:'Viser QR-koden til kontaktpersonen',del:['D','E'],st:[],
+  tekst:['Siste dag viser eleven den svarte QR-koden «Siste dag: vis denne koden til kontaktpersonen». Den åpner kontaktpersonens skjema med eleven ferdig utfylt.'],
+  ikke:'Ikke testet med ekte mobilkamera mot utskrevet ark.'},
+ {id:13,rolle:'kp',fase:6,t:'Gir tilbakemelding om eleven',del:['E'],st:[],
+  tekst:['Fire valg, kommentar og «Fylt ut av» – ca. 2 minutter. «Send tilbakemelding» åpner en ferdig e-post til læreren og utplassering.stord@akersolutions.com. Kontaktpersonen sender selv.'],
+  ikke:'Ikke testet i Outlook-appen på Aker-telefon.'},
+ {id:14,rolle:'elev',fase:6,t:'Gir egen tilbakemelding',del:['F'],st:[],
+  tekst:['Eleven skanner den blå QR-koden «Din tilbakemelding» og svarer anonymt i Microsoft Forms (ca. 2 minutter). Svarene kommer til Stord Academy.'],
+  ikke:'Ikke testet med et ekte svar fra elevens mobil eller med koden skannet fra et utskrevet ark.'},
+ {id:15,rolle:'grace',fase:6,t:'Avslutter forespørselen',del:['B'],st:['gjennomfort'],
+  tekst:['Når til-datoen er passert, foreslår admin «Gjennomført». Bekreft forslaget. Elevnavnene slettes da automatisk fra admin.','Tilbakemeldingene i innboksen utplassering.stord slettes innen 1. august.']}
+];
+// Hjelpekort i en bane som peker til et sidespor
+const REF=[{rolle:'mats',fase:1,spor:'A',t:'Avgjør ved tvil om prioritering'}];
+
+/* Piler: [fra, til, type, etikett, rute]. type: next = neste steg, hand = flyttes for hånd, qr = QR-lenke (fylles ut av seg selv).
+   rute: L/R = tegnes utenom kortene på venstre/høyre side */
+const KANTER=[
+ [1,2,'hand','e-post'],[2,3,'next'],[3,4,'hand','e-post'],[4,5,'hand','svar på e-post'],[5,6,'hand','påminnelse'],
+ [6,7,'hand','svar: bekreftet'],[7,8,'hand','personalskjema'],[8,9,'hand','elevnavn'],
+ [9,10,'hand','arket på Ankomstsenteret'],[10,11,'next'],[11,12,'next'],[12,13,'qr','QR','L'],[12,14,'qr','QR'],[13,15,'hand','e-post','R']
+];
+
+const SIDESPOR=[
+ {b:'A',t:'Til vurdering hos Mats',fra:'Steg 2',hvem:['grace','mats'],st:['vurdering'],kort:'Ved tvil om prioritering. Mats avgjør før avdelingen spørres.',
+  tekst:['Er Grace i tvil om forespørselen skal prioriteres, setter hun status «Til vurdering hos Mats». Mats ser den under «Hos Mats» på «I dag».','Mats avgjør før noen avdeling spørres: videre til steg 3, eller avslag med årsak «Ikke prioritert (skole/klasse)».']},
+ {b:'B',t:'Delvis godkjenning',fra:'Steg 5',hvem:['grace'],st:['bekreftet'],kort:'Færre plasser enn skolen ba om: «X av Y bekreftet».',
+  tekst:['Sier avdelingene til sammen ja til færre elever enn skolen ba om, viser forespørselen «X av Y bekreftet». Kalenderen teller bare bekreftede elever.','Grace sender «Svar til skolen: delvis».']},
+ {b:'C',t:'Avslag: nei eller ingen svar',fra:'Steg 3–5',hvem:['avd','grace'],st:['avslatt'],kort:'Purring etter 3 arbeidsdager, avslag 3 dager senere.',
+  tekst:['Svarer ikke avdelingen, kommer «Purring til …» på «I dag» etter 3 arbeidsdager. Purringen sier at manglende svar regnes som avslag. 3 arbeidsdager senere: trykk Sett «Ingen tilbakemelding».','Sier ingen avdeling ja (nei eller ingen svar), foreslår admin «Avslått» med årsak. Grace bekrefter og sender «Svar til skolen: avslått». Elevnavn slettes automatisk.']},
+ {b:'D',t:'Avlyst av skolen',fra:'Når som helst',hvem:['skole','grace'],st:['avlyst'],kort:'Skolen trekker forespørselen.',
+  tekst:['Skolen gir beskjed om at utplasseringen ikke blir noe av. Grace setter status «Avlyst av skolen». Elevnavn slettes automatisk. Det finnes ingen egen e-postmal for dette.']}
+];
+
+/* Hva ligger hvor: tre steder. n = navn, url = lenke (valgfri), d = hva det er, tg = hvem som har tilgang */
+const HVOR=[
+ {t:'I Claude',s:'Privat. Krever innlogging med Claude-konto.',liste:[
+  {n:'Admin (del A og B)',url:ADMIN,d:'Forespørsler, avdelinger, kart, kalender og personalskjema. Elevnavn ligger her til forespørselen er avsluttet.',tg:'Mats. Grace inviteres med «Can edit». Aldri «Anyone with the link».'},
+  {n:'Prosjektet «Utplassering»',url:null,d:'Grunnlagsdokument, statusnotater, designprofil og sjekkliste.',tg:'Mats.'}]},
+ {t:'På GitHub',s:'Offentlige sider på mtokje.github.io. De lagrer ingenting og har ingen data – de får det de trenger i lenken eller fra den som fyller ut.',liste:[
+  {n:'Startside',url:GH+'oversikt.html',d:'Lenker til alle delene.',tg:'Åpen.'},
+  {n:'Bruksanvisningen (denne siden)',url:BRUK,d:'Flyten, bruksanvisning per rolle og Graces dag.',tg:'Åpen.'},
+  {n:'Skjema til skolen (del C)',url:GH,d:'Skolen fyller ut og sender e-post til innboksen.',tg:'Åpen, ingen innlogging.'},
+  {n:'Infopakke (del D)',url:GH+'infopakke/',d:'Åpnes fra «Lag infopakke» i admin.',tg:'Åpen, men tom uten lenken fra admin.'},
+  {n:'Kontaktpersonens skjema (del E)',url:GH+'tilbakemelding/',d:'Åpnes via den svarte QR-koden på arket.',tg:'Åpen.'},
+  {n:'Reservefil for admin',url:GH+'admin-lokal.html',d:'Tom kopi av admin. Fylles med «Importer». Kan ikke lage personalskjema.',tg:'Åpen. Data blir bare i nettleseren på maskinen.'},
+  {n:'Felles filer',url:null,d:'lister.js (skoler, linjer, lærefag) og områdekartet i repoet Mtokje/verktoy.',tg:'Offentlig repo – aldri personopplysninger her.'}]},
+ {t:'Hos Aker',s:'Microsoft 365, innenfor Akers brannmur.',liste:[
+  {n:'Innboksen utplassering.stord@akersolutions.com',url:null,d:'Forespørsler, svar fra avdelinger, personalskjemaer og tilbakemeldinger fra kontaktpersoner.',tg:'Grace (administrerer), Mats.'},
+  {n:'Elevens tilbakemelding (del F)',url:FORMS,d:'Microsoft Forms «Hvordan var utplasseringen?». Anonymt. Åpnes via den blå QR-koden.',tg:'Mats eier. Grace er medeier.'}]}
+];
+const PRINSIPP='<b>Tommelfingerregel:</b> navn og personopplysninger ligger bare i admin (til forespørselen er avsluttet) og i innboksen hos Aker. Sidene på GitHub lagrer aldri noe.';
+
+/* Bruksanvisning per rolle. hoved:true = de tre hovedkortene (i denne rekkefølgen). Hvert steg: t = tekst, ikke = «ikke klart ennå» (valgfri). */
+const HUSKEKORT=[
+ {rolle:'skole',hoved:true,tittel:'Skolen – faglærer',intro:'Alt går til utplassering.stord@akersolutions.com. Oppgi referansenummeret (U-…) når du har fått det.',
+  steg:[
+   {t:'Fyll ut skjemaet (ca. 3 minutter). Elevnavn er valgfritt – bare navn, ingen andre opplysninger. Huk av at du har snakket med elevene, og at de er motivert.'},
+   {t:'Trykk «Åpne e-post» og send e-posten uten å endre koden i den. Åpner den seg ikke: «Kopier teksten» og send den selv.',ikke:'ikke testet med ekte e-postprogram'},
+   {t:'Innen 3 arbeidsdager får du svar med referansenummer. Svaret er uforpliktende – endelig svar kommer som regel tidligst ca. én måned før oppstart.'},
+   {t:'Når plassene er bekreftet, får du ett delvis utfylt personalskjema per elev. Fyll ut feltene merket XX og send dem tilbake.'},
+   {t:'Etter utplasseringen får du tilbakemelding om hver elev på e-post fra kontaktpersonen.'}
+  ],
+  husk:['Endring eller avlysning: gi beskjed på e-post med referansenummeret.'],
+  verktoy:['C']},
+ {rolle:'grace',hoved:true,tittel:'Grace – koordinator',intro:'Du har den daglige driften, i admin og i innboksen. Rekkefølgen for en vanlig dag står i «En dag for Grace».',
+  steg:[
+   {t:'Ny forespørsel: «Lim inn fra skjema» i admin, og send «Svar til skolen: mottatt» innen 3 arbeidsdager.'},
+   {t:'Spør avdelingene med «Første henvendelse». Purring og påminnelser kommer av seg selv på «I dag».'},
+   {t:'Registrer svarene, bekreft statusen admin foreslår, og send svaret til skolen.'},
+   {t:'Bekreftet: last ned personalskjemaene fra forespørselen og legg dem ved «Svar til skolen: bekreftet».'},
+   {t:'Utfylte personalskjemaer: send til Ankomstsenteret og huk av «Personalskjema sendt til Ankomstsenteret».'},
+   {t:'«Lag infopakke», sjekk navn og det som står med rødt, skriv ut tosidig, og del ut arkene når elevene møter på Ankomstsenteret.'},
+   {t:'Etter siste dag: bekreft «Gjennomført».'}
+  ],
+  husk:['Hver e-post: kopier fra admin → send fra utplassering.stord@akersolutions.com → «Merk som sendt».','Du er den eleven ringer hvis ingen møter første dag.','Skriv bare navn i feltet «Elever». De slettes automatisk når forespørselen avsluttes.'],
+  ikke:'Du har ikke egen tilgang til admin ennå. Mats inviterer deg med «Can edit».',
+  verktoy:['B','D']},
+ {rolle:'mats',hoved:true,tittel:'Admin – Mats (eier)',intro:'Du eier admin og oppsettet, og avgjør tvilstilfeller. Den daglige driften er Graces.',
+  steg:[
+   {t:'Står noe under «Hos Mats» på «I dag»: avgjør om forespørselen skal prioriteres, før noen avdeling spørres. Nei: avslag med årsak «Ikke prioritert (skole/klasse)».'},
+   {t:'Inviter Grace til admin med «Can edit» og sjekk at hun kan lagre.',ikke:'ikke gjort ennå'},
+   {t:'Hold avdelingsregisteret oppdatert: kontaktperson, telefon, e-post og kartnummer.'},
+   {t:'Oppmøteinfo og Forms-lenken ligger under «Mer». Endre dem der ved behov.'},
+   {t:'Fjern eksempeldataene (EKS) under «Mer» når systemet tas i bruk.'},
+   {t:'Endres skoler, linjer eller lærefag: «Mer» → «Kopier lister til skjemaet», og lim innholdet inn i utplassering/lister.js.'},
+   {t:'Av og til: «Mer» → «Eksporter» → «Kopier» som sikkerhetskopi. Den kan inneholde elevnavn – lagre den trygt og slett gamle.'}
+  ],
+  husk:['Endringer i systemet: oppdater grunnlagsdokumentet først, deretter delene.'],
+  verktoy:['B']},
+ {rolle:'avd',tittel:'Avdelingen – avdelingsleder',intro:'Du får henvendelser fra utplassering.stord@akersolutions.com. Svar på samme e-post.',
+  steg:[
+   {t:'Svar: ja (hvor mange elever, og om kontaktperson og oppmøtested er klart), nei (gjerne hvorfor), eller «kan ikke avgjøre nå» (og når vi kan spørre igjen).'},
+   {t:'Svarer du ikke, kommer en purring etter 3 arbeidsdager. Kommer det ikke svar 3 arbeidsdager etter purringen, regnes det som nei.'},
+   {t:'Har du sagt ja uten kontaktperson og oppmøtested, kommer en påminnelse ca. 4 uker før oppstart.'},
+   {t:'Gi kontaktpersonen beskjed om når eleven kommer. Helst møter kontaktpersonen eleven på Ankomstsenteret første dag.'}
+  ],
+  husk:['Elever under 18 jobber aldri alene, kjører ikke kran, truck eller maskiner, og gjør ikke varmt arbeid, arbeid i høyden, i trange rom eller elektrisk arbeid.'],
+  verktoy:[]},
+ {rolle:'elev',tittel:'Eleven',intro:'Du får et ark med alt du trenger når du kommer første dag. Ta vare på det hele perioden.',
+  steg:[
+   {t:'Første dag: møt på Ankomstsenteret (bygg 21) – som regel mandag kl. 08:00. Der får du arket med kontaktperson, kart og regler.'},
+   {t:'Følg beskjeder fra kontaktpersonen. Spør hvis du er usikker – det er alltid lov.'},
+   {t:'Syk: gi beskjed til kontaktpersonen før arbeidstid, og til skolen.'},
+   {t:'Siste dag: vis den svarte QR-koden til kontaktpersonen, og skann den blå koden selv (7 spørsmål, ca. 2 minutter, uten navn).',ikke:'ikke testet med ekte mobil mot utskrevet ark'}
+  ],
+  husk:['Les sikkerhetsreglene på arket: du jobber aldri alene, kjører ikke kran, truck eller maskiner, og bruker verneutstyret der det er påbudt.'],
+  verktoy:[]},
+ {rolle:'kp',tittel:'Kontaktpersonen',intro:'Du er den faste personen eleven kan spørre. Navnet og telefonnummeret ditt står på elevens ark.',
+  steg:[
+   {t:'Første dag: møt eleven på Ankomstsenteret (helst) og følg til avdelingen.'},
+   {t:'Sørg for HMS-intro, verneutstyr og oppgaver tilpasset nivået. Eleven jobber aldri alene og gjør ikke arbeid med høy risiko.'},
+   {t:'Siste dag: skann den svarte QR-koden på elevens ark, fyll ut (ca. 2 minutter), trykk «Send tilbakemelding» og send e-posten som åpnes.',ikke:'ikke testet i Outlook-appen på Aker-telefon'}
+  ],
+  husk:['Stemmer ikke navnet i skjemaet: «Stemmer ikke dette? Rett opp» og skriv navnet som står under QR-koden.'],
+  verktoy:['E']}
+];
+
+/* En dag for Grace: punkter i rekkefølge. t = overskrift, p = tekst, punkt = underpunkter, ikke = «ikke klart ennå» (valgfri). */
+const DAG_INTRO='Ta punktene i rekkefølge, og hopp over det som ikke gjelder i dag. Admin åpner du fra lenken i Claude; innboksen er utplassering.stord@akersolutions.com.';
+const DAG=[
+ {t:'Sjekk innboksen',p:'Se hva som har kommet siden sist:',punkt:[
+  'Forespørsel fra skjemaet (emnet begynner med «Forespørsel om utplassering») → punkt 2.',
+  'Svar fra en avdeling → punkt 4.',
+  'Utfylte personalskjemaer fra skolen → punkt 5.',
+  'Tilbakemelding om en elev («Tilbakemelding om utplasseringselev – U-…») → ingenting å gjøre.',
+  'Endring eller avlysning fra skolen → åpne forespørselen og rett den. Avlyst: sett status «Avlyst av skolen».']},
+ {t:'Legg inn nye forespørsler',p:'Admin → «I dag» → «Lim inn fra skjema». Lim inn hele e-posten, sjekk forhåndsvisningen og trykk «Opprett forespørsel». Den havner under «Nye forespørsler». Kom forespørselen på telefon: «+ Ny forespørsel».',
+  ikke:'ikke testet med en e-post sendt gjennom et ekte e-postprogram'},
+ {t:'Gå gjennom «I dag» ovenfra',p:'«Nye forespørsler», «Forfalt» og «I dag» er åpne. Trykk på en rad for å åpne forespørselen.',punkt:[
+  'Nye forespørsler: trykk «Svar til skolen: mottatt» → kopier → send → «Merk som sendt». Åpne så forespørselen, legg til avdelingen og send «Første henvendelse» på samme måte. I tvil om den skal prioriteres: sett «Til vurdering hos Mats».',
+  'Rader med «Åpne e-postmal» (purring, påminnelse, svar til skolen): kopier → send → «Merk som sendt».',
+  'Rader med Sett «Ingen tilbakemelding»: avdelingen har ikke svart på purringen. Trykk på knappen.',
+  'Du er ferdig når «Forfalt» og «I dag» står på 0.']},
+ {t:'Registrer svar fra avdelinger',p:'Åpne forespørselen og registrer svaret på avdelingen:',punkt:[
+  'Ja: antall elever. Huk av «Kontaktperson og oppmøtested avklart» hvis de har oppgitt det.',
+  'Nei: velg årsak. «Kan ikke avgjøre nå»: sett dato for ny sjekk.',
+  'Bekreft statusen admin foreslår. Svaret til skolen kommer da på «I dag».',
+  'Bekreftet: last ned personalskjemaene under «Personalskjema» og legg dem ved «Svar til skolen: bekreftet».']},
+ {t:'Send personalskjemaer videre',p:'Send de utfylte skjemaene til Ankomstsenteret. Åpne forespørselen og huk av «Personalskjema sendt til Ankomstsenteret». Kom elevnavnene først nå: «Rediger» → feltet «Elever».'},
+ {t:'Lag infopakke før oppstart',p:'Åpne forespørselen → «Lag infopakke». Infopakke-siden åpnes i en ny fane:',punkt:[
+  'Sjekk elevnavnene. Mangler de: lim dem inn, ett per linje, og trykk «Legg til navnene».',
+  'Er kontaktpersonen en annen: «Endre kontaktperson for denne utplasseringen». Mangler lærerens telefon: «Endre lærer for disse arkene».',
+  'Står noe med rødt, mangler det. Rett det i admin og trykk «Lag infopakke» på nytt.',
+  'Skriv ut tosidig (forside og kart på baksiden), og ta arkene med til Ankomstsenteret første dag. Del dem ut når du møter elevene.'],
+  ikke:'tosidig utskrift fra din PC er ikke testet'},
+ {t:'Avslutt etter siste dag',p:'Når admin foreslår «Gjennomført»: bekreft. Elevnavnene slettes da automatisk.'}
+];
+
+const FOT=['Del G (statistikk) er ikke bygget ennå og er ikke med her.',
+ 'Slik oppdateres siden: filen er utplassering/bruksanvisning/index.html i repoet Mtokje/verktoy. Alt innhold står i listene øverst i skriptet (META, DELER, STATUS, STEG, KANTER, SIDESPOR, HVOR, HUSKEKORT, DAG). Endre der, oppdater datoen og grunnlagsversjonen i META, og push til main. Flyten tegnes på nytt av seg selv.'];
+
+/* ===================== tegning – trenger normalt ikke endres ===================== */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rolle=k=>ROLLER.find(r=>r.k===k);
+const chip=k=>{const s=STATUS[k];return`<span class="st" style="background:${s[1]};color:${s[2]};${s[3]?'border:'+s[3]:''}">${esc(s[0])}</span>`};
+const part=d=>d==='X'?'<span class="part x" title="Utenfor systemet">utenfor</span>':`<span class="part" title="Del ${d}: ${esc(DELER[d].n)}">${d}</span>`;
+const stHtml=s=>s.st.length?`<span class="sts">${s.st.map(chip).join('')}</span>`:`<span class="uendret">${esc(s.stTxt||'Status uendret')}</span>`;
+const ikk=x=>x?`<span class="ik"><span class="warn">ikke klart ennå</span> ${esc(x)}</span>`:'';
+const urlTxt=u=>u.replace('https://','');
+
+$('#meta').textContent=`Bruksanvisning v${META.versjon} · ${META.dato} · Bygger på grunnlagsdokumentet v${META.grunnlag} og ${META.kilder}`;
+$('#banner').innerHTML=BANNER;
+const lineSw=(c,d)=>`<svg width="30" height="10" aria-hidden="true"><line x1="1" y1="5" x2="22" y2="5" stroke="${c}" stroke-width="2" ${d?'stroke-dasharray="5 3"':''}/><path d="M22 1.5 29 5 22 8.5z" fill="${c}"/></svg>`;
+$('#legend').innerHTML=
+ `<span>${lineSw('var(--next)')}Neste steg</span><span>${lineSw('var(--hand)',1)}Flyttes for hånd (e-post, fil, skriving)</span><span>${lineSw('var(--qr)')}QR-lenke – fylles ut av seg selv</span>`+
+ `<span><span class="warn">ikke klart ennå</span></span><span>Uten statusmerke: status uendret</span>`+
+ `<span>Deler: ${['A','B','C','D','E','F'].map(d=>part(d)+' '+esc(DELER[d].n.replace(' (i admin)','').replace(' (Microsoft Forms)',''))).join(' · ')}</span>`+
+ `<span>Status: <span class="sts">${Object.keys(STATUS).map(chip).join('')}</span></span>`;
+
+const flow=$('#flow');
+let h='';
+FASER.forEach((f,i)=>h+=`<div class="ph" style="grid-column:${i+2}">${i+1}. ${esc(f)}</div>`);
+ROLLER.forEach((r,i)=>{
+ const row=i+2;
+ h+=`<div class="lanebg${i%2?' alt':''}" style="grid-row:${row}"></div><div class="ln" style="grid-row:${row}"><b>${esc(r.n)}</b><small>${esc(r.s)}</small></div>`;
+ FASER.forEach((f,fi)=>{
+  const st=STEG.filter(s=>s.rolle===r.k&&s.fase===fi),rf=REF.filter(x=>x.rolle===r.k&&x.fase===fi);
+  if(!st.length&&!rf.length)return;
+  h+=`<div class="cell" style="grid-row:${row};grid-column:${fi+2}">`+st.map(card).join('')+rf.map(x=>`<button class="card ghost" data-spor="${x.spor}"><span class="top"><span class="sl">${x.spor}</span><span class="uendret">Sidespor ${x.spor}</span></span><span class="tt">${esc(x.t)}</span><span class="bt"><span class="sts">${chip('vurdering')}</span></span></button>`).join('')+'</div>';
+ });
+});
+function card(s){
+ return`<button class="card" data-steg="${s.id}" aria-label="Steg ${s.id}: ${esc(s.t)}"><span class="top"><span class="nr">${s.id}</span><span class="ps">${s.del.map(part).join('')}</span></span><span class="tt">${esc(s.t)}</span><span class="bt">${s.st.length?stHtml(s):''}${s.hake?`<span class="hake">✓ ${esc(s.hake)}</span>`:''}${s.ikke?'<span class="warn">ikke klart ennå</span>':''}</span></button>`}
+flow.innerHTML=h+'<svg class="edges" id="edges" aria-hidden="true"></svg>';
+
+$('#spor').innerHTML=SIDESPOR.map(p=>`<button class="card" data-spor="${p.b}"><span class="top"><span class="sl">${p.b}</span><span class="tt" style="margin:0">${esc(p.t)}</span></span><span class="kort">${esc(p.kort)}</span><span class="bt"><span class="sts">${p.st.map(chip).join('')}</span><span class="uendret">${esc(p.fra)} · ${p.hvem.map(k=>esc(rolle(k).n)).join(', ')}</span></span></button>`).join('');
+
+function verktoy(dels,plain){
+ const v=dels.filter(d=>d!=='X');if(!v.length)return'';
+ const seen=new Set();
+ return v.map(d=>{const D=DELER[d];if(D.url&&seen.has(D.url))return'';if(D.url)seen.add(D.url);
+  if(plain)return`<p class="uendret">Del ${d} – ${esc(D.n)}: ${D.url?esc(D.url):esc(D.merk||'')}</p>`;
+  return D.url?`<a class="btn" href="${esc(D.url)}" target="_blank" rel="noopener">Åpne ${esc(D.n.replace(' (i admin)',''))} →</a>`:`<div class="box g">Del ${d} – ${esc(D.n)}: ${esc(D.merk||'')}</div>`}).join('');
+}
+
+/* hva ligger hvor */
+$('#hvorbox').innerHTML=HVOR.map(g=>`<section class="hv"><h3>${esc(g.t)}</h3><p>${esc(g.s)}</p><ul>${g.liste.map(x=>`<li><b>${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.n)}</a>`:esc(x.n)}</b><span>${esc(x.d)}</span><span class="tg">Tilgang: ${esc(x.tg)}</span>${x.url?`<span class="lk">${esc(urlTxt(x.url))}</span>`:''}</li>`).join('')}</ul></section>`).join('');
+$('#prinsipp').innerHTML=PRINSIPP;
+
+/* roller */
+const kort=k=>`<article class="hkc" id="hk-${k.rolle}"><h3><i style="background:${k.hoved?'var(--teal)':'var(--next)'}"></i>${esc(k.tittel)}</h3><p>${esc(k.intro)}</p>
+ ${k.ikke?`<div class="box w"><b>Ikke klart ennå:</b> ${esc(k.ikke)}</div>`:''}
+ <ol>${k.steg.map(x=>`<li>${esc(x.t)}${ikk(x.ikke)}</li>`).join('')}</ol>
+ ${k.husk.length?`<div class="hh">Husk</div><ul>${k.husk.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+ ${k.verktoy.length?`<div>${verktoy(k.verktoy)}</div><div class="lk">${k.verktoy.filter(d=>DELER[d].url).map(d=>esc(DELER[d].n)+': '+esc(urlTxt(DELER[d].url))).join(' · ')}</div>`:''}</article>`;
+$('#hk').innerHTML=HUSKEKORT.filter(k=>k.hoved).map(kort).join('');
+$('#hk2').innerHTML=HUSKEKORT.filter(k=>!k.hoved).map(kort).join('');
+
+/* en dag for Grace */
+$('#dagbox').innerHTML=`<div class="box w"><b>Ikke klart ennå:</b> Grace har ikke egen tilgang til admin. Mats inviterer henne med «Can edit».</div><p>${esc(DAG_INTRO)}</p><ol class="dg">${DAG.map(d=>`<li><h4>${esc(d.t)}</h4>${d.p?`<p>${esc(d.p)}</p>`:''}${d.punkt?`<ul>${d.punkt.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${ikk(d.ikke)}</li>`).join('')}</ol>`;
+
+/* alle steg */
+$('#list').innerHTML=STEG.map(s=>`<li><div class="h"><span class="nr">${s.id}</span><b>${esc(s.t)}</b><span class="uendret">${esc(rolle(s.rolle).n)} · ${esc(FASER[s.fase])}</span>${s.del.map(part).join('')}${stHtml(s)}${s.hake?`<span class="hake">✓ ${esc(s.hake)}</span>`:''}</div>${s.tekst.map(t=>`<p>${esc(t)}</p>`).join('')}${s.ikke?`<p><span class="warn">ikke klart ennå</span> ${esc(s.ikke)}</p>`:''}${verktoy(s.del,true)}</li>`).join('')+
+ SIDESPOR.map(p=>`<li><div class="h"><span class="sl">${p.b}</span><b>Sidespor: ${esc(p.t)}</b><span class="uendret">${esc(p.fra)} · ${p.hvem.map(k=>esc(rolle(k).n)).join(', ')}</span>${p.st.map(chip).join('')}</div>${p.tekst.map(t=>`<p>${esc(t)}</p>`).join('')}</li>`).join('');
+$('#foot').innerHTML=FOT.map(t=>`<p>${esc(t)}</p>`).join('');
+
+/* panel */
+const panel=$('#panel'),pc=$('#pc');let last=null;
+function openSteg(s){
+ const r=rolle(s.rolle);
+ pc.innerHTML=`<p class="k">Steg ${s.id} · ${esc(r.n)} · ${esc(FASER[s.fase])}</p><h3 id="pt">${esc(s.t)}</h3>
+ <dl><dt>Del</dt><dd>${s.del.length?s.del.map(d=>part(d)+' '+esc(DELER[d].n)).join('<br>'):'–'}</dd><dt>Status etterpå</dt><dd>${stHtml(s)}</dd>${s.hake?`<dt>Avhuking</dt><dd><span class="hake">✓ ${esc(s.hake)}</span></dd>`:''}</dl>
+ ${s.tekst.map(t=>`<p>${esc(t)}</p>`).join('')}
+ ${s.ikke?`<div class="box w"><b>Ikke klart ennå:</b> ${esc(s.ikke)}</div>`:''}
+ ${verktoy(s.del)}${s.del.includes('E')?`<p class="uendret" style="margin-top:6px">${esc(DELER.E.merk)}</p>`:''}${s.del.includes('F')?`<p class="uendret" style="margin-top:6px">${esc(DELER.F.merk)}</p>`:''}`;
+ show();
+}
+function openSpor(b){
+ const p=SIDESPOR.find(x=>x.b===b);
+ pc.innerHTML=`<p class="k">Sidespor ${p.b} · ${esc(p.fra)} · ${p.hvem.map(k=>esc(rolle(k).n)).join(', ')}</p><h3 id="pt">${esc(p.t)}</h3>
+ <dl><dt>Status</dt><dd><span class="sts">${p.st.map(chip).join('')}</span></dd></dl>${p.tekst.map(t=>`<p>${esc(t)}</p>`).join('')}${verktoy(['B'])}`;
+ show();
+}
+function show(){panel.classList.add('on');$('#px').focus()}
+function hide(){panel.classList.remove('on');if(last)last.focus()}
+document.addEventListener('click',e=>{
+ const c=e.target.closest('[data-steg],[data-spor]');
+ if(c){last=c;c.dataset.steg?openSteg(STEG.find(s=>s.id==c.dataset.steg)):openSpor(c.dataset.spor);return}
+ if(e.target.closest('#px')||(!e.target.closest('#panel')&&panel.classList.contains('on')))hide();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('on'))hide()});
+
+/* piler */
+const svg=$('#edges');
+const COL={next:'var(--next)',hand:'var(--hand)',qr:'var(--qr)'};
+function draw(){
+ const W=flow.offsetWidth,H=flow.offsetHeight;if(!W)return;
+ const box=flow.getBoundingClientRect(),sc=box.width/W||1;
+ const R=id=>{const e=flow.querySelector(`[data-steg="${id}"]`).getBoundingClientRect();const o={l:(e.left-box.left)/sc,r:(e.right-box.left)/sc,t:(e.top-box.top)/sc,b:(e.bottom-box.top)/sc};o.cx=(o.l+o.r)/2;o.cy=(o.t+o.b)/2;return o};
+ const fs=parseFloat(getComputedStyle(svg).getPropertyValue('--fs'))||10.5;
+ let out=`<defs>${Object.entries(COL).map(([k,c])=>`<marker id="m-${k}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 8 4 0 8z" fill="${c}"/></marker>`).join('')}</defs>`;
+ const labels=[];
+ for(const [f,t,type,lab,route] of KANTER){
+  const a=R(f),b=R(t),sa=STEG.find(s=>s.id===f),sb=STEG.find(s=>s.id===t);
+  let d,at,len;
+  const poly=P=>{const L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));const T=L[L.length-1];
+   return[`M${P.map(p=>p.join(' ')).join('L')}`,t=>{const g=t*T;let i=1;while(i<P.length-1&&L[i]<g)i++;const u=(g-L[i-1])/((L[i]-L[i-1])||1);return[P[i-1][0]+(P[i][0]-P[i-1][0])*u,P[i-1][1]+(P[i][1]-P[i-1][1])*u]},T]};
+  const cub=(x1,y1,c1x,c1y,c2x,c2y,x2,y2)=>[`M${x1} ${y1}C${c1x} ${c1y} ${c2x} ${c2y} ${x2} ${y2}`,t=>{const m=1-t;return[m*m*m*x1+3*m*m*t*c1x+3*m*t*t*c2x+t*t*t*x2,m*m*m*y1+3*m*m*t*c1y+3*m*t*t*c2y+t*t*t*y2]},Math.hypot(x2-x1,y2-y1)];
+  if(route==='R'){const x=Math.max(a.r,b.r)+13;[d,at,len]=poly([[a.r,a.cy],[x,a.cy],[x,b.cy],[b.r+1,b.cy]])}
+  else if(route==='L'){const x=Math.min(a.l,b.l)-10;[d,at,len]=poly([[a.l,a.cy],[x,a.cy],[x,b.cy],[b.l-1,b.cy]])}
+  else if(sa.fase===sb.fase){
+   const down=b.t>=a.b,y1=down?a.b:a.t,y2=down?b.t-1:b.b+1,x1=a.cx,x2=b.cx,dy=(y2-y1)/2;
+   [d,at,len]=cub(x1,y1,x1,y1+dy,x2,y2-dy,x2,y2)}
+  else{const x1=a.r,y1=a.cy,x2=b.l-1,y2=b.cy,dx=(x2-x1)/2;[d,at,len]=cub(x1,y1,x1+dx,y1,x2-dx,y2,x2,y2)}
+  out+=`<path d="${d}" fill="none" stroke="${COL[type]}" stroke-width="1.8" ${type==='hand'?'stroke-dasharray="5 3.5"':''} marker-end="url(#m-${type})"/>`;
+  if(lab&&len>34)labels.push({at,t:lab,c:COL[type]});
+ }
+ const cards=[...flow.querySelectorAll('.card')].map(e=>{const q=e.getBoundingClientRect();return{l:(q.left-box.left)/sc-3,r:(q.right-box.left)/sc+3,t:(q.top-box.top)/sc-3,b:(q.bottom-box.top)/sc+3}});
+ const placed=[];const hit=(a,b)=>a.l<b.r&&a.r>b.l&&a.t<b.b&&a.b>b.t;
+ for(const l of labels){
+  const w=l.t.length*fs*0.58+8,hh=fs*1.6;let ok=null;
+  for(const tt of [.5,.42,.58,.34,.66,.26,.74,.18,.82,.12,.88]){const [x,y]=l.at(tt);
+   for(const dx of [0,-w/2-5,w/2+5]){const r={l:x+dx-w/2,r:x+dx+w/2,t:y-hh/2,b:y+hh/2};
+    if(r.l<0||r.r>W||r.t<0||r.b>H)continue;if(cards.some(c=>hit(r,c))||placed.some(c=>hit(r,c)))continue;ok=r;break}
+   if(ok)break}
+  if(!ok)continue;placed.push(ok);
+  out+=`<rect x="${ok.l}" y="${ok.t}" width="${w}" height="${hh}" rx="3" fill="var(--bg)" stroke="${l.c}" stroke-width=".8"/><text x="${(ok.l+ok.r)/2}" y="${ok.t+hh/2+fs*0.36}" text-anchor="middle" fill="${l.c}">${esc(l.t)}</text>`}
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=out;
+}
+const ro=new ResizeObserver(()=>draw());ro.observe(flow);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
+draw();
+
+/* utskrift */
+const det=$('#all');let detWas=false;
+const p1=$('#p1'),p1in=$('#p1in'),PW=1060,PH=718;
+function fit(){const H=f=>{p1in.style.width=PW/f+'px';return p1in.offsetHeight*f};
+ let f=1;if(H(1)>PH){let lo=.5,hi=1;for(let i=0;i<9;i++){const m=(lo+hi)/2;H(m)<=PH?lo=m:hi=m}f=lo}
+ const h=H(f);p1in.style.transform=f<1?`scale(${f})`:'';p1.style.height=Math.ceil(h)+'px'}
+const pre=()=>{if(document.documentElement.classList.contains('printing'))return;detWas=det.open;det.open=true;document.documentElement.classList.add('printing');svg.style.setProperty('--fs','9');fit();draw()};
+const post=()=>{document.documentElement.classList.remove('printing');det.open=detWas;svg.style.removeProperty('--fs');p1in.style.width=p1in.style.transform=p1.style.height='';draw()};
+addEventListener('beforeprint',pre);addEventListener('afterprint',post);
+const mq=matchMedia('print');if(mq.addEventListener)mq.addEventListener('change',e=>e.matches?pre():post());
+if(location.hash==='#utskrift')pre();
+}
+</script>
+</body>
+</html>

@@ -466,7 +466,7 @@ function tegn(){syncHand();
  const miss=[];
  box.innerHTML=E.map((e,n)=>{const i=info(e);const m=mangler(e,i);if(m.length)miss.push([n,e,m]);
   return `<div class="arkwrap" data-k="${e.key}">${ark(e,i)}${bak(e,i)}</div><div class="arkbar ui"><button type="button" class="btn sm" data-print="${e.key}">Skriv ut / PDF – bare dette arket</button></div>`}).join('');
- $('#mangelboks').innerHTML=miss.length?`<div class="missbox"><b>${miss.reduce((s,x)=>s+x[2].length,0)} felt mangler.</b> Feltene står som «mangler» på arket.${FRA_ADMIN?' Det meste rettes i admin, og så trykker du «Lag infopakke» på nytt. Elevnavn må da skrives inn igjen.':''}<ul>${miss.map(([n,e,m])=>`<li><b>Ark ${n+1}${e.navn.trim()?' ('+esc(e.navn.trim())+')':''}:</b> ${m.map(esc).join(', ')}</li>`).join('')}</ul></div>`:'<div class="okbox">Alle felt er fylt ut.</div>';
+ $('#mangelboks').innerHTML=miss.length?`<div class="missbox"><b>${miss.reduce((s,x)=>s+x[2].length,0)} felt mangler.</b> Feltene står som «mangler» på arket.${FRA_ADMIN?' Det meste rettes i admin, og så trykker du «Lag infopakke» på nytt.'+(FRA_ADMIN&&Array.isArray(L.data.r&&L.data.r.elever)&&L.data.r.elever.length?' Elevnavnene fra admin kommer med igjen; navn du har rettet her, må rettes på nytt.':' Elevnavn må da skrives inn igjen.'):''}<ul>${miss.map(([n,e,m])=>`<li><b>Ark ${n+1}${e.navn.trim()?' ('+esc(e.navn.trim())+')':''}:</b> ${m.map(esc).join(', ')}</li>`).join('')}</ul></div>`:'<div class="okbox">Alle felt er fylt ut.</div>';
  skaler();tegnTelling();merkFelt()}
 function skaler(){const w=$('#arkene').clientWidth;const px=210*96/25.4;const z=Math.min(1,(w-4)/px);$$('.arkwrap').forEach(a=>a.style.zoom=z)}
 addEventListener('resize',skaler);

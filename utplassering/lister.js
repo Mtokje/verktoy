@@ -11,14 +11,12 @@ window.UTPL_LISTER = {
         "Vg1": [
           "Bygg- og anleggsteknikk",
           "Elektro og datateknologi",
-          "Teknologi- og industrifag (TIP)",
-          "Salg, service og reiseliv"
+          "Teknologi- og industrifag (TIP)"
         ],
         "Vg2": [
           "Automatisering",
           "Elenergi og ekom",
           "Industriteknologi",
-          "Kjøretøy",
           "Tømrer"
         ],
         "Vg3": [
@@ -33,8 +31,7 @@ window.UTPL_LISTER = {
       "linjer": {
         "Vg1": [
           "Elektro og datateknologi",
-          "Teknologi- og industrifag (TIP)",
-          "Naturbruk"
+          "Teknologi- og industrifag (TIP)"
         ],
         "Vg2": [
           "Automatisering",
@@ -78,8 +75,6 @@ window.UTPL_LISTER = {
       "Energimontør",
       "NDT-kontrollør"
     ],
-    "Vg1|Naturbruk": [],
-    "Vg1|Salg, service og reiseliv": [],
     "Vg1|Teknologi- og industrifag (TIP)": [
       "Gjenvinning",
       "Industrimekaniker",
@@ -108,7 +103,6 @@ window.UTPL_LISTER = {
       "Platearbeider",
       "Sveis"
     ],
-    "Vg2|Kjøretøy": [],
     "Vg2|Tømrer": [],
     "Vg3|Automatiseringsfaget": [
       "Automatisering"

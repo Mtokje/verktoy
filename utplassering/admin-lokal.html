@@ -458,6 +458,9 @@ function infopakkeData(r){const c=cfg();const sk=skole(r.skole);
  return rensk({v:1,r:{id:r.id,skole:r.skole,kort:sk?.kort,trinn:r.trinn,linje:r.linje,fra:r.fra,til:r.til,laerer:{navn:r.kontakt?.navn,tlf:r.kontakt?.tlf,epost:r.kontakt?.epost},elever:Array.isArray(r.elever)&&r.elever.length?r.elever.slice():undefined},a,f:Object.assign({},c.felles||{},{kart:kartListe(c.felles?.kart??'21')}),forms:c.forms})}
 const infopakkeUrl=r=>INFOPAKKE_URL+b64url(JSON.stringify(infopakkeData(r)));
 function listerJs(){const c=cfg();const o={oppdatert:today(),skoler:c.skoler.filter(s=>!s.eksempel).map(s=>({id:s.id,navn:s.navn,kort:s.kort||s.navn,linjer:{Vg1:(s.linjer||{}).Vg1||[],Vg2:(s.linjer||{}).Vg2||[],Vg3:(s.linjer||{}).Vg3||[]}})),laerefag:LAEREFAG.slice()};
+ /* linjefag (grunnlagsdokumentet 3.3b og 7.1): bare linjer på de faste skolene; tom liste beholdes, «ikke satt» utelates. Rekkefølge: Vg1, Vg2, Vg3, deretter som i innstillingene. */
+ const lf=linjeFag(),faste=new Set(lfLinjer().map(x=>x.k)),TR=['Vg1','Vg2','Vg3'];
+ o.linjefag=Object.fromEntries(Object.keys(lf).filter(k=>faste.has(k)&&Array.isArray(lf[k])).map((k,i)=>({k,i,t:TR.indexOf(k.split('|')[0])})).sort((x,y)=>x.t-y.t||x.i-y.i).map(x=>[x.k,lf[x.k].slice()]));
  return'window.UTPL_LISTER = '+JSON.stringify(o,null,2)+';\n'}
 
 /* ---------- visninger ---------- */

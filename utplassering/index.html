@@ -305,16 +305,14 @@ function varighetFra(fra,til){if(!fra||!til||til<fra)return'';const w=Math.ceil(
 const val=n=>(document.querySelector(`input[name="${n}"]:checked`)||{}).value||'';
 const setVal=(n,v)=>{const el=document.querySelector(`input[name="${n}"][value="${CSS.escape(v)}"]`);if(el)el.checked=true};
 
-/* Forhåndsvalg av fag ut fra linjen. Følger linjen til læreren selv endrer et fag. */
-let fagAuto=true;
+/* Forhåndsvalg av fag ut fra linjen. Velges på nytt hver gang skole, trinn eller linje endres; læreren kan endre etterpå. */
 function linjeFag(){const tr=val('trinn'),sk=val('skole');const l=sk==='annen'?$('#linjeNavn').value.trim():val('linje');
  if(!LINJEFAG||!tr||!l)return null;const key=tr+'|'+l;
  const k=Object.prototype.hasOwnProperty.call(LINJEFAG,key)?key:Object.keys(LINJEFAG).find(x=>x.toLowerCase()===key.toLowerCase());
  const v=k?LINJEFAG[k]:null;return Array.isArray(v)?v.filter(f=>LAEREFAG.includes(f)):null}
-function forhandsvelgFag(){if(!fagAuto)return;const fs=linjeFag();const h=$('#fagHint');
- $$('input[name=fag]').forEach(x=>{x.checked=!!(fs&&fs.includes(x.value))});
- if(fs===null){h.hidden=true;return}
+function fagHint(fs){const h=$('#fagHint');if(fs===null){h.hidden=true;return}
  h.textContent=fs.length?'Forhåndsvalgt ut fra linjen. Fjern eller legg til fag etter behov.':'Linjen fører ikke til noen av lærefagene våre. Velg fag selv hvis noen er aktuelle.';h.hidden=false}
+function forhandsvelgFag(){const fs=linjeFag();$$('input[name=fag]').forEach(x=>{x.checked=!!(fs&&fs.includes(x.value))});fagHint(fs)}
 function renderLinjer(keep){
  const sk=val('skole'),tr=val('trinn');const box=$('#linjer'),fri=$('#linjeFri');
  if(sk==='annen'){box.hidden=true;fri.hidden=false;return}
@@ -370,7 +368,6 @@ document.addEventListener('change',e=>{
  const n=e.target.name,id=e.target.id;
  if(n==='skole'||n==='trinn')renderLinjer();
  if(n==='skole'||n==='trinn'||n==='linje')forhandsvelgFag();
- if(n==='fag'){fagAuto=false;$('#fagHint').hidden=true}
  if(id==='fra'&&e.target.value)rcFokus();
  if(id==='fra'){const t=$('#til');t.min=e.target.value;if(e.target.value&&(!t.value||t.value<e.target.value)){const d=pd(e.target.value);d.setDate(d.getDate()+4);t.value=ds(d)}}
  clearBad(e.target.closest('.q'));sync();
@@ -390,7 +387,7 @@ function collect(){
   motivert:$('#motivert').checked,fritekst:$('#fritekst').value.trim(),elever:elevListe()}}
 const elevListe=()=>$('#elever').value.split(/\r?\n/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);
 let state={step:'form',sid:null,sendtDato:null};
-function save(){store.set({draft:collect(),state,raw:{skoleNavn:$('#skoleNavn').value,linjeNavn:$('#linjeNavn').value,formTekst:$('#formTekst').value,datoFra:$('#fra').value,datoTil:$('#til').value},fagAuto})}
+function save(){store.set({draft:collect(),state,raw:{skoleNavn:$('#skoleNavn').value,linjeNavn:$('#linjeNavn').value,formTekst:$('#formTekst').value,datoFra:$('#fra').value,datoTil:$('#til').value}})}
 function restore(o){if(!o||!o.draft)return;const d=o.draft;
  if(d.skoleId)setVal('skole',d.skoleId);if(d.trinn)setVal('trinn',d.trinn);
  renderLinjer(d.skoleId!=='annen'?d.linje:'');
@@ -399,7 +396,7 @@ function restore(o){if(!o||!o.draft)return;const d=o.draft;
  $('#fra').value=o.raw?.datoFra||'';$('#til').value=o.raw?.datoTil||'';
  if(d.form)setVal('form',d.form);$('#formTekst').value=o.raw?.formTekst||'';
  (d.fag||[]).forEach(f=>setVal('fag',f));
- fagAuto=typeof o.fagAuto==='boolean'?o.fagAuto:!(d.fag||[]).length;
+ fagHint(linjeFag());
  $('#knavn').value=d.kontakt?.navn||'';$('#kepost').value=d.kontakt?.epost||'';$('#ktlf').value=d.kontakt?.tlf||'';
  $('#motivert').checked=!!d.motivert;$('#fritekst').value=d.fritekst||'';$('#elever').value=(d.elever||[]).join('\n');
  state=Object.assign(state,o.state||{});}
@@ -483,7 +480,7 @@ async function copy(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}c
 $('#copyBtn').addEventListener('click',()=>{const m=epost(collect());copy('Emne: '+m.emne+'\n\n'+m.tekst,'Teksten er kopiert')});
 $('#copyAddr').addEventListener('click',()=>copy(TIL,'Adressen er kopiert'));
 $('#newBtn').addEventListener('click',()=>{const k=collect().kontakt;
- $('#form').reset();renderLinjer();fagAuto=true;$('#fagHint').hidden=true;$('#knavn').value=k.navn;$('#kepost').value=k.epost;$('#ktlf').value=k.tlf;
+ $('#form').reset();renderLinjer();$('#fagHint').hidden=true;$('#knavn').value=k.navn;$('#kepost').value=k.epost;$('#ktlf').value=k.tlf;
  state={step:'form',sid:null,sendtDato:null};$$('.q.bad').forEach(clearBad);$('#errbox').hidden=true;sync();show('form')});
 
 /* ---------- Oppstart: gjenopprett utkast (f.eks. etter at e-postappen ble åpnet) ---------- */

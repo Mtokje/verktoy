@@ -31,7 +31,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .tabs a{padding:10px 14px}
 .tabs a[aria-current=page]{background:light-dark(#FFFFFF,rgba(0,0,0,.28));box-shadow:inset 0 -2px 0 var(--skyink)}
 .badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:var(--r);background:var(--or);color:#081E32;font-size:12px;font-weight:600;text-align:center;line-height:20px;margin-left:6px}
-.bnav{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);display:none;grid-template-columns:repeat(5,1fr);padding:4px 4px calc(4px + env(safe-area-inset-bottom));z-index:20}
+.bnav{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);display:none;grid-template-columns:repeat(6,1fr);padding:4px 4px calc(4px + env(safe-area-inset-bottom));z-index:20}
 .bnav a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;padding:6px 2px;min-height:52px;justify-content:center}
 .bnav a[aria-current=page]{color:light-dark(#081E32,#A9E0FF);background:var(--soft)}
 .bnav svg{width:22px;height:22px}
@@ -44,6 +44,17 @@ main{max-width:1100px;margin:0 auto;padding:20px max(4vw,16px) 40px}
 .between{justify-content:space-between}
 .card{background:var(--card);border:0;border-top:1px solid var(--line0);border-radius:var(--r);padding:16px}
 .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.stab{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.stab th{font-size:12px;font-weight:500;color:var(--mut);text-align:right;padding:6px 8px;border-bottom:1px solid var(--line0);white-space:nowrap}
+.stab td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.stab th:first-child,.stab td:first-child{text-align:left;white-space:normal;padding-left:0}
+.stab tr.null td{color:var(--mut)}.stab .bcol{width:34%}
+.bv{display:flex;align-items:center;gap:8px;justify-content:flex-end}.bv b{font-weight:600;min-width:3.2em;text-align:right}
+.sbar{flex:1;height:8px;display:flex;background:var(--soft);border-radius:0 3px 3px 0;min-width:40px}.sbar i{display:block;height:100%;background:light-dark(#081E32,#A9E0FF);border-radius:0 3px 3px 0}
+.swrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:24px}.sgrid h3{margin:4px 0 6px}
+.tiles.stiles{grid-template-columns:repeat(4,minmax(0,1fr))}.sdim{opacity:.8}
+@media(max-width:760px){.sgrid{grid-template-columns:1fr}.tiles.stiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles.stiles .tile:first-child{grid-column:auto}.stab .bcol{width:auto}.stab{font-size:13px}.stab th{padding:6px 4px;font-size:11px}.stab td{padding:7px 4px}.sper{flex-wrap:nowrap}.sper button{flex:1;padding:4px 6px;font-size:13px}.stab td.bcol .sbar{display:none}.bnav a{font-size:11px}}
 .tiles{display:grid;gap:10px;grid-template-columns:repeat(5,minmax(0,1fr));margin:14px 0 22px}
 .tile.ny{background:var(--sky2)}
 .mot{font-weight:600;color:var(--ink)}
@@ -259,7 +270,7 @@ const LINJE_STD={Vg1:["Bygg- og anleggsteknikk","Elektro og datateknologi","Tekn
 const DEF_CFG={frister:{svarSkole:3,purring1:3,ingenSvar:3,paminnelseUker:4},skoler:[
  {id:'stord',navn:'Stord vidaregåande skule',kort:'Stord vgs',linjer:LINJE_STD},
  {id:'bomlo',navn:'Bømlo vidaregåande skule',kort:'Bømlo vgs',linjer:{Vg1:["Elektro og datateknologi","Teknologi- og industrifag (TIP)"],Vg2:["Automatisering","Elenergi og ekom","Industriteknologi"],Vg3:["Automatiseringsfaget"]}}]};
-const NAV=[['i-dag','I dag','M4 12h16M4 6h16M4 18h10'],['foresporsler','Forespørsler','M5 4h14v16H5zM8 9h8M8 13h8M8 17h5'],['kalender','Kalender','M4 6h16v14H4zM4 10h16M9 3v5M15 3v5'],['avdelinger','Avdelinger','M3 20V9l6-4v15M9 20V5l12 4v11M3 20h18'],['mer','Mer','M5 12h.01M12 12h.01M19 12h.01']];
+const NAV=[['i-dag','I dag','M4 12h16M4 6h16M4 18h10'],['foresporsler','Forespørsler','M5 4h14v16H5zM8 9h8M8 13h8M8 17h5'],['kalender','Kalender','M4 6h16v14H4zM4 10h16M9 3v5M15 3v5'],['avdelinger','Avdelinger','M3 20V9l6-4v15M9 20V5l12 4v11M3 20h18'],['statistikk','Statistikk','M4 20V11M10 20V5M16 20v-6M3 20h18'],['mer','Mer','M5 12h.01M12 12h.01M19 12h.01']];
 
 let S={avd:[],req:[],kob:[],cfg:null};let lesTilgang=false;let mode='laster',db=null,note='',sheet=null,pendingSheet=false;
 const ui={filter:'aktive',sort:'oppstart',q:'',calStart:null,calAvslag:false,senere:false,kSel:null,kSkole:'alle',kF:{fag:'',avd:'',linje:''},kSkjul:true};
@@ -567,7 +578,73 @@ function vAvd(){
  <div class="gap"><b>Lærefag uten plassering:</b> ${cv.uten.length?cv.uten.map(f=>`<span class="chip">${esc(f)}</span>`).join(''):'ingen'}${cv.kunUsikker.length?`<br><b>Bare usikker plassering:</b> ${cv.kunUsikker.map(f=>`<span class="chip q">${esc(f)} ?</span>`).join('')}`:''}</div>
  ${top.length?`<div class="grid">${top.map(avdCard).join('')}</div>`:'<div class="card empty">Ingen avdelinger lagt inn ennå.</div>'}`}
 
-function vMer(){const f=F(),c=cfg();const nE=S.req.filter(r=>r.eksempel).length;
+/* ---------- statistikk (del G, grunnlagsdokumentet v1.20) ----------
+ Elever: plasser med «Ja» på forespørsler som er Bekreftet eller Gjennomført, telt etter sluttdato (til) innenfor perioden; kommende = Reservert/Bekreftet med sluttdato etter i dag.
+ Andel ja: avdelingssvar Ja / (Ja + Nei + Ingen tilbakemelding), etter dato for henvendelsen. «Ingen tilbakemelding» teller som nei.
+ Svartid: arbeidsdager fra henvendelse til svar (Ja/Nei). Eksempelsettet har statEks:true og slettes med én knapp her. */
+const wdDiff=(a,b)=>{if(!a||!b||b<=a)return 0;const d=pd(a),e=pd(b);let n=0;while(d<e){d.setDate(d.getDate()+1);if(d.getDay()%6)n++}return n};
+const addMnd=(s,n)=>{const d=pd(s),dag=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);d.setDate(Math.min(dag,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return ds(d)};
+const median=a=>{if(!a.length)return null;const b=[...a].sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2};
+const nf=v=>v==null?'–':String(Math.round(v*10)/10).replace('.',',');
+const pc=(a,b)=>b?Math.round(100*a/b):null;
+const STAT_P=[[2,'2 mnd'],[6,'6 mnd'],[12,'12 mnd'],[0,'Alt']];
+const sbar=(v,max,tit)=>`<span class="sbar" title="${esc(tit)}"><i style="width:${max?Math.max(v?2:0,Math.round(100*v/max)):0}%"></i></span>`;
+function statData(){
+ const t=today(),p=ui.statP??12,fra=p?addMnd(t,-p):'0000-00-00',inP=d=>!!d&&d>fra&&d<=t,fra2=addMnd(t,-2),fra6=addMnd(t,-6),fra12=addMnd(t,-12);
+ const A={},av=id=>A[id]||(A[id]={id,e2:0,e6:0,e12:0,eP:0,kom:0,ja:0,nei:0,ingen:0,svt:[]});
+ for(const a of S.avd)if(!a.gruppe)av(a.id);
+ const skl={},nyFrist=[],arsS={},arsA={};let fs=0,fsOk=0,fsSen=[],fsApen=0;
+ for(const r of S.req){
+  const pl=(r.avd||[]).filter(l=>l.status==='ja');
+  if(['bekreftet','gjennomfort'].includes(r.status)&&r.til&&r.til<=t)for(const l of pl){const o=av(l.avdId),n=+l.antall||0;if(r.til>fra2)o.e2+=n;if(r.til>fra6)o.e6+=n;if(r.til>fra12)o.e12+=n;if(inP(r.til))o.eP+=n}
+  if(['reservert','bekreftet'].includes(r.status)&&(r.til||r.fra)>t)for(const l of pl)av(l.avdId).kom+=+l.antall||0;
+  for(const l of r.avd||[]){if(!inP(l.henvendt))continue;const o=av(l.avdId);
+   if(l.status==='ja'||l.status==='nei'){o[l.status]++;if(l.svarDato)o.svt.push(wdDiff(l.henvendt,l.svarDato))}else if(l.status==='ingen')o.ingen++;
+   if(l.status==='nei'){const k=l.arsak||'Ikke oppgitt';arsA[k]=(arsA[k]||0)+1}else if(l.status==='ingen')arsA['Ingen tilbakemelding']=(arsA['Ingen tilbakemelding']||0)+1}
+  if(r.status==='avslatt'&&inP(r.statusDato||r.mottatt)){const k=r.avslag||'Ikke oppgitt',o=arsS[k]||(arsS[k]={f:0,e:0});o.f++;o.e+=+r.antall||0}
+  if(inP(r.mottatt)){
+   const k=(r.skole||'?')+'|'+linjeTxt(r),o=skl[k]||(skl[k]={sk:r.skole,li:linjeTxt(r),f:0,e:0,plass:0,ikke:0,apen:0});o.f++;
+   if(r.status!=='avlyst'){const n=+r.antall||0;o.e+=n;
+    if(['mottatt','vurdering','behandling'].includes(r.status))o.apen+=n;
+    else{const fik=['reservert','bekreftet','gjennomfort'].includes(r.status)?Math.min(n,pl.reduce((s,l)=>s+(+l.antall||0),0)):0;o.plass+=fik;o.ikke+=n-fik}}
+   const fr=addWd(r.mottatt,F().svarSkole);
+   if(r.forsteSvar){fs++;if(r.forsteSvar<=fr)fsOk++;else fsSen.push(wdDiff(r.mottatt,r.forsteSvar))}else if(!['avslatt','avlyst'].includes(r.status)&&fr<t)fsApen++}
+ }
+ const rows=Object.values(A),rek=id=>avdBy(id)?.rek??999;
+ return{p,fra,rows,rek,skl:Object.values(skl),arsS,arsA,fs,fsOk,fsSen,fsApen}}
+function vStat(){
+ const D=statData(),{p}=D,pLbl=p?'siste '+p+' mnd':'alt',nEks=S.req.filter(r=>r.statEks).length;
+ const eTot=D.rows.reduce((s,o)=>s+o.eP,0),ja=D.rows.reduce((s,o)=>s+o.ja,0),spurt=D.rows.reduce((s,o)=>s+o.ja+o.nei+o.ingen,0),svt=median(D.rows.flatMap(o=>o.svt));
+ const eksB=nEks?`<div class="note gul" id="statEks"><span><span class="eks">EKSEMPEL</span> Statistikken inneholder et oppdiktet eksempelsett: ${nEks} forespørsler (EKS-S001 …). Slett det når dere er i vanlig drift.</span><button class="btn sm dan" data-act="slettstat">Slett eksempelsettet</button></div>`:'';
+ const per=`<div class="filters sper" role="group" aria-label="Periode">${STAT_P.map(([k,l])=>`<button data-act="statp" data-k="${k}" aria-pressed="${p===k}">${l}</button>`).join('')}</div>`;
+ const tiles=`<div class="tiles stiles">
+  <div class="tile"><b>${eTot}</b><span>elever utplassert (${pLbl})</span></div>
+  <div class="tile"><b>${pc(ja,spurt)??'–'}${spurt?' %':''}</b><span>ja fra avdelingene (${ja} av ${spurt} henvendelser)</span></div>
+  <div class="tile"><b>${nf(svt)}</b><span>arbeidsdager i median svartid fra avdelingene</span></div>
+  <div class="tile"><b>${pc(D.fsOk,D.fs)??'–'}${D.fs?' %':''}</b><span>svar til skolen innen ${F().svarSkole} arbeidsdager (${D.fsOk} av ${D.fs})</span></div></div>`;
+ // 1 elever per avdeling
+ const r1=[...D.rows].filter(o=>o.e12||o.kom||avdBy(o.id)).sort((a,b)=>b.e12-a.e12||b.kom-a.kom||D.rek(a.id)-D.rek(b.id)),m1=Math.max(1,...r1.map(o=>o.e12));
+ const t1=`<div class="blk"><h2>Elever per avdeling</h2><p class="kv">Plasser avdelingen sa ja til på forespørsler som er bekreftet eller gjennomført, telt etter sluttdato. «Kommende» er reserverte og bekreftede som ikke er ferdige. Gjelder alltid 2, 6 og 12 måneder, uansett valgt periode.</p>
+  <div class="swrap"><table class="stab"><thead><tr><th>Avdeling</th><th>2 mnd</th><th>6 mnd</th><th class="bcol">12 mnd</th><th>Kommende</th></tr></thead><tbody>${r1.map(o=>`<tr${o.e12||o.kom?'':' class="null"'}><td>${esc(avdNavn(o.id))}</td><td>${o.e2}</td><td>${o.e6}</td><td class="bcol"><span class="bv">${sbar(o.e12,m1,avdNavn(o.id)+': '+o.e12+' elever siste 12 måneder')}<b>${o.e12}</b></span></td><td>${o.kom||''}</td></tr>`).join('')}</tbody></table></div></div>`;
+ // 2 svar fra avdelingene
+ const r2=D.rows.filter(o=>o.ja+o.nei+o.ingen).sort((a,b)=>(b.ja+b.nei+b.ingen)-(a.ja+a.nei+a.ingen)||D.rek(a.id)-D.rek(b.id)),ikke=D.rows.length-r2.length;
+ const t2=`<div class="blk"><h2>Svar fra avdelingene</h2><p class="kv">Henvendelser sendt ${pLbl==='alt'?'totalt':pLbl}. «Ingen tilbakemelding» teller som nei. Svartid er arbeidsdager fra henvendelse til svar (median).</p>
+  ${r2.length?`<div class="swrap"><table class="stab"><thead><tr><th>Avdeling</th><th>Spurt</th><th>Ja</th><th class="bcol">Andel ja</th><th>Svartid</th><th>Ingen svar</th></tr></thead><tbody>${r2.map(o=>{const n=o.ja+o.nei+o.ingen,a=pc(o.ja,n);return`<tr><td>${esc(avdNavn(o.id))}</td><td>${n}</td><td>${o.ja}</td><td class="bcol"><span class="bv">${sbar(a,100,avdNavn(o.id)+': '+a+' % ja ('+o.ja+' av '+n+')')}<b>${a} %</b></span></td><td>${nf(median(o.svt))}</td><td>${o.ingen||''}</td></tr>`}).join('')}</tbody></table></div>`:'<p>Ingen henvendelser i perioden.</p>'}
+  ${ikke&&r2.length?`<p class="kv">${ikke} avdeling${ikke>1?'er':''} er ikke spurt i perioden.</p>`:''}</div>`;
+ // 3 avslagsårsaker
+ const aS=Object.entries(D.arsS).sort((a,b)=>b[1].e-a[1].e),aA=Object.entries(D.arsA).sort((a,b)=>b[1]-a[1]),mS=Math.max(1,...aS.map(x=>x[1].e)),mA=Math.max(1,...aA.map(x=>x[1]));
+ const t3=`<div class="blk"><h2>Avslagsårsaker</h2><div class="sgrid">
+  <div><h3>Avslag til skolen</h3>${aS.length?`<table class="stab"><thead><tr><th>Årsak</th><th>Foresp.</th><th class="bcol">Elever</th></tr></thead><tbody>${aS.map(([k,o])=>`<tr><td>${esc(k)}</td><td>${o.f}</td><td class="bcol"><span class="bv">${sbar(o.e,mS,k+': '+o.e+' elever')}<b>${o.e}</b></span></td></tr>`).join('')}</tbody></table>`:'<p class="kv">Ingen avslag i perioden.</p>'}</div>
+  <div><h3>Nei fra avdelingene</h3>${aA.length?`<table class="stab"><thead><tr><th>Årsak</th><th class="bcol">Svar</th></tr></thead><tbody>${aA.map(([k,n])=>`<tr><td>${esc(k)}</td><td class="bcol"><span class="bv">${sbar(n,mA,k+': '+n)}<b>${n}</b></span></td></tr>`).join('')}</tbody></table>`:'<p class="kv">Ingen nei i perioden.</p>'}</div></div></div>`;
+ // 4 skole og linje
+ const r4=D.skl.sort((a,b)=>b.e-a.e||String(a.sk).localeCompare(b.sk)),m4=Math.max(1,...r4.map(o=>o.e));
+ const t4=`<div class="blk"><h2>Skole og linje</h2><p class="kv">Forespørsler mottatt ${pLbl==='alt'?'totalt':pLbl}. «Fikk ikke plass» er avslag og delvis avslag. Avlyste forespørsler telles bare i «Foresp.».</p>
+  ${r4.length?`<div class="swrap"><table class="stab"><thead><tr><th>Skole · linje</th><th>Foresp.</th><th class="bcol">Elever</th><th>Fikk plass</th><th>Fikk ikke plass</th><th>Åpne</th></tr></thead><tbody>${r4.map(o=>`<tr><td>${esc(kort(o.sk))} · ${esc(o.li)}</td><td>${o.f}</td><td class="bcol"><span class="bv">${sbar(o.e,m4,kort(o.sk)+' '+o.li+': '+o.e+' elever')}<b>${o.e}</b></span></td><td>${o.plass}</td><td>${o.ikke}</td><td>${o.apen||''}</td></tr>`).join('')}</tbody></table></div>`:'<p>Ingen forespørsler mottatt i perioden.</p>'}</div>`;
+ // 5 frist til skolen
+ const t5=`<div class="blk"><h2>Svar til skolen innen ${F().svarSkole} arbeidsdager</h2><p style="margin:0">${D.fs?`<b>${D.fsOk} av ${D.fs}</b> forespørsler mottatt ${pLbl==='alt'?'totalt':pLbl} fikk første svar innen fristen (${pc(D.fsOk,D.fs)} %).${D.fsSen.length?` ${D.fsSen.length} kom for sent, median ${nf(median(D.fsSen))} arbeidsdager etter mottak.`:''}`:'Ingen besvarte forespørsler i perioden.'}${D.fsApen?` <b>${D.fsApen}</b> har ikke fått svar, og fristen er passert.`:''}</p></div>`;
+ const t6=`<div class="blk sdim"><h2>Hvordan avdelingene tar imot</h2><p style="margin:0">Bygger på elevenes egne tilbakemeldinger i Forms (del F). Kommer når elevtilbakemeldingen er i bruk. Vises bare her i admin, for Grace og Mats.</p></div>`;
+ return`<h1>Statistikk</h1>${eksB}<div id="statConf"></div>${per}${tiles}${t1}${t2}${t3}${t4}${t5}${t6}`}
+function vMer(){const f=F(),c=cfg();const nE=S.req.filter(r=>r.eksempel&&!r.statEks).length;
  const fr=(k,l,u)=>`<label class="fld"><span>${l}</span><input type="number" min="0" data-ch="frist" data-k="${k}" value="${esc(f[k])}"><small>${u}</small></label>`;
  return`<h1>Mer</h1>
  <div class="blk" style="margin-top:14px"><h3>Lagring</h3><p style="margin:0">${mode==='db'?'Data lagres automatisk og er de samme på mobil og PC når du er logget inn i Claude. Alle som får redigeringstilgang til denne siden, jobber i de samme dataene.':'Lokal modus: data lagres bare i denne nettleseren på denne maskinen. Bruk Eksporter og Importer under for å flytte data mellom maskiner.'}</p></div>
@@ -898,9 +975,9 @@ function navHtml(bottom){const v=curView()==='koblinger'?'avdelinger':curView(),
  return NAV.map(([k,l,d])=>`<a href="#${k}" ${v===k?'aria-current="page"':''}>${bottom?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`:''}${l}${k==='i-dag'&&over?`<span class="badge">${over}</span>`:''}${k==='foresporsler'&&aktive?`<span class="badge n" title="Åpne forespørsler">${aktive}</span>`:''}</a>`).join('')}
 function refresh(forceSheet=true){
  $('#tabs').innerHTML=navHtml(false);$('#bnav').innerHTML=navHtml(true);
- const v=curView();const banner=(lesTilgang?SKRIV_MELD:'')+(note?`<p class="note warn">${esc(note)}</p>`:'')+(mode==='laster'?'<p class="note">Kobler til lagring …</p>':mode==='lokal'?'<p class="note">Lokal modus – data lagres bare i denne nettleseren. Se Mer for eksport og import.</p>':'')+(S.req.some(r=>r.eksempel)&&v!=='mer'?'<p class="note"><span class="eks">EKSEMPEL</span> betyr oppdiktet testdata. Kan fjernes under Mer.</p>':'');
+ const v=curView();const banner=(lesTilgang?SKRIV_MELD:'')+(note?`<p class="note warn">${esc(note)}</p>`:'')+(mode==='laster'?'<p class="note">Kobler til lagring …</p>':mode==='lokal'?'<p class="note">Lokal modus – data lagres bare i denne nettleseren. Se Mer for eksport og import.</p>':'')+(S.req.some(r=>r.eksempel)&&v!=='mer'&&v!=='statistikk'?'<p class="note"><span class="eks">EKSEMPEL</span> betyr oppdiktet testdata. '+(S.req.some(r=>r.eksempel&&!r.statEks)?'Eksempelforespørslene fjernes under Mer':'')+(S.req.some(r=>r.statEks)?(S.req.some(r=>r.eksempel&&!r.statEks)?', eksempelsettet for statistikken under Statistikk.':'Eksempelsettet for statistikken fjernes under Statistikk.'):'.')+'</p>':'');
  const ae=document.activeElement;const keepQ=ae&&ae.id==='q'?[ae.selectionStart]:null;
- $('#view').innerHTML=banner+({'i-dag':vToday,'foresporsler':vReqs,'kalender':vCal,'avdelinger':vAvd,'koblinger':vKob,'mer':vMer}[v])();
+ $('#view').innerHTML=banner+({'i-dag':vToday,'foresporsler':vReqs,'kalender':vCal,'avdelinger':vAvd,'statistikk':vStat,'koblinger':vKob,'mer':vMer}[v])();
  if(kro){kro.disconnect();kro=null}if(v==='koblinger'){drawK();kro=new ResizeObserver(()=>drawK());kro.observe($('#kmap'))}
  if(keepQ){const q=$('#q');q.focus();q.setSelectionRange(keepQ[0],keepQ[0])}
  renderSheet(forceSheet)}
@@ -993,8 +1070,12 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   ui.listerEndret=true;upCfg(c);return toast(`Linjen er fjernet${kob.length?` (og ${kob.length} ${kob.length===1?'kobling':'koblinger'})`:''}. Husk «Kopier lister til skjemaet».`)}
  if(a==='skolelinje'){const box=b.parentElement;if(box.querySelector('.addl'))return;box.insertAdjacentHTML('beforeend',`<div class="addl row" style="width:100%"><select style="max-width:110px" aria-label="Trinn">${['Vg1','Vg2','Vg3'].map(t=>opt(t,t)).join('')}</select><input type="text" placeholder="Navn på linje" style="flex:1 1 180px"><button class="btn sm pri" data-act="skolelinje2" data-id="${esc(d.id)}">Legg til</button></div>`);return}
  if(a==='skolelinje2'){const w=b.parentElement,t=w.querySelector('select').value,n=w.querySelector('input').value.trim();if(!n)return;const c=clone(cfg());const s=c.skoler.find(x=>x.id===d.id);s.linjer=s.linjer||{};(s.linjer[t]=s.linjer[t]||[]).push(n);ui.listerEndret=true;upCfg(c);return toast('Linje lagt til')}
+ if(a==='statp'){ui.statP=+d.k;return refresh(false)}
+ if(a==='slettstat'){const n=S.req.filter(r=>r.statEks).length;$('#statConf').innerHTML=`<div class="confirm">Slette eksempelsettet (${n} oppdiktede forespørsler)? Ekte forespørsler og eksemplene EKS-1 til EKS-5 berøres ikke. <button class="btn sm dan" data-act="slettstat2">Ja, slett</button> <button class="btn sm" data-act="slettstat0">Avbryt</button></div>`;return}
+ if(a==='slettstat0'){$('#statConf').innerHTML='';return}
+ if(a==='slettstat2'){const ids=S.req.filter(r=>r.statEks).map(r=>r.id);S.req=S.req.filter(r=>!r.statEks);refresh(false);for(const id of ids)await del('foresporsler',id);refresh(false);return toast('Eksempelsettet er slettet ('+ids.length+' forespørsler)')}
  if(a==='fjerneks'){$('#eksConf').innerHTML='<div class="confirm">Fjerne alle eksempelforespørsler? <button class="btn sm dan" data-act="fjerneks2">Ja, fjern</button></div>';return}
- if(a==='fjerneks2'){const ids=S.req.filter(r=>r.eksempel).map(r=>r.id);S.req=S.req.filter(r=>!r.eksempel);for(const id of ids)await del('foresporsler',id);const c=clone(cfg());if(c.skoler.some(s=>s.eksempel)){c.skoler=c.skoler.filter(s=>!s.eksempel);upCfg(c)}refresh();return toast('Eksempler fjernet')}
+ if(a==='fjerneks2'){const ids=S.req.filter(r=>r.eksempel&&!r.statEks).map(r=>r.id);S.req=S.req.filter(r=>!(r.eksempel&&!r.statEks));for(const id of ids)await del('foresporsler',id);const c=clone(cfg());if(c.skoler.some(s=>s.eksempel)){c.skoler=c.skoler.filter(s=>!s.eksempel);upCfg(c)}refresh();return toast('Eksempler fjernet')}
  if(a==='lister'){ui.listerEndret=false;document.getElementById('lmind')?.remove();const t=listerJs();$('#lbox').innerHTML=`<label class="fld" style="margin-top:12px"><span>Innhold i utplassering/lister.js (oppdatert ${fy(today())})</span><textarea id="ltxt" rows="10" readonly>${esc(t)}</textarea></label><button class="btn pri" data-act="copy" data-t="ltxt">Kopier på nytt</button>`;copyText(t,$('#ltxt'));return}
  if(a==='export'){const json=JSON.stringify({type:'utplassering-eksport',versjon:1,eksportert:today(),avd:S.avd,req:S.req,kob:S.kob,cfg:cfg()},null,1);
   $('#xbox').innerHTML=`<label class="fld" style="margin-top:12px"><span>Eksport (${S.req.length} forespørsler, ${S.avd.length} avdelinger, ${S.kob.length} koblinger)</span><textarea id="xtxt" rows="8" readonly>${esc(json)}</textarea></label><div class="row"><button class="btn pri" data-act="copy" data-t="xtxt">Kopier</button>${mode==='lokal'?'<button class="btn" data-act="dl">Last ned fil</button>':''}</div><p class="kv">Lim inn i «Importer» på den andre maskinen, eller lagre teksten som en fil.</p>`;return}

@@ -88,7 +88,7 @@ a{color:var(--ink);text-underline-offset:3px}
 @media(max-width:480px){.two{grid-template-columns:1fr}.elev-h{grid-template-columns:24px 1fr auto}.elev-h select{grid-column:2/4}.sum dl{grid-template-columns:1fr;gap:0}.sum dt{margin-top:6px}}
 
 /* ================= ARKET (A4) ================= */
-.ark{width:210mm;height:297mm;padding:9mm 11mm 7mm;display:flex;flex-direction:column;gap:3mm;background:#fff;color:#081E32;font:9.6pt/1.38 "Schibsted Grotesk",Arial,sans-serif;overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ark{width:210mm;height:297mm;padding:9mm 11mm 7mm;display:flex;flex-direction:column;gap:2.4mm;background:#fff;color:#081E32;font:9.6pt/1.38 "Schibsted Grotesk",Arial,sans-serif;overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .ark .a-top{background:#A9E0FF;color:#081E32;padding:4mm 5mm 4.4mm}
 .ark .a-org{display:flex;align-items:center;gap:1.8mm;font-size:8.5pt;font-weight:500}
 .ark .a-org i{width:2.2mm;height:2.2mm;background:#FF9900;flex:none}
@@ -116,10 +116,20 @@ a{color:var(--ink);text-underline-offset:3px}
 .ark .kr.ka{border:.9mm solid #FF9900}.ark .kr.ko{border:.7mm dashed #081E32}
 .ark .a-intro{font-size:9.8pt}
 .ark .a-intro b{font:400 13pt/1.25 Newsreader,Georgia,serif;display:block;margin-bottom:.8mm}
-.ark .a-txt{display:grid;grid-template-columns:1.25fr 1fr;gap:5mm}
+.ark .a-txt{display:grid;grid-template-columns:1fr 1fr;gap:5mm}
+.ark h4{font:600 9pt "Schibsted Grotesk",Arial,sans-serif;margin:1.6mm 0 .5mm;display:flex;align-items:center;gap:1.4mm}
+.ark h4 i{display:inline-block;width:2.4mm;height:2.4mm;border:.3mm solid #081E32}
+.ark h4 i.ja{background:#081E32}
+.ark h4 i.nei{background:#fff;position:relative}
+.ark h4 i.nei::after{content:"";position:absolute;left:50%;top:-.4mm;bottom:-.4mm;width:.35mm;background:#081E32;transform:translateX(-50%) rotate(45deg)}
+.ark .sikker{background:#ECF9FF;padding:0 3mm 2mm;border-top:.3mm solid #081E32}
+.ark .s3{display:grid;grid-template-columns:1fr 1.15fr 1.15fr;gap:4mm}
+.ark .sikker li{margin-bottom:.6mm}
+.ark .sikker h3{border-top:0}
+.ark .o18{margin:1mm 0 0;font-size:8.6pt;color:#4A5A68}
 .ark h3{font:600 10.4pt "Schibsted Grotesk",Arial,sans-serif;margin:0 0 1.2mm;padding-top:1.2mm;border-top:.3mm solid #081E32}
 .ark ul{margin:0;padding-left:4.4mm}
-.ark li{margin:0 0 .9mm}
+.ark li{margin:0 0 .6mm}
 .ark li.utk{background:#fff3c4;box-shadow:-4.4mm 0 0 #fff3c4,1mm 0 0 #fff3c4}
 .ark .utk-lbl{display:inline-block;background:#ffe08a;color:#5a4300;font-size:7.4pt;font-weight:700;padding:.4mm 1.6mm;margin-bottom:1.4mm;letter-spacing:.02em}
 .ark .siste p{margin:0 0 1.2mm}
@@ -259,25 +269,40 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script>
 'use strict';
 /* ====== Faste verdier (grunnlagsdokumentet v1.0) ====== */
-const HMS_GODKJENT=false; // Settes til true når Mats har godkjent HMS-teksten. Fjerner gul merking.
+/* Tekst om forventninger og sikkerhet: grunnlagsdokumentet kap. 6 (v1.10). Godkjent av Mats 29.11.2026.
+   Sikkerhetsreglene er omskrevet fra Akers rutine «Utplassering av skoleelever ved Stord verft» (HSSE Manager Stord Yard, 2026), 16–18 år. */
 const ACADEMY='utplassering.stord@akersolutions.com';
 const E_FAST='https://mtokje.github.io/verktoy/utplassering/tilbakemelding/';
 const LISTER=window.UTPL_LISTER||null;
 const SKOLER=LISTER&&Array.isArray(LISTER.skoler)?LISTER.skoler:[];
 const FORVENTER=[
- ['Møt presis hver dag, på avtalt sted. Blir du syk eller forsinket, ringer du kontaktpersonen din før arbeidstid og gir beskjed til skolen.',0],
- ['Følg alltid beskjeder fra kontaktpersonen og andre som har ansvar for deg.',0],
- ['Bruk verneutstyret du får utdelt, hele tiden der det er påbudt.',1],
- ['Gå ikke alene rundt på området. Hold deg der du har fått beskjed om å være.',1],
- ['Spør hvis du er usikker. Det er alltid lov, og det er alltid riktig.',0],
- ['Si fra med en gang hvis du ser noe farlig eller noe skjer med deg.',1],
- ['Mobilen brukes bare i pauser, og du tar ikke bilder eller film på området uten tillatelse.',1],
- ['Vis respekt for alle du møter, og behandle utstyr og verktøy ordentlig.',0],
- ['Du betjener ikke maskiner, kjøretøy eller utstyr uten at du har fått opplæring og klar beskjed om at du kan.',1]];
+ 'Møt presis hver dag.',
+ 'Blir du syk, gir du beskjed til kontaktpersonen før arbeidstid, og til skolen.',
+ 'Vis interesse. Følg med, prøv og spør om oppgavene.',
+ 'Usikker på noe? Spør! Det er alltid lov.',
+ 'Følg beskjeder fra kontaktpersonen og andre som har ansvar for deg.'];
 const FORVENTE=[
- ['At noen tar imot deg første dag og viser deg hvor du skal være.',0],['En fast kontaktperson du kan spørre.',0],
- ['Nødvendig sikkerhetsinformasjon og verneutstyr.',1],['Reelle arbeidsoppgaver tilpasset nivået ditt.',0],
- ['En tilbakemelding til deg og skolen når utplasseringen er over.',0]];
+ 'Noen tar imot deg første dag og viser deg hvor du skal være.',
+ 'En navngitt kontaktperson som følger deg opp hver dag.',
+ 'HMS-introkurs og HMS-håndboka.',
+ 'Oppgaver tilpasset nivået ditt.',
+ 'En tilbakemelding til deg og skolen når utplasseringen er over.'];
+const SIKKER_KAN=[
+ 'være med og se hvordan arbeidet gjøres',
+ 'gjøre enkle oppgaver uten risiko, med noen som følger deg opp',
+ 'rydde, merke, sortere og hjelpe til med logistikk',
+ 'gjøre administrativt arbeid'];
+const SIKKER_IKKE=[
+ 'jobbe alene',
+ 'kjøre kran, truck eller andre maskiner',
+ 'gjøre varmt arbeid, arbeid i høyden, i trange rom eller elektrisk arbeid',
+ 'gjøre arbeid som krever sertifikat, eller annet arbeid med høy risiko'];
+const SIKKER_ALLTID=[
+ 'Bruk verneutstyret du får utdelt der det er påbudt.',
+ 'Gå ikke alene rundt på området.',
+ 'Si fra med en gang hvis du ser noe farlig.',
+ 'Mobilen brukes bare i pauser, og du tar ikke bilder eller film uten tillatelse.'];
+const OVER18='Er du over 18 år, kan du få flere oppgaver etter opplæring og risikovurdering.';
 
 /* ====== Hjelpere ====== */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -377,8 +402,7 @@ function mangler(e,i){const m=[];
  return m}
 
 /* ====== Arket ====== */
-const li=([t,u])=>`<li${u&&!HMS_GODKJENT?' class="utk"':''}>${esc(t)}</li>`;
-const utkLbl=()=>HMS_GODKJENT?'':'<div class="utk-lbl">UTKAST – gule linjer må kontrolleres mot rutinene på yarden</div>';
+const li=t=>`<li>${esc(t)}</li>`;
 function ark(e,i){
  const v=(x,t)=>x?esc(x):M(t);
  const flink=fLenke(fVals(i));
@@ -398,9 +422,16 @@ function ark(e,i){
  </section>
  <div class="a-intro"><b>Velkommen som utplasseringselev ved Aker Solutions, Stord Yard</b>Du skal være med i en ekte arbeidshverdag. Vi forventer ikke at du kan faget, men at du møter opp, følger med og viser interesse.</div>
  <section class="a-txt">
-  <div><h3>Dette forventer vi av deg</h3>${utkLbl()}<ul>${FORVENTER.map(li).join('')}</ul></div>
-  <div><h3>Dette kan du forvente av oss</h3><ul>${FORVENTE.map(li).join('')}</ul>
-   <div class="siste" style="margin-top:3mm"><h3>Siste dag</h3><p>Vis den svarte QR-koden på dette arket til kontaktpersonen din. Den åpner et kort skjema der kontaktpersonen gir tilbakemelding til skolen og Stord Academy.</p><p>Vi vil også høre hvordan du syntes utplasseringen var. Skann den blå QR-koden «Din tilbakemelding». Det tar 2 minutter, og vi spør ikke om navnet ditt.</p></div></div>
+  <div><h3>Dette forventer vi av deg</h3><ul>${FORVENTER.map(li).join('')}</ul></div>
+  <div><h3>Dette kan du forvente av oss</h3><ul>${FORVENTE.map(li).join('')}</ul></div>
+ </section>
+ <section class="sikker"><h3>Sikkerhet – dette gjelder for deg</h3>
+  <div class="s3">
+   <div><h4><i class="ja"></i>Du kan</h4><ul>${SIKKER_KAN.map(li).join('')}</ul></div>
+   <div><h4><i class="nei"></i>Du skal ikke</h4><ul>${SIKKER_IKKE.map(li).join('')}</ul></div>
+   <div><h4>Alltid</h4><ul>${SIKKER_ALLTID.map(li).join('')}</ul></div>
+  </div>
+  <p class="o18">${esc(OVER18)}</p>
  </section>
  <section class="a-qr">
   <div class="qrb"><div class="qr">${qrSvg(eLenke(e,i))}<div class="qrname">${navn?esc(navn):M('navn')}</div></div>

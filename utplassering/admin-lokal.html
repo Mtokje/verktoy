@@ -333,7 +333,10 @@ function forslag(r){
  if(pend>0&&tot<(+r.antall||0))s='behandling';else if(res>0)s='reservert';else s='bekreftet';
  return s===r.status?null:{s}}
 function skoleKey(r){if(r.status==='reservert')return'skole-reservert';if(r.status==='bekreftet')return cnt(r).b<(+r.antall||0)?'skole-delvis':'skole-bekreftet';if(r.status==='avslatt')return'skole-avslatt';return null}
-const MALNAVN={'henvendelse':'Første henvendelse','purring1':'Purring','paminnelse':'Påminnelse om reserverte plasser','skole-mottatt':'Svar til skolen: mottatt','skole-reservert':'Svar til skolen: reservert','skole-bekreftet':'Svar til skolen: bekreftet','skole-delvis':'Svar til skolen: delvis','skole-avslatt':'Svar til skolen: avslått'};
+const MALNAVN={'henvendelse':'Første henvendelse','purring1':'Purring','paminnelse':'Påminnelse om reserverte plasser','skole-mottatt':'Svar til skolen: mottatt','skole-reservert':'Svar til skolen: reservert','skole-bekreftet':'Svar til skolen: bekreftet','skole-delvis':'Svar til skolen: delvis','skole-avslatt':'Svar til skolen: avslått','te-storrelser':'Til Tools and Equipment: størrelser og oppstart'};
+/* Tools and Equipment får kles- og skostørrelser og oppstartsdato når personalskjemaene er kommet fra skolen (grunnlagsdokumentet v1.25). Størrelsene lagres aldri i admin; bare datoen teSendt. */
+const teAvd=()=>S.avd.find(a=>a.id==='tools-and-equipment')||S.avd.find(a=>/tools\s*(and|&)\s*equipment/i.test(a.navn||''));
+const teFrist=r=>{if(!r.fra)return null;const d=pd(r.fra);let k=0;while(k<5){d.setDate(d.getDate()-1);if(d.getDay()%6)k++}return ds(d)};
 
 function tasks(){
  const T=[],t=today(),f=F();
@@ -343,6 +346,7 @@ function tasks(){
   if(r.mottatt&&!r.forsteSvar&&!['avslatt','avlyst'].includes(r.status))T.push({r,due:addWd(r.mottatt,f.svarSkole),t:'Svar til skolen (3-dagersfrist)',s:sub,mal:'skole-mottatt'});
   const sk=skoleKey(r);if(sk&&!(r.sendt||{})[sk])T.push({r,due:r.statusDato||t,t:MALNAVN[sk],s:sub,mal:sk});
   if(CLOSED.includes(r.status))continue;
+  if(r.psSendt&&!r.teSendt&&['reservert','bekreftet'].includes(r.status))T.push({r,due:teFrist(r)||t,t:'Send størrelser og oppstartsdato til Tools and Equipment',s:sub,mal:'te-storrelser'});
   (r.avd||[]).forEach((l,i)=>{const n=avdNavn(l.avdId);
    if(l.status==='venter'){
     if(!l.henvendt)T.push({r,li:i,due:l.lagtTil||t,t:'Send henvendelse til '+n,s:sub,mal:'henvendelse'});
@@ -866,6 +870,7 @@ function shReq(id){const r=S.req.find(x=>x.id===id);if(!r)return`<div class="sh-
  <div class="blk"><h3 style="margin-bottom:4px">${esc(r.skole)}</h3><div>${esc(linjeTxt(r))} · ${esc(antTxt(r))} · ${esc(uke(r))}${r.fra?' ('+esc(periode(r))+')':''}</div>
   <div class="row" style="margin-top:10px">${pill(r.status,r.psSendt)} <span>${progTxt(r)}</span></div>${barOf(r)}
   ${['bekreftet','gjennomfort'].includes(r.status)||r.psSendt?`<label class="chk big" style="margin-top:10px"><input type="checkbox" data-ch="ps" ${r.psSendt?'checked':''}> Personalskjema sendt til Ankomstsenteret${r.psSendt?` <span class="kv">(${fy(r.psSendt)})</span>`:''}</label>`:''}
+  ${['bekreftet','gjennomfort'].includes(r.status)||r.psSendt||r.teSendt?`<label class="chk big" style="margin-top:8px"><input type="checkbox" data-ch="te" ${r.teSendt?'checked':''}> Størrelser og oppstartsdato sendt til Tools and Equipment${r.teSendt?` <span class="kv">(${fy(r.teSendt)})</span>`:''}</label>`:''}
   ${fs?`<div class="forslag"><span>Forslag ut fra avdelingssvarene: ${pill(fs.s)}${fs.arsak?` <span class="kv">Årsak: ${esc(fs.arsak)}</span>`:''}</span><button class="btn sm pri" data-act="bruk" data-s="${fs.s}" data-a="${esc(fs.arsak||'')}">Bruk forslaget</button></div>`:''}
   <label class="fld" style="margin-top:10px"><span>Status (nivå 1)</span><select data-ch="status">${STATUS.map(s=>opt(s.k,s.n,s.k===r.status)).join('')}</select></label>
   ${r.status==='avslatt'?`<div class="two"><label class="fld"><span>Avslagsårsak</span><select data-ch="avslag">${opt('','Velg årsak',!r.avslag)}${ARSAKER.map(a=>opt(a,a,a===r.avslag)).join('')}</select></label>${r.avslag==='Annet'?`<label class="fld"><span>Årsak (fritekst)</span><input type="text" data-ch="avslagtekst" value="${esc(r.avslagTekst||'')}"></label>`:''}</div>`:''}
@@ -876,7 +881,9 @@ function shReq(id){const r=S.req.find(x=>x.id===id);if(!r)return`<div class="sh-
  ${PS_MAL&&['reservert','bekreftet'].includes(r.status)&&(r.avd||[]).some(l=>l.status==='ja')?(()=>{const el=psElever(r);
   return`<div class="blk"><h3>Personalskjema</h3><p class="kv" style="margin-top:0">Akers mal, ett per elev, med det admin vet: navn, skole, kontaktperson, periode, arbeidssted og kontaktperson ved Aker. Resten (merket XX) fyller skolen ut. Send skjemaene med svaret til skolen.</p>
   <ul class="pslist">${el.map((e,i)=>`<li><span>${e.navn?esc(e.navn):`<span class="kv">Elev ${i+1} (navn ikke oppgitt)</span>`} – ${e.l?esc(avdNavn(e.l.avdId)):'<span style="color:var(--orink);font-weight:600">ingen avdeling</span>'}</span><button class="btn sm" data-act="psone" data-i="${i}">Last ned</button></li>`).join('')}</ul>
-  ${el.length>1?`<div class="row"><button class="btn pri" data-act="psall">Last ned alle (${el.length}) som zip</button></div>`:''}</div>`})():''}
+  ${el.length>1?`<div class="row"><button class="btn pri" data-act="psall">Last ned alle (${el.length}) som zip</button></div>`:''}
+  <p class="kv" style="margin:14px 0 4px"><b>Når skjemaene kommer tilbake fra skolen:</b> send dem til Ankomstsenteret, og send kles- og skostørrelser og oppstartsdato til Tools and Equipment. Huk av øverst på forespørselen.</p>
+  <div class="mailrow"><span>${MALNAVN['te-storrelser']}<br>${r.teSendt?`<span class="sent">Sendt ${fy(r.teSendt)}</span>`:'<span class="notsent">Ikke sendt</span>'}</span><button class="btn sm" data-act="mal" data-id="${esc(r.id)}" data-key="te-storrelser" data-li="">Åpne mal</button></div></div>`})():''}
  ${(r.avd||[]).some(l=>l.status==='ja')?(()=>{const u=infopakkeUrl(r),c=cfg(),ja=(r.avd||[]).filter(l=>l.status==='ja');const m=[];
   if(!['sted','tid','ringNavn','ringTlf'].every(k=>c.felles?.[k]))m.push('felles oppmøteinfo');if(!c.forms)m.push('Forms-lenke');
   ja.forEach(l=>{const x=avdBy(l.avdId);const par=x&&x.parent?avdBy(x.parent):null;if(x&&!stedVis(x,par))m.push('sted eller kartnummer for '+avdNavn(l.avdId));if(x&&!kartListe(x.kart).length&&!kartListe(par?.kart).length)m.push('kartnummer for '+avdNavn(l.avdId))});
@@ -1040,8 +1047,12 @@ function mal(r,key,li){const l=li!==''&&li!=null?r.avd[+li]:null,a=l?avdBy(l.avd
   'skole-bekreftet':[`Utplassering ${lt}, ${u} – bekreftet`,`${hei(r.kontakt?.navn)}\n\nVi bekrefter utplassering av ${c.b} elever fra ${lt} i ${u} (${p}).${avdList?'\n\n'+avdList:''}\n\nVedlagt ligger personalskjema for hver elev, delvis utfylt. Fyll ut feltene merket XX og send skjemaene tilbake til utplassering.stord@akersolutions.com så snart som mulig, så registrerer vi elevene hos Ankomstsenteret. Elevene møter på Ankomstsenteret første dag og får informasjon om oppmøte og kontaktperson før oppstart.${ref}${sig}`],
   'skole-delvis':[`Utplassering ${lt}, ${u} – delvis bekreftet`,`${hei(r.kontakt?.navn)}\n\nVi har dessverre ikke plass til alle elevene denne gangen. Vi bekrefter ${c.b} av ${n} elever fra ${lt} i ${u} (${p})${c.res?`, og har holdt av plass til ${c.res} til`:''}.${avdList?'\n\n'+avdList:''}\n\nVedlagt ligger personalskjema for de ${c.b} elevene, delvis utfylt. Fyll ut feltene merket XX og send skjemaene tilbake til utplassering.stord@akersolutions.com så snart som mulig, så registrerer vi dem hos Ankomstsenteret.${ref}${sig}`],
   'skole-avslatt':[`Utplassering ${lt}, ${u} – svar`,`${hei(r.kontakt?.navn)}\n\nVi har dessverre ikke mulighet til å ta imot ${n} elever fra ${lt} i ${u} (${p}).${arsak?`\n\nÅrsak: ${arsak.replace(' (innvilges sjelden)','')}.`:''}\n\n${/Én dag/.test(arsak)?'Vi tar gjerne imot en ny forespørsel om sammenhengende uker.':'Ta gjerne kontakt igjen ved en senere anledning.'}${ref}${sig}`]};
+ if(key==='te-storrelser'){const te=teAvd(),el=psElever(r),dag=r.fra?DG[pd(r.fra).getDay()]+' '+fy(r.fra):'(dato mangler)';
+  const linjer=el.map((e,i)=>`– ${e.navn||'Elev '+(i+1)} (${e.l?avdNavn(e.l.avdId):'avdeling mangler'}): kjeledress ___, vernesko ___`).join('\n')||'– (ingen elever med plass)';
+  return{emne:`Arbeidsklær til utplasseringselever – oppstart ${dag} (${r.id})`,tekst:`${hei(te?.kontakt)}\n\nVi får ${n} utplasseringselev${n===1?'':'er'} fra ${r.skole} (${lt}) i ${u} (${p}). Første dag er ${dag}${f.felles?.tid?' kl. '+f.felles.tid:''}.\n\nKan dere ha klart kjeledress og vernesko til første dag? Størrelser:\n${linjer}${ref}${sig}`,
+   til:te?`${te.kontakt||'Kontaktperson avklares'}${te.epost?' <'+te.epost+'>':' (e-post avklares)'} – ${avdNavn(te.id)}`:'Tools and Equipment (finnes ikke i registeret)',adr:te?.epost||''}}
  const [emne,tekst]=M[key];return{emne,tekst,til:key.startsWith('skole')?`${r.kontakt?.navn||'Kontaktperson på skolen'}${r.kontakt?.epost?' <'+r.kontakt.epost+'>':''}`:(a?`${a.kontakt||'Kontaktperson avklares'}${a.epost?' <'+a.epost+'>':' (e-post avklares)'} – ${avdNavn(l.avdId)}`:''),adr:key.startsWith('skole')?(r.kontakt?.epost||''):(a?.epost||'')}}
-const sentDate=(r,key,li)=>{if(key.startsWith('skole'))return(r.sendt||{})[key];const l=r.avd[+li];return l?l[key==='henvendelse'?'henvendt':key]:null};
+const sentDate=(r,key,li)=>{if(key==='te-storrelser')return r.teSendt||null;if(key.startsWith('skole'))return(r.sendt||{})[key];const l=r.avd[+li];return l?l[key==='henvendelse'?'henvendt':key]:null};
 /* «Åpne i e-post»: mailto-lenke med mottaker, emne og tekst. Linjeskift som CRLF (Outlook). Lange lenker kan kuttes i noen e-postprogrammer. */
 const MAILTO_MAKS=1900;
 const MAL_UNDERTEKST='Denne e-posten er satt opp automatisk i Stord Academys system for utplassering, men du kan fint svare direkte på den.';
@@ -1061,7 +1072,7 @@ function shMal(id,key,li){const r=S.req.find(x=>x.id===id);const m=mal(r,key,li)
  /* Personalskjema rett ved svaret «bekreftet»/«delvis»: last ned først, så åpne e-posten og legg ved (mailto kan ikke ta med vedlegg). */
  const psN=PS_MAL&&['skole-bekreftet','skole-delvis'].includes(key)&&['reservert','bekreftet'].includes(r.status)&&(r.avd||[]).some(l=>l.status==='ja')?psElever(r).length:0;
  return`<div class="sh-head"><h2>${MALNAVN[key]}</h2><button class="btn sm" data-act="req" data-id="${esc(id)}">Tilbake</button><button class="btn sm" data-act="close">Lukk</button></div>
- <div class="sh-body"><div class="blk"><p class="kv" style="margin-top:0">${esc(r.id)} ${eksB(r)} · Til: <b>${esc(m.til)}</b>${key.startsWith('skole')?'':' · send fra utplassering.stord@akersolutions.com'}</p>${psN?`<p class="kv" style="margin:0 0 6px"><b>1.</b> Last ned personalskjemaene – ett per elev, delvis utfylt.</p><div class="row" style="margin-bottom:12px"><button class="btn pri" data-act="psfiler">Last ned personalskjema (${psN})</button>${psN>1?'<button class="btn sm" data-act="psall">Som zip i stedet</button>':''}</div><p class="kv" style="margin:0 0 6px"><b>2.</b> Åpne e-posten og legg ved filene.</p>`:''}<div class="row" style="margin-bottom:6px"><a class="btn pri" id="m-open" href="${esc(mailHref(m.adr,m.emne,m.tekst))}" target="_blank" rel="noopener" data-adr="${esc(m.adr)}">Åpne i e-post</a>${m.adr?`<button class="btn sm" data-act="copyv" data-v="${esc(m.adr)}">Kopier e-postadresse</button>`:''}</div>
+ <div class="sh-body"><div class="blk"><p class="kv" style="margin-top:0">${esc(r.id)} ${eksB(r)} · Til: <b>${esc(m.til)}</b>${key.startsWith('skole')?'':' · send fra utplassering.stord@akersolutions.com'}</p>${key==='te-storrelser'?`<p class="avk" style="margin:0 0 10px;padding:8px 10px"><b>Fyll inn kles- og skostørrelsene</b> fra personalskjemaene der det står ___ i teksten under, før du åpner e-posten. Størrelsene lagres ikke i admin.</p>`:''}${psN?`<p class="kv" style="margin:0 0 6px"><b>1.</b> Last ned personalskjemaene – ett per elev, delvis utfylt.</p><div class="row" style="margin-bottom:12px"><button class="btn pri" data-act="psfiler">Last ned personalskjema (${psN})</button>${psN>1?'<button class="btn sm" data-act="psall">Som zip i stedet</button>':''}</div><p class="kv" style="margin:0 0 6px"><b>2.</b> Åpne e-posten og legg ved filene.</p>`:''}<div class="row" style="margin-bottom:6px"><a class="btn pri" id="m-open" href="${esc(mailHref(m.adr,m.emne,m.tekst))}" target="_blank" rel="noopener" data-adr="${esc(m.adr)}">Åpne i e-post</a>${m.adr?`<button class="btn sm" data-act="copyv" data-v="${esc(m.adr)}">Kopier e-postadresse</button>`:''}</div>
  <p class="kv" style="margin:0 0 10px">Åpner e-posten ferdig utfylt i e-postprogrammet ditt. Velg <b>Fra: utplassering.stord@akersolutions.com</b> før du sender.${psN?' <b>Legg ved personalskjemaene</b> fra steg 1.':['skole-bekreftet','skole-delvis'].includes(key)?' <b>Legg ved personalskjemaene</b> (last ned under «Personalskjema» på forespørselen).':''}${m.adr?'':' <b>E-postadressen mangler</b> – skriv inn mottakeren i e-posten.'} Åpnes ikke e-posten, bruk «Kopier» under.</p>
  <p class="kv avk" id="m-lang" ${mailHref(m.adr,m.emne,m.tekst).length>MAILTO_MAKS?'':'hidden'}>Teksten er lang. Sjekk at hele teksten kom med i e-posten, ellers bruk «Kopier tekst».</p>
  <label class="fld"><span>Emne</span><input type="text" id="m-emne" value="${esc(m.emne)}"></label><button class="btn sm" data-act="copy" data-t="m-emne">Kopier emne</button>
@@ -1069,7 +1080,8 @@ function shMal(id,key,li){const r=S.req.find(x=>x.id===id);const m=mal(r,key,li)
  <label class="fld" style="margin-top:12px"><span>Tekst – du kan endre før du åpner eller kopierer</span><textarea id="m-tekst" rows="14">${esc(m.tekst)}</textarea></label><button class="btn" data-act="copymal">Kopier tekst</button></div>
  <div class="blk"><h3>Sendt?</h3>${sd?`<p style="margin:0 0 10px"><span class="sent">Merket sendt ${fy(sd)}</span></p><button class="btn sm" data-act="unsend" data-id="${esc(id)}" data-key="${key}" data-li="${esc(li)}">Angre</button>`:`<div class="row"><input type="date" id="m-dato" value="${today()}" style="max-width:200px" aria-label="Dato sendt"><button class="btn pri" data-act="send" data-id="${esc(id)}" data-key="${key}" data-li="${esc(li)}">Merk som sendt</button></div><p class="kv">Systemet sender ingenting selv. Send e-posten fra Outlook og huk av her.</p>`}</div></div>`}
 function setSent(id,key,li,d){const r=getReq(id);r.sendt=r.sendt||{};
- if(key.startsWith('skole')){if(d){r.sendt[key]=d;if(!r.forsteSvar)r.forsteSvar=d}else{delete r.sendt[key];if(!Object.keys(r.sendt).length)r.forsteSvar=null}}
+ if(key==='te-storrelser'){r.teSendt=d||null}
+ else if(key.startsWith('skole')){if(d){r.sendt[key]=d;if(!r.forsteSvar)r.forsteSvar=d}else{delete r.sendt[key];if(!Object.keys(r.sendt).length)r.forsteSvar=null}}
  else{const l=r.avd[+li],f=key==='henvendelse'?'henvendt':key;l[f]=d||null}
  logg(r,(d?'Sendt: ':'Angret sendt: ')+MALNAVN[key]+(li!==''&&li!=null&&r.avd[+li]?' – '+avdNavn(r.avd[+li].avdId):''));upReq(r)}
 
@@ -1211,6 +1223,7 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset;{const f=e
  const r=getReq(sheet.id);const l=d.li!==undefined?r.avd[+d.li]:null;
  if(d.ch==='status'){setStatus(r,el.value)}
  else if(d.ch==='ps'){r.psSendt=el.checked?today():null;logg(r,el.checked?'Personalskjema sendt til Ankomstsenteret':'Avhuking for personalskjema fjernet')}
+ else if(d.ch==='te'){r.teSendt=el.checked?today():null;logg(r,el.checked?'Størrelser og oppstartsdato sendt til Tools and Equipment':'Avhuking for Tools and Equipment fjernet')}
  else if(d.ch==='avslag'){r.avslag=el.value;logg(r,'Avslagsårsak: '+el.value)}
  else if(d.ch==='avslagtekst'){r.avslagTekst=el.value}
  else if(d.ch==='lstatus'){const was=l.status;l.status=el.value;if(was==='venter'&&el.value!=='venter')l.svarDato=today();if(el.value==='ja'&&l.antall==null){const{b,res}=cnt(r);l.antall=Math.max(1,(+r.antall||0)-b-res)}logg(r,avdNavn(l.avdId)+': '+L2M[el.value].n)}

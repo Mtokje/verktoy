@@ -472,20 +472,29 @@ function prepDone(){const d=collect();$('#doneId').textContent=state.sid;
 $('#form').addEventListener('submit',e=>{e.preventDefault();const d=collect();const E=validate(d);showErrors(E);if(E.length)return;
  if(!state.sid)state.sid=sidNy();prepSend();show('send')});
 $('#backBtn').addEventListener('click',()=>show('form'));
-$('#mailBtn').addEventListener('click',()=>{state.mailOpened=true;save()});
+$('#mailBtn').addEventListener('click',()=>{state.mailOpened=true;state.mailTid=Date.now();save()});
 $('#sentBtn').addEventListener('click',()=>{state.sendtDato=ds(new Date());prepDone();show('done')});
 $('#againSend').addEventListener('click',e=>{e.preventDefault();prepSend();show('send')});
 async function copy(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch(err){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');toast(ok)}catch(e2){toast('Kunne ikke kopiere. Marker teksten manuelt.')}a.remove()}}
 $('#copyBtn').addEventListener('click',()=>{const m=epost(collect());copy('Emne: '+m.emne+'\n\n'+m.tekst,'Teksten er kopiert')});
 $('#copyAddr').addEventListener('click',()=>copy(TIL,'Adressen er kopiert'));
-$('#newBtn').addEventListener('click',()=>{const k=collect().kontakt;
+/* Ny, tom forespørsel. Kontaktpersonen beholdes. */
+function nyForesporsel(){const k=collect().kontakt;
  $('#form').reset();renderLinjer();$('#fagHint').hidden=true;$('#knavn').value=k.navn;$('#kepost').value=k.epost;$('#ktlf').value=k.tlf;
- state={step:'form',sid:null,sendtDato:null};$$('.q.bad').forEach(clearBad);$('#errbox').hidden=true;sync();show('form')});
+ state={step:'form',sid:null,sendtDato:null};$$('.q.bad').forEach(clearBad);$('#errbox').hidden=true;sync();show('form')}
+$('#newBtn').addEventListener('click',nyForesporsel);
 
 /* ---------- Oppstart: gjenopprett utkast (f.eks. etter at e-postappen ble åpnet) ---------- */
+/* Samme besøk = samme fane siden sist (sessionStorage). Da kommer læreren tilbake fra e-postappen
+   og skal se siden «Send e-posten» igjen. Et nytt besøk etter innsending starter på et tomt skjema;
+   et nytt besøk før e-posten er åpnet starter på skjemaet med det som er fylt ut. */
+let sammeBesok=false;try{sammeBesok=sessionStorage.getItem('utplassering-okt')==='1';sessionStorage.setItem('utplassering-okt','1')}catch(e){}
 const saved=store.get();restore(saved);sync();
-if(state.step==='send'&&state.sid){prepSend();show('send')}
-else if(state.step==='done'&&state.sid){prepDone();show('done')}
+const mailGammel=state.mailTid&&Date.now()-state.mailTid>12*3600e3;
+if(state.step==='done'){nyForesporsel()}
+else if(state.step==='send'&&state.sid&&state.mailOpened&&(!sammeBesok||mailGammel)){nyForesporsel()}
+else if(state.step==='send'&&state.sid&&sammeBesok){prepSend();show('send')}
+else if(state.step==='send'){show('form')}
 })();
 </script>
 </body>

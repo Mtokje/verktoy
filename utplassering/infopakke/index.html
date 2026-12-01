@@ -57,6 +57,10 @@ input.miss,select.miss{border-color:var(--err);box-shadow:0 0 0 1px var(--err) i
 .avdl li{padding:8px 10px;font-size:14px;background:var(--card)}
 .avdl b{font-weight:600}
 .avdl .m{font-size:12.5px;color:var(--mut)}
+.ark .skriv{display:block;border-bottom:1px solid #2A3B4C;height:5.2mm}
+.ark span.skriv{display:inline-block;vertical-align:bottom;width:32mm;height:4mm}
+.tomvalg{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:14px;cursor:pointer}
+.tomvalg input{width:18px;height:18px;margin:0;accent-color:var(--accent,#0B3D5C)}
 .mtag{display:inline-block;background:var(--errbg);color:var(--err);border:1px solid var(--err);padding:0 6px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
 .cnt{display:inline-block;min-width:44px;text-align:center;font-weight:600;padding:0 8px;font-size:12.5px;background:var(--sky2)}
 .cnt.over{background:var(--orbg);color:var(--orink)}
@@ -375,8 +379,8 @@ function syncHand(){if(FRA_ADMIN)return;const s=SKOLER.find(x=>x.id===R.skoleId)
 const linjeTxt=()=>[R.trinn,R.linje].filter(Boolean).join(' ');
 const avdNavn=a=>!a?'':(a.prosjekt?(a.navn?a.navn+': ':'Prosjekt: ')+a.prosjekt:a.navn);
 const avdAv=e=>A.find(a=>a.key===e.ak);
-function info(e){const a=avdAv(e);
- return{a,avdNavn:avdNavn(a),kontakt:e.kontakt.trim()||(a?a.kontakt:''),tlf:e.tlf.trim()||(a?a.tlf:''),sted:e.sted.trim()||(a?a.sted:''),kart:(e.kart||'').trim()?kartListe(e.kart):(a?kartListe(a.kart):[]),
+function info(e){const a=avdAv(e);const tom=!!(a&&a.tom)&&!e.kontakt.trim();
+ return{a,tom,avdNavn:avdNavn(a),kontakt:tom?'':(e.kontakt.trim()||(a?a.kontakt:'')),tlf:tom?'':(e.tlf.trim()||(a?a.tlf:'')),sted:e.sted.trim()||(a?a.sted:''),kart:(e.kart||'').trim()?kartListe(e.kart):(a?kartListe(a.kart):[]),
   fra:e.fra||R.fra,til:e.til||R.til,dag1:e.dag1||R.dag1||e.fra||R.fra,tid:e.tid||R.tid||F.tid}}
 function eUrl(){return /^https?:$/.test(location.protocol)?new URL('../tilbakemelding/',location.href).href:E_FAST}
 function eLenke(e,i){const o={v:1,id:R.id,n:e.navn.trim(),a:i.avdNavn,k:i.kontakt,f:i.fra,t:i.til,s:R.kort||R.skole,l:linjeTxt(),e:R.laerer.epost};
@@ -401,8 +405,8 @@ function mangler(e,i){const m=[];
   if(!stedTxt(i))m.push('sted eller kartnummer for avdelingen');
   if(KART&&!i.kart.length)m.push('kartnummer for avdelingen (da blir det ingen kartside)');
   if(KART&&i.kart.some(n=>!KART.punkter[n]))m.push('kartnummer som ikke finnes på kartet: '+i.kart.filter(n=>!KART.punkter[n]).join(', '));
-  if(!i.kontakt)m.push('kontaktperson');
-  if(!i.tlf)m.push('telefon til kontaktperson')}
+  if(!i.tom&&!i.kontakt)m.push('kontaktperson');
+  if(!i.tom&&!i.tlf)m.push('telefon til kontaktperson')}
  if(!R.laerer.navn)m.push('lærerens navn');
  if(!R.laerer.tlf)m.push('lærerens telefon'+(FRA_ADMIN?' (kan fylles inn under «Endre lærer for disse arkene»)':''));
  if(!R.laerer.epost)m.push('lærerens e-post (tilbakemeldingen går da bare til Stord Academy)');
@@ -425,7 +429,7 @@ function ark(e,i){
   <div class="box hl"><div class="k">Hvis ingen møter deg</div><div class="v">Ring ${v(F.ringNavn,'hvem')}</div><div class="s">Tlf. ${v(F.ringTlf)}</div></div>
   <div class="box"><div class="k">Skolen din</div><div class="v">${v(R.laerer.navn,'lærer')}</div><div class="s">Tlf. ${v(R.laerer.tlf)}<br>${esc([R.kort||R.skole,linjeTxt()].filter(Boolean).join(', '))}</div></div>
   <div class="box"><div class="k">Avdelingen din</div><div class="v">${v(i.avdNavn)}</div><div class="s">${v(stedTxt(i),'sted')}</div></div>
-  <div class="box"><div class="k">Kontaktperson</div><div class="v">${v(i.kontakt)}</div><div class="s">Tlf. ${v(i.tlf)}</div></div>
+  <div class="box"><div class="k">Kontaktperson</div>${i.tom?'<div class="v"><span class="skriv"></span></div><div class="s">Tlf. <span class="skriv"></span></div>':`<div class="v">${v(i.kontakt)}</div><div class="s">Tlf. ${v(i.tlf)}</div>`}</div>
   <div class="box"><div class="k">Blir du syk eller forsinket</div><div class="s" style="margin:0">Ring kontaktpersonen din før arbeidstid, og gi beskjed til skolen.</div></div>
  </section>
  <div class="a-intro"><b>Velkommen som utplasseringselev ved Aker Solutions, Stord Yard</b>Du skal være med i en ekte arbeidshverdag. Vi forventer ikke at du kan faget, men at du møter opp, følger med og viser interesse.</div>
@@ -459,7 +463,7 @@ function bak(e,i){const k=kartSvg(i.kart,F.kart);if(!k)return'';const v=(x,t)=>x
   <div class="a-ref">Ref.<b>${v(R.id)}</b></div></div></header>
  <div class="b-kart">${k}</div>
  <section class="b-leg">
-  <div><div class="k"><i class="kr ka"></i>Avdelingen din</div><div class="v">${v(i.avdNavn)}</div><div class="s">Bygg ${esc(bygg.join(', '))}${i.sted?'<br>'+esc(i.sted):''}<br>Kontaktperson: ${v(i.kontakt)}${i.tlf?', tlf. '+esc(i.tlf):''}</div></div>
+  <div><div class="k"><i class="kr ka"></i>Avdelingen din</div><div class="v">${v(i.avdNavn)}</div><div class="s">Bygg ${esc(bygg.join(', '))}${i.sted?'<br>'+esc(i.sted):''}<br>Kontaktperson: ${i.tom?'<span class="skriv"></span> tlf. <span class="skriv" style="width:24mm"></span>':v(i.kontakt)+(i.tlf?', tlf. '+esc(i.tlf):'')}</div></div>
   ${opp.length?`<div><div class="k"><i class="kr ko"></i>Oppmøte første dag</div><div class="v">${esc(opp.map(n=>kartNavn(n)||n).join(', '))}</div><div class="s">Bygg ${esc(opp.join(', '))}${F.sted?'<br>'+esc(F.sted):''}<br>${okDato(i.dag1)?esc(langDato(i.dag1)):''}${i.tid?' kl. '+esc(i.tid.replace(':','.')):''}</div></div>`:''}
  </section>
  <footer class="a-foot"><span>Områdekart: Aker Solutions Stord</span><span>Ref. ${esc(R.id||'–')}</span></footer>
@@ -483,18 +487,19 @@ function merkFelt(){
  $$('.elev').forEach(el=>{const e=E.find(x=>x.key===el.dataset.k);if(!e)return;const i=info(e);
   el.querySelector('[data-e=navn]').classList.toggle('miss',!e.navn.trim());el.querySelector('[data-e=ak]').classList.toggle('miss',!i.a);
   const f=el.querySelector('.from');const mt=t=>`<b style="color:var(--err)">${t} mangler</b>`;
-  if(f)f.innerHTML=i.a?`${i.kontakt?esc(i.kontakt):mt('kontaktperson')} · ${i.tlf?esc(i.tlf):mt('telefon')} · ${stedTxt(i)?esc(stedTxt(i)):mt('sted')}`:''});
+  if(f)f.innerHTML=i.a?`${i.tom?'kontaktperson fylles ut for hånd':(i.kontakt?esc(i.kontakt):mt('kontaktperson'))+' · '+(i.tlf?esc(i.tlf):mt('telefon'))} · ${stedTxt(i)?esc(stedTxt(i)):mt('sted')}`:''});
  if(!FRA_ADMIN&&E.length){const tom=s=>{const e=$(s);return e&&!e.value.trim()};
   ['#forHand [data-r=id]','#forHand [data-r=fra]','#forHand [data-r=til]','#forHand [data-r=tid]','[data-l=navn]','[data-l=tlf]','[data-l=epost]','[data-f=sted]','[data-f=ringNavn]','[data-f=ringTlf]','#formsFri'].forEach(s=>{const e=$(s);if(e)e.classList.toggle('miss',tom(s))})}}
 
 /* ====== Oppsummering fra admin ====== */
 function avdLinje(a){const mt=t=>`<span class="mtag">${esc(t||'mangler')}</span>`;
  const endret=a.std&&(a.kontakt!==a.std.kontakt||a.tlf!==a.std.tlf)?' <span class="opt">(endret for denne utplasseringen)</span>':'';
- return `${a.kontakt?esc(a.kontakt):mt('kontakt mangler')} · ${a.tlf?esc(a.tlf):mt('tlf mangler')} · ${stedTxt(a)?esc(stedTxt(a)):mt('sted mangler')}${endret}`}
+ return `${a.tom?'<b>Kontaktperson fylles ut for hånd</b>':(a.kontakt?esc(a.kontakt):mt('kontakt mangler'))+' · '+(a.tlf?esc(a.tlf):mt('tlf mangler'))} · ${stedTxt(a)?esc(stedTxt(a)):mt('sted mangler')}${a.tom?'':endret}`}
 function tegnAvdListe(){
  A.forEach(a=>{if(!a.std)a.std={kontakt:a.kontakt,tlf:a.tlf}});
  $('#avdListe').innerHTML=A.length?A.map(a=>`<li data-a="${a.key}"><b>${esc(avdNavn(a)||'(uten navn)')}</b> <span class="cnt" data-cnt="${a.key}"></span><div class="m">${avdLinje(a)}</div>
-  <details style="margin-top:4px"><summary>Endre kontaktperson for denne utplasseringen</summary>
+  <label class="tomvalg"><input type="checkbox" data-tom="1"${a.tom?' checked':''}> La kontaktperson stå tom – fylles ut for hånd på arket</label>
+  <details style="margin-top:4px"${a.tom?' hidden':''}><summary>Endre kontaktperson for denne utplasseringen</summary>
    <p class="hint" style="margin:6px 0 8px">Gjelder alle ark for denne avdelingen nå. Standard i admin endres ikke${a.std.kontakt?' (standard: '+esc(a.std.kontakt)+(a.std.tlf?', '+esc(a.std.tlf):'')+')':''}.</p>
    <div class="two"><label class="fld"><span>Kontaktperson</span><input type="text" data-ak="kontakt" value="${esc(a.kontakt)}" autocomplete="off"></label>
    <label class="fld"><span>Telefon</span><input type="tel" data-ak="tlf" value="${esc(a.tlf)}" autocomplete="off"></label></div>
@@ -522,6 +527,7 @@ function tegnMAvd(){$('#mAvd').innerHTML=A.map((a,n)=>`<div class="mavd" data-a=
   <label class="fld"><span>Antall elever <span class="cnt" data-cnt="${a.key}"></span></span><input type="number" min="0" data-af="antall" value="${a.antall||''}"></label></div>
   <div class="two"><label class="fld"><span>Kontaktperson</span><input type="text" data-af="kontakt" value="${esc(a.kontakt)}" autocomplete="off"></label>
   <label class="fld"><span>Telefon</span><input type="tel" data-af="tlf" value="${esc(a.tlf)}" autocomplete="off"></label></div>
+  <label class="tomvalg" style="margin:-4px 0 10px"><input type="checkbox" data-af="tom"${a.tom?' checked':''}> La kontaktperson stå tom – fylles ut for hånd på arket</label>
   <label class="fld"><span>Sted / hvordan finne fram</span><input type="text" data-af="sted" value="${esc(a.sted)}" autocomplete="off"></label>
   <label class="fld"><span>Nummer på områdekartet <span class="opt">(f.eks. 5, 33)</span></span><input type="text" data-af="kart" value="${esc((a.kart||[]).join(', '))}" autocomplete="off"></label>
   ${A.length>1?`<button type="button" class="btn sm ghost dan" data-fjernavd="${a.key}">Fjern avdeling</button>`:''}</div>`).join('');tegnTelling()}
@@ -534,7 +540,7 @@ if(!FRA_ADMIN){
   else if(el.dataset.l)R.laerer[el.dataset.l]=el.value.trim();
   else if(el.dataset.f)F[el.dataset.f]=el.value.trim();
   else if(el.id==='formsFri')FORMS=el.value.trim();
-  else if(el.dataset.af){const a=A.find(x=>x.key===el.closest('.mavd').dataset.a);a[el.dataset.af]=el.dataset.af==='antall'?Math.max(0,parseInt(el.value,10)||0):el.dataset.af==='kart'?kartListe(el.value):el.value.trim();
+  else if(el.dataset.af){const a=A.find(x=>x.key===el.closest('.mavd').dataset.a);a[el.dataset.af]=el.dataset.af==='tom'?el.checked:el.dataset.af==='antall'?Math.max(0,parseInt(el.value,10)||0):el.dataset.af==='kart'?kartListe(el.value):el.value.trim();
    if(el.dataset.af==='navn')tegnElever()}
   tegnSnart()});
  $('#nyAvd').onclick=()=>{A.push({key:uid(),navn:'',antall:0,kontakt:'',tlf:'',sted:'',prosjekt:'',kart:[]});tegnMAvd();tegnElever();$$('#mAvd [data-af=navn]').pop().focus()};
@@ -543,6 +549,7 @@ if(!FRA_ADMIN){
  $('#fraAdmin').addEventListener('input',ev=>{const el=ev.target;
   if(el.dataset.r){R[el.dataset.r]=el.value;tegnSum();tegnSnart()}
   else if(el.dataset.ll){R.laerer[el.dataset.ll]=el.value.trim();tegnSum();tegnSnart()}
+  else if(el.dataset.tom){const li=el.closest('li[data-a]');const a=A.find(x=>x.key===li.dataset.a);a.tom=el.checked;li.querySelector('details').hidden=a.tom;li.querySelector('.m').innerHTML=avdLinje(a);tegnSnart()}
   else if(el.dataset.ak){const li=el.closest('li[data-a]');const a=A.find(x=>x.key===li.dataset.a);a[el.dataset.ak]=el.value.trim();li.querySelector('.m').innerHTML=avdLinje(a);tegnSnart()}});
  $('#avdListe').addEventListener('click',ev=>{const b=ev.target.closest('[data-std]');if(!b)return;const a=A.find(x=>x.key===b.dataset.std);a.kontakt=a.std.kontakt;a.tlf=a.std.tlf;
   const li=b.closest('li');li.querySelector('[data-ak=kontakt]').value=a.kontakt;li.querySelector('[data-ak=tlf]').value=a.tlf;li.querySelector('.m').innerHTML=avdLinje(a);tegnSnart()});

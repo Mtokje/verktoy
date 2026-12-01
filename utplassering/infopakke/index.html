@@ -92,12 +92,12 @@ a{color:var(--ink);text-underline-offset:3px}
 @media(max-width:480px){.two{grid-template-columns:1fr}.elev-h{grid-template-columns:24px 1fr auto}.elev-h select{grid-column:2/4}.sum dl{grid-template-columns:1fr;gap:0}.sum dt{margin-top:6px}}
 
 /* ================= ARKET (A4) ================= */
-.ark{width:210mm;height:297mm;padding:9mm 11mm 7mm;display:flex;flex-direction:column;gap:2.4mm;background:#fff;color:#081E32;font:9.6pt/1.38 "Schibsted Grotesk",Arial,sans-serif;overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.ark .a-top{background:#A9E0FF;color:#081E32;padding:4mm 5mm 4.4mm}
+.ark{width:210mm;height:297mm;padding:7.5mm 11mm 7mm;display:flex;flex-direction:column;gap:2mm;background:#fff;color:#081E32;font:9.6pt/1.38 "Schibsted Grotesk",Arial,sans-serif;overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ark .a-top{background:#A9E0FF;color:#081E32;padding:3.5mm 5mm 3.8mm}
 .ark .a-org{display:flex;align-items:center;gap:1.8mm;font-size:8.5pt;font-weight:500}
 .ark .a-org i{width:2.2mm;height:2.2mm;background:#FF9900;flex:none}
 .ark .a-org .a-brand{margin-left:auto;font:300 17pt/1 Newsreader,Georgia,serif}
-.ark .a-row{display:flex;justify-content:space-between;gap:6mm;align-items:flex-end;margin-top:2mm}
+.ark .a-row{display:flex;justify-content:space-between;gap:6mm;align-items:flex-end;margin-top:1.5mm}
 .ark .a-h{font:500 11pt "Schibsted Grotesk",Arial,sans-serif}
 .ark .a-navn{font:400 23pt/1.1 Newsreader,Georgia,serif;overflow-wrap:anywhere}
 .ark .a-ref{text-align:right;font-size:8.5pt;line-height:1.3;flex:none}
@@ -121,6 +121,9 @@ a{color:var(--ink);text-underline-offset:3px}
 .piled .pe-body svg{display:block;width:100%;max-width:640px;height:auto;border:1px solid #B9CCDA;cursor:crosshair;margin:6px 0;touch-action:manipulation}
 .piled .pe-list{list-style:none;padding:0;margin:4px 0}.piled .pe-list li{display:flex;gap:8px;align-items:center;margin:3px 0;font-size:14px}
 .piled .pe-row{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.ark .kr.kc{border:.7mm solid #081E32}
+.ark .nr{display:inline-block;min-width:3.6mm;height:3.6mm;line-height:3.6mm;border-radius:50%;background:#081E32;color:#fff;font-size:7pt;font-weight:700;text-align:center;margin-right:1.2mm;vertical-align:.2mm}
+.velg{display:flex;flex-direction:column;gap:6px;margin:4px 0 2px}.velg label{display:flex;gap:8px;align-items:flex-start;font-size:15px;cursor:pointer}.velg input{width:18px;height:18px;margin:2px 0 0}
 .ark .kr.ka{border:.9mm solid #FF9900}.ark .kr.ko{border:.7mm dashed #081E32}
 .ark .a-intro{font-size:9.8pt}
 .ark .a-intro b{font:400 13pt/1.25 Newsreader,Georgia,serif;display:block;margin-bottom:.8mm}
@@ -130,7 +133,7 @@ a{color:var(--ink);text-underline-offset:3px}
 .ark h4 i.ja{background:#081E32}
 .ark h4 i.nei{background:#fff;position:relative}
 .ark h4 i.nei::after{content:"";position:absolute;left:50%;top:-.4mm;bottom:-.4mm;width:.35mm;background:#081E32;transform:translateX(-50%) rotate(45deg)}
-.ark .sikker{background:#ECF9FF;padding:0 3mm 2mm;border-top:.3mm solid #081E32}
+.ark .sikker{background:#ECF9FF;padding:0 3mm 1.4mm;border-top:.3mm solid #081E32}
 .ark .s3{display:grid;grid-template-columns:1fr 1.15fr 1.15fr;gap:4mm}
 .ark .sikker li{margin-bottom:.6mm}
 .ark .sikker h3{border-top:0}
@@ -142,7 +145,7 @@ a{color:var(--ink);text-underline-offset:3px}
 .ark .utk-lbl{display:inline-block;background:#ffe08a;color:#5a4300;font-size:7.4pt;font-weight:700;padding:.4mm 1.6mm;margin-bottom:1.4mm;letter-spacing:.02em}
 .ark .siste p{margin:0 0 1.2mm}
 .ark .a-qr{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin-top:auto}
-.ark .qrb{border:.5mm solid #081E32;padding:3mm;display:grid;grid-template-columns:34mm 1fr;gap:3.4mm;align-items:center}
+.ark .qrb{border:.5mm solid #081E32;padding:2.5mm 3mm;display:grid;grid-template-columns:34mm 1fr;gap:3.4mm;align-items:center}
 .ark .qrb.f{border:.6mm dashed #5BC6E8;background:#ECF9FF}
 .ark .qrb .qr svg,.ark .qrb .qr .qrmiss{width:34mm;height:34mm;display:block}
 .ark .qrb .qrmiss{display:grid!important;place-items:center;text-align:center;border:.4mm dashed #B3261E;font-size:8pt;color:#B3261E;font-weight:700;padding:2mm}
@@ -150,7 +153,7 @@ a{color:var(--ink);text-underline-offset:3px}
 .ark .qrb.f .who{background:#5BC6E8;color:#081E32}
 .ark .qrb .t{font:500 11pt/1.2 "Schibsted Grotesk",Arial,sans-serif;margin-bottom:1mm}
 .ark .qrb .d{font-size:8.6pt;color:#2A3B4C}
-.ark .qrname{font:600 10.5pt/1.2 "Schibsted Grotesk",Arial,sans-serif;text-align:center;margin-top:1.2mm;overflow-wrap:anywhere}
+.ark .qrname{font:600 10.5pt/1.2 "Schibsted Grotesk",Arial,sans-serif;text-align:center;margin-top:.8mm;overflow-wrap:anywhere}
 .ark .qrb .qr{text-align:center}
 .ark .qrb.nf{grid-template-columns:1fr}
 .ark .a-foot{font-size:7.8pt;color:#4A5A68;display:flex;justify-content:space-between;gap:4mm;border-top:.3mm solid #B9CCDA;padding-top:1.6mm}
@@ -252,6 +255,13 @@ a{color:var(--ink);text-underline-offset:3px}
    </section>
   </div>
 
+  <section class="sec" id="forsteDag">
+    <h2>Første dag – hvor møter elevene?</h2>
+    <div class="velg" role="radiogroup" aria-label="Hvor møter elevene første dag">
+      <label><input type="radio" name="oppmote" value="ankomst" checked> <span><b>Møtes på Ankomstsenteret</b><br><span class="hint">Noen tar imot elevene der.</span></span></label>
+      <label><input type="radio" name="oppmote" value="academy"> <span><b>Ankomstsenteret først, så går de selv ned til Stord Academy</b><br><span class="hint">Kartet får ring rundt Stord Academy (bygg 42) og viser rekkefølgen 1 → 2.</span></span></label>
+    </div>
+  </section>
   <section class="sec">
     <h2><span class="num" id="elevNum">2</span>Elever</h2>
     <p class="hint" id="elevHint">Skriv navnene fra personalskjemaet. Elevene fordeles på avdelingene etter antall, og du kan bytte avdeling.</p>
@@ -298,8 +308,8 @@ const FORVENTER=[
  'Følg beskjeder fra kontaktpersonen og andre som har ansvar for deg.'];
 const FORVENTE=[
  'Noen tar imot deg første dag og viser deg hvor du skal være.',
- 'En navngitt kontaktperson som følger deg opp hver dag.',
- 'HMS-introkurs og HMS-håndboka.',
+ 'En navngitt kontaktperson som følger deg opp hver dag. (føres på skjema første dag dersom feltet er tomt)',
+ 'HMS-introkurs.',
  'Oppgaver tilpasset nivået ditt.',
  'En tilbakemelding til deg og skolen når utplasseringen er over.'];
 const SIKKER_KAN=[
@@ -310,7 +320,7 @@ const SIKKER_KAN=[
 const SIKKER_IKKE=[
  'jobbe alene',
  'kjøre kran, truck eller andre maskiner',
- 'gjøre varmt arbeid, arbeid i høyden, i trange rom eller elektrisk arbeid',
+ 'gjøre varmt arbeid, arbeid i trange rom, elektrisk arbeid eller arbeid i høyden uten fallsikringskurs',
  'gjøre arbeid som krever sertifikat, eller annet arbeid med høy risiko'];
 const SIKKER_ALLTID=[
  'Bruk verneutstyret du får utdelt der det er påbudt.',
@@ -345,6 +355,7 @@ const L=lesLenke(location.hash);
 const FRA_ADMIN=!!L.data;
 
 /* ====== Områdekart (../kart/kart.js, grunnlagsdokumentet 3.7) ====== */
+const ACADEMY_KART='42';let OPPMOTE='ankomst';
 const KART=window.UTPL_KART&&window.UTPL_KART.punkter?window.UTPL_KART:null;
 const kartListe=v=>{const a=Array.isArray(v)?v:String(v??'').split(/[\s,;]+/);const out=[];for(const t of a){const n=String(t??'').trim().toUpperCase();if(n&&!out.includes(n)&&n.length<6)out.push(n)}return out};
 const kartNavn=n=>KART&&KART.punkter[n]?KART.punkter[n][2]:'';
@@ -359,7 +370,7 @@ function pilSvg(p,W,H,nr){const x=p[0]*W/100,y=p[1]*H/100;
  return`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${p[2]})"><polygon points="0,0 -24,-44 -8,-44 -8,-130 8,-130 8,-44 24,-44" fill="${PIL_FARGE}" stroke="#fff" stroke-width="7" stroke-linejoin="round" paint-order="stroke"/>${nr?`<g transform="translate(0 -150) rotate(${-p[2]})"><circle r="20" fill="#fff" stroke="${PIL_FARGE}" stroke-width="4"/><text y="8" text-anchor="middle" font-family="Arial,sans-serif" font-size="24" font-weight="700" fill="${PIL_FARGE}">${nr}</text></g>`:''}</g>`}
 const pilHale=(p,W,H,l)=>{const a=p[2]*Math.PI/180;return[p[0]*W/100+l*Math.sin(a),p[1]*H/100-l*Math.cos(a)]};
 /* Hele områdekartet med ring rundt avdelingen (oransje) og oppmøtestedet (mørk, stiplet), og eventuelle røde piler. */
-function kartSvg(avd,oppm,o){o=o||{};const piler=pilListe(o.piler),uten=!!o.utenRing&&piler.length>0;if(!KART)return'';const W=KART.w,H=KART.h,pt=n=>{const p=KART.punkter[n];return p?[p[0]*W/100,p[1]*H/100]:null};
+function kartSvg(avd,oppm,o){o=o||{};const acad=!!o.academy&&KART&&KART.punkter[ACADEMY_KART];const piler=pilListe(o.piler),uten=!!o.utenRing&&piler.length>0;if(!KART)return'';const W=KART.w,H=KART.h,pt=n=>{const p=KART.punkter[n];return p?[p[0]*W/100,p[1]*H/100]:null};
  const ring=[...kartListe(avd).map(n=>[n,pt(n),'a']),...kartListe(oppm).filter(n=>!kartListe(avd).includes(n)).map(n=>[n,pt(n),'o'])].filter(x=>x[1]);
  if(!ring.some(x=>x[2]==='a')&&!piler.length)return'';const r=44;
  const lbl=(x,y,t,col,d=r)=>{const w=t.length*16.5+24,lx=Math.max(6,Math.min(W-w-6,x+d+8)),ly=Math.max(30,Math.min(H-12,y-d));return`<g><rect x="${lx}" y="${ly-24}" width="${w}" height="34" rx="4" fill="#fff" stroke="${col}" stroke-width="3"/><text x="${lx+11}" y="${ly}" font-family="Schibsted Grotesk,Arial,sans-serif" font-size="24" font-weight="700" fill="#081E32">${esc(t)}</text></g>`};
@@ -367,7 +378,9 @@ function kartSvg(avd,oppm,o){o=o||{};const piler=pilListe(o.piler),uten=!!o.uten
  return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Områdekart med avdelingen og oppmøtestedet markert">
   <image href="../kart/${esc(KART.bilde)}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none"/>
   ${ring.filter(x=>!(uten&&x[2]==='a')).map(([n,[x,y],t])=>`<circle cx="${x.toFixed(1)}" cy="${(y+6).toFixed(1)}" r="${r}" fill="none" stroke="${t==='a'?'#FF9900':'#081E32'}" stroke-width="${t==='a'?12:9}"${t==='o'?' stroke-dasharray="20 12"':''}/>`).join('')}
-  ${aFirst&&!uten?lbl(aFirst[1][0],aFirst[1][1],'Avdelingen din','#FF9900'):piler.length?lbl(...pilHale(piler[0],W,H,130),'Avdelingen din',PIL_FARGE,10):''}${oFirst?lbl(oFirst[1][0],oFirst[1][1],'Oppmøte første dag','#081E32'):''}${piler.map(p=>pilSvg(p,W,H)).join('')}</svg>`}
+  ${acad?(()=>{const pa=pt(ACADEMY_KART),po=oFirst&&oFirst[1];const nr=(x,y,n)=>`<g><circle cx="${(x-r-4).toFixed(1)}" cy="${(y-r+4).toFixed(1)}" r="19" fill="#081E32" stroke="#fff" stroke-width="4"/><text x="${(x-r-4).toFixed(1)}" y="${(y-r+12).toFixed(1)}" text-anchor="middle" font-family="Arial,sans-serif" font-size="24" font-weight="700" fill="#fff">${n}</text></g>`;
+   return (kartListe(avd).includes(ACADEMY_KART)?'':`<circle cx="${pa[0].toFixed(1)}" cy="${(pa[1]+6).toFixed(1)}" r="${r}" fill="none" stroke="#081E32" stroke-width="9"/>`)+(po?nr(po[0],po[1]+6,1):'')+nr(pa[0],pa[1]+6,2)})():''}
+  ${aFirst&&!uten?lbl(aFirst[1][0],aFirst[1][1],'Avdelingen din','#FF9900'):piler.length?lbl(...pilHale(piler[0],W,H,130),'Avdelingen din',PIL_FARGE,10):''}${oFirst?lbl(oFirst[1][0],oFirst[1][1],acad?'1 Ankomstsenteret':'Oppmøte første dag','#081E32'):''}${acad?lbl(-2,pt(ACADEMY_KART)[1]-r-26,'2 Stord Academy','#081E32',0):''}${piler.map(p=>pilSvg(p,W,H)).join('')}</svg>`}
 
 /* ====== Arbeidsdata (kun i minnet) ====== */
 let R,A,F,FORMS;
@@ -434,11 +447,11 @@ function ark(e,i){
  const navn=e.navn.trim();
  return `<article class="ark">
  <header class="a-top"><div class="a-org"><i></i><span>Aker Solutions · Stord Yard</span><span class="a-brand">Stord Academy</span></div>
-  <div class="a-row"><div><div class="a-h">Infopakke – utplassering</div><div class="a-navn">${navn?esc(navn):M('navn')}</div></div>
+  <div class="a-row"><div><div class="a-h">Infopakke – utplassering</div><div class="a-navn"${navn.length>26?' style="font-size:17pt"':''}>${navn?esc(navn):M('navn')}</div></div>
   <div class="a-ref">Periode<b>${periodeTxt(i.fra,i.til)?esc(periodeTxt(i.fra,i.til)):M()}</b>Ref.<b>${v(R.id)}</b></div></div></header>
  <section class="a-grid">
-  <div class="box hl"><div class="k">Første dag</div><div class="v">${okDato(i.dag1)?esc(langDato(i.dag1)):M('dato')}<br>${tidTxt}</div><div class="s">Møt opp på <b>Ankomstsenteret</b><br>${v(F.sted,'sted')}</div></div>
-  <div class="box hl"><div class="k">Hvis ingen møter deg</div><div class="v">Ring ${v(F.ringNavn,'hvem')}</div><div class="s">Tlf. ${v(F.ringTlf)}</div></div>
+  <div class="box hl"><div class="k">Første dag</div><div class="v">${okDato(i.dag1)?esc(langDato(i.dag1)):M('dato')}<br>${tidTxt}</div><div class="s">${OPPMOTE==='academy'?`<span class="nr">1</span>Møt opp på <b>Ankomstsenteret</b><br><span class="nr">2</span>Gå så selv til <b>Stord Academy</b><br>Bygg ${esc([...F.kart,ACADEMY_KART].join(' og '))} – se kartet på baksiden`:`Møt opp på <b>Ankomstsenteret</b><br>${v(F.sted,'sted')}`}</div></div>
+  <div class="box hl"><div class="k">${OPPMOTE==='academy'?'Finner du ikke fram?':'Hvis ingen møter deg'}</div><div class="v">Ring ${v(F.ringNavn,'hvem')}</div><div class="s">Tlf. ${v(F.ringTlf)}</div></div>
   <div class="box"><div class="k">Skolen din</div><div class="v">${v(R.laerer.navn,'lærer')}</div><div class="s">Tlf. ${v(R.laerer.tlf)}<br>${esc([R.kort||R.skole,linjeTxt()].filter(Boolean).join(', '))}</div></div>
   <div class="box"><div class="k">Avdelingen din</div><div class="v">${v(i.avdNavn)}</div><div class="s">${v(stedTxt(i),'sted')}</div></div>
   <div class="box"><div class="k">Kontaktperson</div>${i.tom?'<div class="v"><span class="skriv"></span></div><div class="s">Tlf. <span class="skriv"></span></div>':`<div class="v">${v(i.kontakt)}</div><div class="s">Tlf. ${v(i.tlf)}</div>`}</div>
@@ -458,7 +471,7 @@ function ark(e,i){
   <p class="o18">${esc(OVER18)}</p>
  </section>
  <section class="a-qr">
-  <div class="qrb"><div class="qr">${qrSvg(eLenke(e,i))}<div class="qrname">${navn?esc(navn):M('navn')}</div></div>
+  <div class="qrb"><div class="qr">${qrSvg(eLenke(e,i))}<div class="qrname"${navn.length>18?' style="font-size:8.6pt"':''}>${navn?esc(navn):M('navn')}</div></div>
    <div><span class="who">For kontaktpersonen</span><div class="t">Siste dag: vis denne koden til kontaktpersonen</div><div class="d">Kontaktpersonen skanner og gir tilbakemelding om deg til skolen og Stord Academy.</div></div></div>
   <div class="qrb f"><div class="qr">${flink?qrSvg(flink):'<div class="qrmiss">MANGLER lenke til elevskjema</div>'}</div>
    <div><span class="who">For deg</span><div class="t">Din tilbakemelding</div><div class="d">Skann selv siste dag og fortell oss hvordan utplasseringen var. Tar 2 minutter, og vi spør ikke om navnet ditt.</div></div></div>
@@ -467,16 +480,16 @@ function ark(e,i){
 </article>`}
 
 /* Baksiden: stort kart (grunnlagsdokumentet del D). Lages bare når avdelingen har kartnummer. */
-function bak(e,i){const k=kartSvg(i.kart,F.kart,{piler:i.piler,utenRing:i.utenRing});if(!k)return'';const v=(x,t)=>x?esc(x):M(t);const navn=e.navn.trim();
+function bak(e,i){const k=kartSvg(i.kart,F.kart,{piler:i.piler,utenRing:i.utenRing,academy:OPPMOTE==='academy'});if(!k)return'';const v=(x,t)=>x?esc(x):M(t);const navn=e.navn.trim();
  const bygg=i.kart.map(n=>kartNavn(n)?`${n} ${kartNavn(n)}`:n);const opp=F.kart.filter(n=>!i.kart.includes(n));
  return `<article class="ark bak">
  <header class="a-top"><div class="a-org"><i></i><span>Aker Solutions · Stord Yard</span><span class="a-brand">Stord Academy</span></div>
-  <div class="a-row"><div><div class="a-h">Kart over området</div><div class="a-navn">${navn?esc(navn):M('navn')}</div></div>
+  <div class="a-row"><div><div class="a-h">Kart over området</div><div class="a-navn"${navn.length>26?' style="font-size:17pt"':''}>${navn?esc(navn):M('navn')}</div></div>
   <div class="a-ref">Ref.<b>${v(R.id)}</b></div></div></header>
  <div class="b-kart">${k}</div>
  <section class="b-leg">
   <div><div class="k">${i.utenRing?'':'<i class="kr ka"></i>'}${i.piler.length?'<i class="kr kp"></i>':''}Avdelingen din</div><div class="v">${v(i.avdNavn)}</div><div class="s">${bygg.length?'Bygg '+esc(bygg.join(', ')):''}${i.piler.length?(bygg.length?' – ':'')+(i.piler.length>1?'møt der de røde pilene peker':'møt der den røde pilen peker'):''}${i.sted?'<br>'+esc(i.sted):''}<br>Kontaktperson: ${i.tom?'<span class="skriv"></span> tlf. <span class="skriv" style="width:24mm"></span>':v(i.kontakt)+(i.tlf?', tlf. '+esc(i.tlf):'')}</div></div>
-  ${opp.length?`<div><div class="k"><i class="kr ko"></i>Oppmøte første dag</div><div class="v">${esc(opp.map(n=>kartNavn(n)||n).join(', '))}</div><div class="s">Bygg ${esc(opp.join(', '))}${F.sted?'<br>'+esc(F.sted):''}<br>${okDato(i.dag1)?esc(langDato(i.dag1)):''}${i.tid?' kl. '+esc(i.tid.replace(':','.')):''}</div></div>`:''}
+  ${opp.length&&OPPMOTE==='academy'?`<div><div class="k">Første dag</div><div class="s" style="margin-top:.6mm"><span class="nr">1</span><i class="kr ko"></i><b>Ankomstsenteret</b>, bygg ${esc(opp.join(', '))} – møt opp først<br>${okDato(i.dag1)?esc(langDato(i.dag1)):''}${i.tid?' kl. '+esc(i.tid.replace(':','.')):''}<br><span class="nr">2</span><i class="kr kc"></i><b>Stord Academy</b>, bygg ${ACADEMY_KART} – gå hit selv etterpå</div></div>`:''}${opp.length&&OPPMOTE!=='academy'?`<div><div class="k"><i class="kr ko"></i>Oppmøte første dag</div><div class="v">${esc(opp.map(n=>kartNavn(n)||n).join(', '))}</div><div class="s">Bygg ${esc(opp.join(', '))}${F.sted?'<br>'+esc(F.sted):''}<br>${okDato(i.dag1)?esc(langDato(i.dag1)):''}${i.tid?' kl. '+esc(i.tid.replace(':','.')):''}</div></div>`:''}
  </section>
  <footer class="a-foot"><span>Områdekart: Aker Solutions Stord</span><span>Ref. ${esc(R.id||'–')}</span></footer>
 </article>`}
@@ -507,6 +520,7 @@ function merkFelt(){
 function avdLinje(a){const mt=t=>`<span class="mtag">${esc(t||'mangler')}</span>`;
  const endret=a.std&&(a.kontakt!==a.std.kontakt||a.tlf!==a.std.tlf)?' <span class="opt">(endret for denne utplasseringen)</span>':'';
  return `${a.tom?'<b>Kontaktperson fylles ut for hånd</b>':(a.kontakt?esc(a.kontakt):mt('kontakt mangler'))+' · '+(a.tlf?esc(a.tlf):mt('tlf mangler'))} · ${stedTxt(a)?esc(stedTxt(a)):mt('sted mangler')}${a.tom?'':endret}`}
+document.addEventListener('change',ev=>{const el=ev.target;if(el.name!=='oppmote')return;OPPMOTE=el.value;if(FRA_ADMIN)tegnSum();tegnSnart()});
 /* ====== Piler og ring på kartet (per avdeling, gjelder alle ark for avdelingen) ====== */
 const PE_ZOOM={};
 function pilEditor(a){if(!KART)return'';const n=(a.piler||[]).length;
@@ -552,7 +566,7 @@ function tegnSum(){
  const rows=[['Ref.',v(R.id)],['Skole',v([R.skole,linjeTxt()].filter(Boolean).join(', '))],['Periode',periodeTxt(R.fra,R.til)?esc(periodeTxt(R.fra,R.til)):mt()],
   ['Første dag',(okDato(R.dag1)?esc(langDato(R.dag1)):mt())+', '+(R.tid?'kl. '+esc(R.tid.replace(':','.')):mt('tid mangler'))],
   ['Lærer',`${v(R.laerer.navn)} · ${R.laerer.tlf?esc(R.laerer.tlf):mt('tlf mangler')} · ${R.laerer.epost?esc(R.laerer.epost):mt('e-post mangler')}`],
-  ['Oppmøtested',v(F.sted)],['Ring hvis ingen møter',F.ringNavn&&F.ringTlf?esc(F.ringNavn+', '+F.ringTlf):mt()],
+  ['Oppmøtested',v(F.sted)+(OPPMOTE==='academy'?', deretter Stord Academy (bygg '+ACADEMY_KART+')':'')],['Ring hvis ingen møter',F.ringNavn&&F.ringTlf?esc(F.ringNavn+', '+F.ringTlf):mt()],
   ['Elevens skjema (F)',FORMS&&/^https:\/\//.test(FORMS)?'Forms-lenke er med':mt('Forms-lenke mangler')]];
  $('#sumDl').innerHTML=rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
  

@@ -157,6 +157,7 @@ textarea{min-height:120px;line-height:1.45}
 :root[data-theme=dark] .tri[data-s="1"]{background:#A9E0FF;color:#081E32}
 .forslag{background:var(--soft);border-radius:var(--r);padding:10px 12px;margin:10px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
 .kart{display:block;width:100%;height:auto;background:#dcf0fa;border:1px solid var(--line);border-radius:var(--r)}.kartlite{margin-top:6px;max-width:320px}.kartvelg{margin:0 0 12px}.kartvelg .kart{cursor:crosshair}
+.pillist{list-style:none;margin:0 0 8px;padding:0}.pillist li{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.pillist li span{flex:1}
 .pslist{list-style:none;margin:0 0 10px;padding:0}.pslist li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line,#ddd)}.pslist li span{min-width:0;overflow-wrap:anywhere}
 .mailrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap}
 .mailrow:first-of-type{border-top:0}
@@ -435,16 +436,24 @@ const kartNavn=n=>KART.punkter[n]?`${n} ${KART.punkter[n][2]}`:n;
 const stedKart=k=>kartListe(k).length?'Bygg '+kartListe(k).map(n=>KART.punkter[n]?n+' – '+KART.punkter[n][2]:n).join(', '):'';
 const stedVis=(a,par)=>a?.sted||stedKart(kartListe(a?.kart).length?a.kart:par?.kart);
 const kartPx=n=>{const p=KART.punkter[n];return p?[p[0]*KART.w/100,p[1]*KART.h/100]:null};
-/* SVG-utsnitt av kartet med ring rundt numrene. full=true viser hele kartet (for å velge ved å trykke). */
+/* SVG-utsnitt av kartet med ring rundt numrene. full=true viser hele kartet (for å velge ved å trykke).
+   o.piler: røde piler [x, y, r] (grunnlagsdokumentet 3.7); o.utenRing skjuler ringen når det er minst én pil. */
+const pilListe=v=>Array.isArray(v)?v.filter(p=>Array.isArray(p)&&p.length>=2&&isFinite(p[0])&&isFinite(p[1])).slice(0,PIL_MAKS).map(p=>[+(+p[0]).toFixed(1),+(+p[1]).toFixed(1),((Math.round((+p[2]||0)/45)*45)%360+360)%360]):[];
+const PIL_MAKS=12;
+const pilTxt=a=>{const n=pilListe(a.piler).length;return n?`${n} ${n===1?'pil':'piler'}${a.utenRing?', uten ring':''}`:''};
+const pilSvg=(x,y,r)=>`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r})"><polygon points="0,0 -24,-44 -8,-44 -8,-130 8,-130 8,-44 24,-44" fill="#E10600" stroke="#fff" stroke-width="7" stroke-linejoin="round" paint-order="stroke"/></g>`;
 function kartSvg(nrs,o={}){const W=KART.w,H=KART.h;const pts=kartListe(nrs).map(n=>[n,kartPx(n)]).filter(x=>x[1]);
+ const pl=pilListe(o.piler).map(p=>[p[0]*W/100,p[1]*H/100,p[2]]);const ring=!(o.utenRing&&pl.length);
+ const fok=[...pts.map(p=>p[1]),...pl.map(p=>[p[0],p[1]])];
  let vx=0,vy=0,vw=W,vh=H;
- if(!o.full&&pts.length){const xs=pts.map(p=>p[1][0]),ys=pts.map(p=>p[1][1]);const pad=150,asp=o.asp||1.5;
+ if(!o.full&&fok.length){const xs=fok.map(p=>p[0]),ys=fok.map(p=>p[1]);const pad=o.pad||150,asp=o.asp||1.5;
   let x0=Math.min(...xs)-pad,x1=Math.max(...xs)+pad,y0=Math.min(...ys)-pad,y1=Math.max(...ys)+pad;let w=Math.max(x1-x0,420),h=Math.max(y1-y0,280);
   if(w/h<asp)w=h*asp;else h=w/asp;w=Math.min(w,W);h=Math.min(h,H);const cx=(x0+x1)/2,cy=(y0+y1)/2;vx=Math.max(0,Math.min(W-w,cx-w/2));vy=Math.max(0,Math.min(H-h,cy-h/2));vw=w;vh=h}
  const r=Math.max(22,vw/28);
- return`<svg class="kart${o.full?' full':''}" viewBox="${vx.toFixed(0)} ${vy.toFixed(0)} ${vw.toFixed(0)} ${vh.toFixed(0)}" style="aspect-ratio:${vw.toFixed(0)}/${vh.toFixed(0)}" role="img" aria-label="Områdekart${pts.length?' med '+esc(pts.map(p=>p[0]).join(', ')):''}"${o.velg?' data-kartvelg="1"':''}>
+ return`<svg class="kart${o.full?' full':''}" viewBox="${vx.toFixed(0)} ${vy.toFixed(0)} ${vw.toFixed(0)} ${vh.toFixed(0)}" style="aspect-ratio:${vw.toFixed(0)}/${vh.toFixed(0)}" role="img" aria-label="Områdekart${pts.length?' med '+esc(pts.map(p=>p[0]).join(', ')):''}"${o.velg?' data-kartvelg="1"':''}${o.pilvelg?' data-pilvelg="1"':''}>
   <image href="${KART_BILDE}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none"/>
-  ${pts.map(([n,[x,y]],i)=>`<circle cx="${x.toFixed(1)}" cy="${(y+6).toFixed(1)}" r="${r.toFixed(1)}" fill="none" stroke="${o.farger?.[n]||'#E8590C'}" stroke-width="${(r/4.5).toFixed(1)}"/>`).join('')}</svg>`}
+  ${ring?pts.map(([n,[x,y]],i)=>`<circle cx="${x.toFixed(1)}" cy="${(y+6).toFixed(1)}" r="${r.toFixed(1)}" fill="none" stroke="${o.farger?.[n]||'#E8590C'}" stroke-width="${(r/4.5).toFixed(1)}"/>`).join(''):''}
+  ${pl.map(([x,y,rr],i)=>pilSvg(x,y,rr)+(o.nummer?`<text x="${(x+88*Math.sin(rr*Math.PI/180)).toFixed(1)}" y="${(y-88*Math.cos(rr*Math.PI/180)).toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="34" font-weight="700" fill="#fff" style="pointer-events:none">${i+1}</text>`:'')).join('')}</svg>`}
 /* ---------- personalskjema (grunnlagsdokumentet 4.5) ----------
    Akers mal «Registration form personnel», med plassholdere {{ETTERNAVN}} osv. lagt inn der admin fyller ut.
    Felt admin ikke kan fylle, står med XX i malen. Ingen personopplysninger utover elevnavn går inn. */
@@ -496,7 +505,7 @@ function rensk(o){if(Array.isArray(o))return o.map(rensk).filter(v=>v!==undefine
 function b64url(str){const b=new TextEncoder().encode(str);let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function infopakkeData(r){const c=cfg();const sk=skole(r.skole);
  const a=(r.avd||[]).filter(l=>l.status==='ja').map(l=>{const x=avdBy(l.avdId);if(!x)return{navn:'(fjernet avdeling)',antall:+l.antall||0};
-  const par=x.parent?avdBy(x.parent):null;const kt=kartListe(x.kart).length?kartListe(x.kart):kartListe(par?.kart);return{navn:par?par.navn:x.navn,antall:+l.antall||0,kontakt:x.kontakt,tlf:x.telefon,sted:x.sted,kart:kt.length?kt:undefined,prosjekt:par?x.navn:undefined}});
+  const par=x.parent?avdBy(x.parent):null;const kt=kartListe(x.kart).length?kartListe(x.kart):kartListe(par?.kart);const pl=pilListe(x.piler);return{navn:par?par.navn:x.navn,antall:+l.antall||0,kontakt:x.kontakt,tlf:x.telefon,sted:x.sted,kart:kt.length?kt:undefined,piler:pl.length?pl:undefined,utenRing:pl.length&&x.utenRing?true:undefined,prosjekt:par?x.navn:undefined}});
  return rensk({v:1,r:{id:r.id,skole:r.skole,kort:sk?.kort,trinn:r.trinn,linje:r.linje,fra:r.fra,til:r.til,laerer:{navn:r.kontakt?.navn,tlf:r.kontakt?.tlf,epost:r.kontakt?.epost},elever:Array.isArray(r.elever)&&r.elever.length?r.elever.slice():undefined},a,f:Object.assign({},c.felles||{},{kart:kartListe(c.felles?.kart??'21')}),forms:c.forms})}
 const infopakkeUrl=r=>INFOPAKKE_URL+b64url(JSON.stringify(infopakkeData(r)));
 function listerJs(){const c=cfg();const o={oppdatert:today(),skoler:c.skoler.filter(s=>!s.eksempel).map(s=>({id:s.id,navn:s.navn,kort:s.kort||s.navn,linjer:{Vg1:(s.linjer||{}).Vg1||[],Vg2:(s.linjer||{}).Vg2||[],Vg3:(s.linjer||{}).Vg3||[]}})),laerefag:LAEREFAG.slice()};
@@ -586,7 +595,7 @@ function avdCard(a){const fag=[...(a.fag||[]).map(f=>`<span class="chip">${esc(f
  <div class="r"><span>E-post</span><span>${orAvk(a.epost)}</span></div>
 ${a.kopiEpost||a.kopiNavn?` <div class="r"><span>Kopi til</span><span>${esc([a.kopiNavn,a.kopiEpost].filter(Boolean).join(' – '))}</span></div>
 `:''} <div class="r"><span>Sted</span><span>${a.sted?esc(a.sted):stedKart(a.kart)?`${esc(stedKart(a.kart))} <span class="kv">(fra kartet)</span>`:avk}</span></div>
- <div class="r"><span>Kart</span><span>${kartListe(a.kart).length?`${kartListe(a.kart).map(n=>`<span class="chip">${esc(kartNavn(n))}</span>`).join('')}<div class="kartlite">${kartSvg(a.kart)}</div>`:avk}</span></div>
+ <div class="r"><span>Kart</span><span>${kartListe(a.kart).length||pilListe(a.piler).length?`${kartListe(a.kart).map(n=>`<span class="chip">${esc(kartNavn(n))}</span>`).join('')}${pilListe(a.piler).length?`<span class="chip">${pilTxt(a)}</span>`:''}<div class="kartlite">${kartSvg(a.kart,{piler:a.piler,utenRing:a.utenRing})}</div>`:avk}</span></div>
  ${c.b||c.res?`<div class="r"><span>Kommende</span><span>${c.b} bekreftet · ${c.res} reservert</span></div>`:''}`}</div>`}
 function vAvd(){
  const top=S.avd.filter(a=>!a.parent).sort((a,b)=>(a.rek??99)-(b.rek??99)||a.navn.localeCompare(b.navn));
@@ -864,6 +873,8 @@ function shReq(id){const r=S.req.find(x=>x.id===id);if(!r)return`<div class="sh-
   ${l.status==='kanikke'?`<label class="fld"><span>Dato for ny sjekk</span><input type="date" data-ch="lsjekk" data-li="${i}" value="${esc(l.nySjekk||'')}"></label>`:''}</div>
   ${l.status==='ja'?`<label class="chk big"><input type="checkbox" data-ch="lavklart" data-li="${i}" ${l.avklart?'checked':''}> Kontaktperson og oppmøtested avklart <span class="kv">(${l.avklart?'teller som bekreftet':'teller som reservert'})</span></label>`:''}
   ${l.status==='nei'&&l.arsak==='Annet'?`<label class="fld"><span>Årsak (fritekst)</span><input type="text" data-ch="larsaktekst" data-li="${i}" value="${esc(l.arsakTekst||'')}"></label>`:''}
+  <label class="fld" style="margin-top:8px"><span>Kommentar (valgfritt)</span><textarea rows="2" style="min-height:64px" data-ch="lkomm" data-li="${i}">${esc(l.kommentar||'')}</textarea></label>
+  <label class="chk"><input type="checkbox" data-ch="lkommskole" data-li="${i}" ${l.kommentarSkole?'checked':''}> Ta med i svaret til skolen <span class="kv">(${l.kommentarSkole?'kommer med i svaret til skolen':'intern – bare her'})</span></label>
   <div class="kv" style="margin:6px 0">Henvendelse ${l.henvendt?fm(l.henvendt):'ikke sendt'} · purring ${l.purring1?fm(l.purring1):'–'}${l.paminnelse?' · påminnelse '+fm(l.paminnelse):''}</div>
   <div class="row">${mb('henvendelse',true)}${mb('purring1',l.status==='venter'&&l.henvendt)}${mb('paminnelse',l.status==='ja'&&!l.avklart)}</div></div>`}).join('');
  const used=new Set((r.avd||[]).map(l=>l.avdId));const fag=new Set(r.fag||[]);
@@ -1009,7 +1020,18 @@ function drawCal(){const box=$('#rcal');if(!box)return;const fra=$('#f-fra').val
 function setRange(f,t){$('#f-fra').value=f;$('#f-til').value=t;[$('#f-fra'),$('#f-til')].forEach(el=>{const x=el.closest('.fld.err');if(x&&el.value){x.classList.remove('err');x.querySelector('.errtxt')?.remove();el.removeAttribute('aria-invalid')}});drawCal()}
 /* ---------- ark: avdeling ---------- */
 function allLinjer(){const s=new Set;for(const sk of cfg().skoler)for(const t of ['Vg1','Vg2','Vg3'])for(const l of (sk.linjer||{})[t]||[])s.add(t+' '+l);return[...s]}
+let PIL={piler:[],utenRing:false,full:false};
+function pilHtml(kk){const k=kk||kartListe($('#a-kart')?.value??'');const n=PIL.piler.length;const zoombar=k.length||n;
+ return`<p class="kv" style="margin-top:0">Trykk på kartet der eleven skal møte. Hvert trykk gir en ny pil (inntil ${PIL_MAKS}). Pilene vises på kartet i infopakken.</p>
+ <div class="kartvelg">${kartSvg(k,{piler:PIL.piler,utenRing:PIL.utenRing,full:PIL.full||!zoombar,pilvelg:true,nummer:true,pad:260})}</div>
+ ${zoombar?`<div class="row" style="margin-bottom:8px"><button type="button" class="btn sm" data-act="pilzoom">${PIL.full?'Zoom inn på avdelingen':'Vis hele kartet'}</button></div>`:''}
+ ${n?`<ul class="pillist">${PIL.piler.map((p,i)=>`<li><span>Pil ${i+1}</span><button type="button" class="btn sm" data-act="pildrei" data-i="${i}" aria-label="Drei pil ${i+1}">Drei ↻</button><button type="button" class="btn sm" data-act="pilfjern" data-i="${i}" aria-label="Fjern pil ${i+1}">Fjern</button></li>`).join('')}</ul>
+ <div class="row" style="margin-bottom:8px"><button type="button" class="btn sm dan" data-act="pilalle">Fjern alle piler</button></div>`:''}
+ <label class="chk"><input type="checkbox" id="a-ring" ${!PIL.utenRing||!n?'checked':''} ${n?'':'disabled'}> Vis ring rundt bygget</label>
+ ${n?'':'<p class="kv" style="margin:2px 0 0">Ringen kan slås av når det er minst én pil.</p>'}`}
+function pilOppdater(){const b=$('#a-pilblk');if(b)b.innerHTML=pilHtml()}
 function shAvd(id,parent){const a=id?avdBy(id):{navn:'',fag:[],usikre:[],linjer:[],parent:parent||null};const isP=!!a.parent;
+ PIL={piler:pilListe(a.piler),utenRing:!!a.utenRing,full:false};
  const st=f=>(a.fag||[]).includes(f)?1:(a.usikre||[]).includes(f)?2:0;
  const other=[...(a.fag||[]).filter(f=>!LAEREFAG.includes(f)),...(a.usikre||[]).filter(f=>!LAEREFAG.includes(f)).map(f=>f+'?')].join(', ');
  return`<div class="sh-head"><h2>${id?esc(a.navn):isP?'Nytt prosjekt':'Ny avdeling'}</h2><button class="btn sm" data-act="close">Avbryt</button></div>
@@ -1027,7 +1049,8 @@ function shAvd(id,parent){const a=id?avdBy(id):{navn:'',fag:[],usikre:[],linjer:
  <label class="fld"><span>Sted (valgfritt)</span><input type="text" id="a-sted" value="${esc(a.sted||'')}" placeholder="f.eks. inngang, etasje eller hvem man melder seg til"><small>Kartnummeret under er nok. Bruk feltet til en kort veibeskrivelse. Vises i infopakken.</small></label>
  <label class="fld"><span>Kart (nummer på områdekartet)</span><input type="text" id="a-kart" value="${esc(kartListe(a.kart).join(', '))}" placeholder="f.eks. 5, 33" autocomplete="off"><small>Skriv nummeret, eller trykk på kartet for å velge og fjerne. Vises med ring rundt i infopakken.</small></label>
  <div id="a-kartnavn" class="kv" style="margin:-4px 0 8px">${kartListe(a.kart).map(n=>esc(kartNavn(n))).join(' · ')}</div>
- <div class="kartvelg" id="a-kartsvg">${kartSvg(a.kart,{full:true,velg:true})}</div></div>`}
+ <div class="kartvelg" id="a-kartsvg">${kartSvg(a.kart,{full:true,velg:true})}</div></div>
+ <div class="blk"><h3>Piler og ring på kartet</h3><div id="a-pilblk">${pilHtml(kartListe(a.kart))}</div></div>`}
  <div id="aerr" class="note warn" hidden></div>
  <button class="btn pri" type="button" data-act="saveavd" style="width:100%">Lagre</button>
  ${id&&!a.gruppe?`<button type="button" class="btn dan" style="margin-top:14px" data-act="delavd" data-id="${esc(id)}">Fjern ${isP?'prosjektet':'avdelingen'}</button><div id="delAConf"></div>`:''}</form>`}
@@ -1037,7 +1060,8 @@ function saveAvd(id,parent){const a=id?clone(avdBy(id)):{id:null,parent:parent||
  a.navn=g('navn');a.merknad=g('merknad');
  if(!a.gruppe){a.fag=[];a.usikre=[];document.querySelectorAll('.tri').forEach(b=>{if(b.dataset.s==='1')a.fag.push(b.dataset.f);if(b.dataset.s==='2')a.usikre.push(b.dataset.f)});
   g('andre').split(',').map(s=>s.trim()).filter(Boolean).forEach(s=>s.endsWith('?')?a.usikre.push(s.slice(0,-1).trim()):a.fag.push(s));
-  delete a.linjer;a.kontakt=g('kontakt');a.telefon=g('telefon');a.epost=g('epost');a.kopiNavn=g('kopinavn');a.kopiEpost=g('kopiepost');if(!a.kopiNavn)delete a.kopiNavn;if(!a.kopiEpost)delete a.kopiEpost;a.sted=g('sted');a.kart=kartListe(g('kart')).filter(n=>KART.punkter[n])}/* Kapasitet er tatt ut av skjemaet (Mats 29.11.2026); lagret verdi beholdes urørt. */
+  delete a.linjer;a.kontakt=g('kontakt');a.telefon=g('telefon');a.epost=g('epost');a.kopiNavn=g('kopinavn');a.kopiEpost=g('kopiepost');if(!a.kopiNavn)delete a.kopiNavn;if(!a.kopiEpost)delete a.kopiEpost;a.sted=g('sted');a.kart=kartListe(g('kart')).filter(n=>KART.punkter[n]);
+  const pl=pilListe(PIL.piler);if(pl.length)a.piler=pl;else delete a.piler;if(pl.length&&PIL.utenRing)a.utenRing=true;else delete a.utenRing}/* Kapasitet er tatt ut av skjemaet (Mats 29.11.2026); lagret verdi beholdes urørt. */
  if(!a.id){let base=a.navn.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ø/g,'o').replace(/æ/g,'ae').replace(/å/g,'a').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'avd';let x=base,i=2;while(avdBy(x))x=base+'-'+i++;a.id=x}
  upAvd(a);closeSheet();toast('Lagret')}
 
@@ -1045,17 +1069,21 @@ function saveAvd(id,parent){const a=id?clone(avdBy(id)):{id:null,parent:parent||
 function mal(r,key,li){const l=li!==''&&li!=null?r.avd[+li]:null,a=l?avdBy(l.avdId):null,f=F(),t=today(),c=cnt(r);
  const fn=n=>(n||'').split(' ')[0];const hei=n=>fn(n)?`Hei ${fn(n)},`:'Hei,';const sig='\n\nMed vennlig hilsen\nStord Academy\nutplassering.stord@akersolutions.com\n\n---\n'+MAL_UNDERTEKST;
  const lt=linjeTxt(r),u=uke(r),p=periode(r),n=+r.antall||0,ref=`\n\nReferanse: ${r.id}`;
- const avdList=(r.avd||[]).filter(x=>x.status==='ja').map(x=>`– ${avdNavn(x.avdId)}: ${x.antall} elev${+x.antall===1?'':'er'}${x.avklart?'':' (reservert)'}`).join('\n');
+ /* Kommentar til skolen (grunnlagsdokumentet 4.2): bare når «Ta med i svaret til skolen» er huket av. Linjeskift slås sammen. */
+ const komS=x=>x.kommentarSkole&&(x.kommentar||'').trim()?x.kommentar.trim().replace(/\s*\n\s*/g,' '):'';
+ const avdList=(r.avd||[]).filter(x=>x.status==='ja').map(x=>`– ${avdNavn(x.avdId)}: ${x.antall} elev${+x.antall===1?'':'er'}${x.avklart?'':' (reservert)'}${komS(x)?`\n   Kommentar: ${komS(x)}`:''}`).join('\n');
+ const ford=avdList?'\n\nFordeling:\n'+avdList:'';
+ const fraAvd=(r.avd||[]).filter(komS).map(x=>`– ${avdNavn(x.avdId)}: ${komS(x)}`).join('\n');
  const arsak=r.avslag==='Annet'?(r.avslagTekst||'Annet'):(r.avslag||'');
  const M={
   henvendelse:[`Utplassering: ${n} elever fra ${lt}, ${u}`,`${hei(a?.kontakt)}\n\nStord Academy har fått forespørsel fra ${r.skole} om utplassering av ${n} elever fra ${lt} i ${u} (${p}).${(r.fag||[]).length?` Elevene er interessert i ${r.fag.join(', ').toLowerCase()}.`:''}${r.form==='annet'&&r.formTekst?` Ønsket form: ${r.formTekst}.`:''}${r.form==='endag'?' Ønsket form: én dag i uka over tid.':''}\n\nKan dere ta imot? Svar gjerne med hvor mange elever dere kan ta, og hvem som blir kontaktperson. Vi ber om svar innen ${fy(addWd(t,f.purring1))}.${ref}${sig}`],
   purring1:[`Påminnelse: utplassering ${lt}, ${u}`,`${hei(a?.kontakt)}\n\nSender påminnelse om at vi ikke har fått svar på forespørsel om dere kan ta imot ${n} elever fra ${lt} ved ${r.skole} i ${u}. Ved manglende svar på denne e-posten anser vi det som et avslag og informerer skolen om dette.${ref}${sig}`],
   paminnelse:[`Reserverte plasser: ${l?.antall||''} elever fra ${lt}, ${u}`,`${hei(a?.kontakt)}\n\nDere har sagt ja til å ta imot ${l?.antall||''} elever fra ${lt} ved ${r.skole} i ${u} (${p}). Dette er en påminnelse om at plassene er holdt av til dem.\n\nFor å bekrefte overfor skolen trenger vi:\n– navn og telefonnummer til kontaktpersonen som følger opp elevene\n– oppmøtested i avdelingen\n\nSvar gjerne innen ${fy(addWd(t,3))}.${ref}${sig}`],
   'skole-mottatt':[`Utplassering ${lt}, ${u} – mottatt`,`${hei(r.kontakt?.navn)}\n\nTakk for forespørselen om utplassering av ${n} elever fra ${lt} i ${u} (${p}). Vi har registrert den og sjekker nå med aktuelle avdelinger.\n\nEndelig svar fra avdelingene kommer som regel tidligst ca. én måned før oppstart. Vi gir beskjed så snart vi vet mer.${ref}${sig}`],
-  'skole-reservert':[`Utplassering ${lt}, ${u} – plasser holdt av`,`${hei(r.kontakt?.navn)}\n\nVi har holdt av plass til ${c.b+c.res} av ${n} elever fra ${lt} i ${u} (${p}). Kontaktperson og oppmøtested avklares nærmere oppstart, og vi bekrefter endelig når det er på plass.${c.pend?'':c.b+c.res<n?`\n\nFor de resterende ${n-c.b-c.res} elevene har vi dessverre ikke plass denne gangen.`:''}${ref}${sig}`],
-  'skole-bekreftet':[`Utplassering ${lt}, ${u} – bekreftet`,`${hei(r.kontakt?.navn)}\n\nVi bekrefter utplassering av ${c.b} elever fra ${lt} i ${u} (${p}).${avdList?'\n\n'+avdList:''}\n\nVedlagt ligger personalskjema for hver elev, delvis utfylt. Fyll ut feltene merket XX og send skjemaene tilbake til utplassering.stord@akersolutions.com så snart som mulig, så registrerer vi elevene hos Ankomstsenteret. Elevene møter på Ankomstsenteret første dag og får informasjon om oppmøte og kontaktperson før oppstart.${ref}${sig}`],
-  'skole-delvis':[`Utplassering ${lt}, ${u} – delvis bekreftet`,`${hei(r.kontakt?.navn)}\n\nVi har dessverre ikke plass til alle elevene denne gangen. Vi bekrefter ${c.b} av ${n} elever fra ${lt} i ${u} (${p})${c.res?`, og har holdt av plass til ${c.res} til`:''}.${avdList?'\n\n'+avdList:''}\n\nVedlagt ligger personalskjema for de ${c.b} elevene, delvis utfylt. Fyll ut feltene merket XX og send skjemaene tilbake til utplassering.stord@akersolutions.com så snart som mulig, så registrerer vi dem hos Ankomstsenteret.${ref}${sig}`],
-  'skole-avslatt':[`Utplassering ${lt}, ${u} – svar`,`${hei(r.kontakt?.navn)}\n\nVi har dessverre ikke mulighet til å ta imot ${n} elever fra ${lt} i ${u} (${p}).${arsak?`\n\nÅrsak: ${arsak.replace(' (innvilges sjelden)','')}.`:''}\n\n${/Én dag/.test(arsak)?'Vi tar gjerne imot en ny forespørsel om sammenhengende uker.':'Ta gjerne kontakt igjen ved en senere anledning.'}${ref}${sig}`]};
+  'skole-reservert':[`Utplassering ${lt}, ${u} – plasser holdt av`,`${hei(r.kontakt?.navn)}\n\nVi har holdt av plass til ${c.b+c.res} av ${n} elever fra ${lt} i ${u} (${p}). Kontaktperson og oppmøtested avklares nærmere oppstart, og vi bekrefter endelig når det er på plass.${ford}${c.pend?'':c.b+c.res<n?`\n\nFor de resterende ${n-c.b-c.res} elevene har vi dessverre ikke plass denne gangen.`:''}${ref}${sig}`],
+  'skole-bekreftet':[`Utplassering ${lt}, ${u} – bekreftet`,`${hei(r.kontakt?.navn)}\n\nVi bekrefter utplassering av ${c.b} elever fra ${lt} i ${u} (${p}).${ford}\n\nVedlagt ligger personalskjema for hver elev, delvis utfylt. Fyll ut feltene merket XX og send skjemaene tilbake til utplassering.stord@akersolutions.com så snart som mulig, så registrerer vi elevene hos Ankomstsenteret. Elevene møter på Ankomstsenteret første dag og får informasjon om oppmøte og kontaktperson før oppstart.${ref}${sig}`],
+  'skole-delvis':[`Utplassering ${lt}, ${u} – delvis bekreftet`,`${hei(r.kontakt?.navn)}\n\nVi har dessverre ikke plass til alle elevene denne gangen. Vi bekrefter ${c.b} av ${n} elever fra ${lt} i ${u} (${p})${c.res?`, og har holdt av plass til ${c.res} til`:''}.${ford}\n\nVedlagt ligger personalskjema for de ${c.b} elevene, delvis utfylt. Fyll ut feltene merket XX og send skjemaene tilbake til utplassering.stord@akersolutions.com så snart som mulig, så registrerer vi dem hos Ankomstsenteret.${ref}${sig}`],
+  'skole-avslatt':[`Utplassering ${lt}, ${u} – svar`,`${hei(r.kontakt?.navn)}\n\nVi har dessverre ikke mulighet til å ta imot ${n} elever fra ${lt} i ${u} (${p}).${arsak?`\n\nÅrsak: ${arsak.replace(' (innvilges sjelden)','')}.`:''}${fraAvd?'\n\nFra avdelingene:\n'+fraAvd:''}\n\n${/Én dag/.test(arsak)?'Vi tar gjerne imot en ny forespørsel om sammenhengende uker.':'Ta gjerne kontakt igjen ved en senere anledning.'}${ref}${sig}`]};
  if(key==='te-storrelser'){const te=teAvd(),el=psElever(r),dag=r.fra?DG[pd(r.fra).getDay()]+' '+fy(r.fra):'(dato mangler)';
   const linjer=el.map((e,i)=>`– ${e.navn||'Elev '+(i+1)} (${e.l?avdNavn(e.l.avdId):'avdeling mangler'}): kjeledress ___, vernesko ___`).join('\n')||'– (ingen elever med plass)';
   return{emne:`Arbeidsklær til utplasseringselever – oppstart ${dag} (${r.id})`,tekst:`${hei(te?.kontakt)}\n\nVi får ${n} utplasseringselev${n===1?'':'er'} fra ${r.skole} (${lt}) i ${u} (${p}). Første dag er ${dag}${f.felles?.tid?' kl. '+f.felles.tid:''}.\n\nKan dere ha klart kjeledress og vernesko til første dag? Størrelser:\n${linjer}${ref}${sig}`,
@@ -1116,11 +1144,16 @@ function closeSheet(){sheet=null;$('#sheet').hidden=true;document.body.classList
 
 /* ---------- hendelser ---------- */
 /* Velg kartnummer ved å trykke på kartet (avdelingsarket) */
-function kartOppdater(){const i=$('#a-kart');if(!i)return;const l=kartListe(i.value);$('#a-kartsvg').innerHTML=kartSvg(l,{full:true,velg:true});$('#a-kartnavn').textContent=l.map(kartNavn).join(' · ')}
+function kartOppdater(){const i=$('#a-kart');if(!i)return;const l=kartListe(i.value);$('#a-kartsvg').innerHTML=kartSvg(l,{full:true,velg:true});$('#a-kartnavn').textContent=l.map(kartNavn).join(' · ');pilOppdater()}
 document.addEventListener('click',e=>{const sv=e.target.closest('svg[data-kartvelg]');if(!sv)return;const pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(sv.getScreenCTM().inverse());
  let best=null;for(const n of Object.keys(KART.punkter)){const[x,y]=kartPx(n);const dd=Math.hypot(x-q.x,y-q.y);if(dd<45&&(!best||dd<best[1]))best=[n,dd]}
  if(!best)return toast('Trykk på et nummer på kartet');const i=$('#a-kart');const l=kartListe(i.value);const k=l.indexOf(best[0]);if(k<0)l.push(best[0]);else l.splice(k,1);i.value=l.join(', ');kartOppdater()});
 document.addEventListener('input',e=>{if(e.target.id==='a-kart')kartOppdater()});
+/* Piler: trykk på kartet setter en ny pil (spissen der det trykkes). */
+document.addEventListener('click',e=>{const sv=e.target.closest('svg[data-pilvelg]');if(!sv)return;const pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(sv.getScreenCTM().inverse());
+ const x=+(q.x/KART.w*100).toFixed(1),y=+(q.y/KART.h*100).toFixed(1);if(x<0||x>100||y<0||y>100)return;
+ if(PIL.piler.length>=PIL_MAKS)return toast(`Inntil ${PIL_MAKS} piler`);PIL.piler.push([x,y,0]);pilOppdater()});
+document.addEventListener('change',e=>{if(e.target.id==='a-ring'){PIL.utenRing=!e.target.checked;pilOppdater()}});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const d=b.dataset,a=d.act;
  if(a==='close')return closeSheet();
  if(a==='savereq')return saveReqForm(sheet.id);
@@ -1171,6 +1204,10 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
  if(a==='fold'){setFold(d.k,!foldState()[d.k]);return refresh()}
  if(a==='tfilter'){ui.tFilter=ui.tFilter===d.k?null:d.k;refresh();document.querySelector(`.tiles [data-k="${d.k}"]`)?.focus({preventScroll:true});return}
  if(a==='cal'){const n=+d.d;ui.calStart=n?addDays(ui.calStart,n*7):addDays(monday(today()),-7);return refresh()}
+ if(a==='pilzoom'){PIL.full=!PIL.full;return pilOppdater()}
+ if(a==='pildrei'){const p=PIL.piler[+b.dataset.i];if(p){p[2]=(p[2]+45)%360;pilOppdater()}return}
+ if(a==='pilfjern'){PIL.piler.splice(+b.dataset.i,1);if(!PIL.piler.length)PIL.utenRing=false;return pilOppdater()}
+ if(a==='pilalle'){PIL.piler=[];PIL.utenRing=false;return pilOppdater()}
  if(a==='tri'){e.preventDefault();const s=(+b.dataset.s+1)%3;b.dataset.s=s;b.textContent=b.dataset.f+(s===2?' ?':'');return}
  if(a==='ingen'){const r=getReq(d.id),l=r.avd[+d.li];l.status='ingen';l.svarDato=today();logg(r,'Ingen tilbakemelding fra '+avdNavn(l.avdId)+' etter purring');upReq(r);return openSheet({type:'req',id:r.id})}
  if(a==='copymal'){const x=malTekst();try{if(window.ClipboardItem&&navigator.clipboard?.write){await navigator.clipboard.write([new ClipboardItem({'text/plain':new Blob([x.plain],{type:'text/plain'}),'text/html':new Blob(['<div style="font-family:Calibri,Arial,sans-serif;font-size:11pt">'+x.html+'</div>'],{type:'text/html'})})]);toast(x.besk?'Kopiert – beskjeden blir fet når du limer inn i Outlook':'Kopiert');return}}catch(e){}
@@ -1240,6 +1277,8 @@ document.addEventListener('change',e=>{const el=e.target,d=el.dataset;{const f=e
  else if(d.ch==='lavklart'){l.avklart=el.checked;logg(r,avdNavn(l.avdId)+': kontaktperson og oppmøtested '+(el.checked?'avklart':'ikke avklart'))}
  else if(d.ch==='larsak'){l.arsak=el.value}else if(d.ch==='larsaktekst'){l.arsakTekst=el.value}
  else if(d.ch==='lsjekk'){l.nySjekk=el.value}
+ else if(d.ch==='lkomm'){const v=el.value.trim(),was=l.kommentar||'';if(v===was)return;if(v)l.kommentar=v;else delete l.kommentar;logg(r,avdNavn(l.avdId)+': kommentar '+(!was?'lagt inn':!v?'fjernet':'endret'))}
+ else if(d.ch==='lkommskole'){if(el.checked)l.kommentarSkole=true;else delete l.kommentarSkole;logg(r,avdNavn(l.avdId)+': kommentar '+(el.checked?'tas med i svaret til skolen':'er intern'))}
  upReq(r)});
 function setStatus(r,s){if(r.status===s)return;r.status=s;r.statusDato=today();if(s==='mottatt'&&!r.mottatt)r.mottatt=today();logg(r,'Status: '+SM[s].n);slettElever(r)}
 document.addEventListener('input',e=>{const f=e.target.closest?.('.fld.err');if(f&&e.target.type!=='checkbox'&&(e.target.value||'').trim()){f.classList.remove('err');f.querySelector('.errtxt')?.remove();e.target.removeAttribute('aria-invalid')}

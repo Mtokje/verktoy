@@ -111,8 +111,8 @@ html{scroll-padding-top:16px}
 /* panel */
 .panel{position:fixed;right:16px;top:16px;width:min(380px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;background:var(--cardbg);border:1px solid var(--rule);border-radius:var(--r);box-shadow:0 10px 40px #0003;padding:16px 18px 18px;z-index:20;display:none}
 .panel.on{display:block}
-.panel .x{all:unset;cursor:pointer;position:absolute;right:10px;top:8px;width:36px;height:36px;display:grid;place-items:center;border-radius:var(--r);font-size:22px;color:var(--mut)}
-.panel .x:focus-visible{outline:3px solid var(--teal)}
+.panel button.x{all:unset;cursor:pointer;position:absolute;right:10px;top:8px;width:36px;height:36px;display:grid;place-items:center;border-radius:var(--r);font-size:22px;color:var(--mut)}
+.panel button.x:focus-visible{outline:3px solid var(--teal)}
 .panel .k{font-size:12.5px;color:var(--mut);margin:0 36px 2px 0}
 .panel h3{margin:0 0 10px;font-size:18px;line-height:1.25}
 .panel dl{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;margin:0 0 10px;font-size:13.5px;align-items:center}
@@ -231,12 +231,12 @@ html.printing .foot{font-size:10px}
    lenker i listene under, og oppdater META. Resten tegnes automatisk.
    ===================================================================== */
 const META={
- versjon:'0.12 (utkast)',
- dato:'29.11.2026',
- grunnlag:'1.22',
- kilder:'statusnotatene for del A–F per 29.11.2026 kl. 21'
+ versjon:'0.13 (utkast)',
+ dato:'01.12.2026',
+ grunnlag:'1.40',
+ kilder:'statusnotatene for del A–F per 01.12.2026 kl. 15.25'
 };
-const BANNER='<b>Én regel for Grace:</b> admin lager oppgavene på «I dag». Trykk «Åpne i e-post», velg avsender utplassering.stord@akersolutions.com, send, og trykk «Merk som sendt». «Kopier» er reserve.<br><b>Merk:</b> Grace er invitert til admin; det er ikke testet ennå at hun kan lagre. <span class="warn">ikke klart ennå</span> = ikke laget, ikke avklart eller ikke testet.';
+const BANNER='<b>Én regel for Grace:</b> admin lager oppgavene på «I dag». Trykk «Åpne i e-post», velg avsender utplassering.stord@akersolutions.com, send, og trykk «Merk som sendt». «Kopier» er reserve.<br><b>Merk:</b> Grace er invitert til admin og har trolig lagret 30.11, men hun har ikke bekreftet det ennå. <span class="warn">ikke klart ennå</span> = ikke laget, ikke avklart eller ikke testet.';
 
 const ADMIN='https://claude.ai/artifact/6vVyXiZpntzz1R3wbDVuin';
 const GH='https://mtokje.github.io/verktoy/utplassering/';
@@ -288,18 +288,19 @@ const STEG=[
  {id:4,rolle:'avd',fase:2,t:'Svarer ja, nei eller «kan ikke avgjøre nå»',del:[],st:[],
   tekst:['Avdelingsleder svarer på e-posten. Ved ja: hvor mange elever, og om kontaktperson og oppmøtested er avklart. Gjelder forespørselen langt fram i tid, kan avdelingen svare «kan ikke avgjøre nå».']},
  {id:5,rolle:'grace',fase:3,t:'Registrerer svaret og svarer skolen',del:['B'],st:['reservert','bekreftet'],
-  tekst:['Ja uten avhuking teller som reservert, ja med avhuking «Kontaktperson og oppmøtested avklart» som bekreftet. «Kan ikke avgjøre nå» får dato for ny sjekk. Nei får årsak (sidespor C).','Bekreft statusen admin foreslår, og send svaret til skolen som kommer på «I dag».']},
+  tekst:['Ja uten avhuking teller som reservert, ja med avhuking «Kontaktperson og oppmøtested avklart» som bekreftet. «Kan ikke avgjøre nå» får dato for ny sjekk. Nei får årsak (sidespor C).','Bekreft statusen admin foreslår, og send svaret til skolen som kommer på «I dag». Svaret viser «Fordeling:» med avdelinger og antall. En kommentar på avdelingen er intern, med mindre du huker av «Ta med i svaret til skolen».']},
  {id:6,rolle:'avd',fase:3,t:'Bekrefter kontaktperson og oppmøtested',del:['B'],st:['bekreftet'],
-  tekst:['Gjelder plasser som er reservert. Ca. 4 uker før oppstart sender Grace påminnelse (den kommer på «I dag»), og avdelingen gir navn på kontaktperson og oppmøtested.','Grace huker av «Kontaktperson og oppmøtested avklart», bekrefter «Bekreftet», laster ned personalskjemaene (under «Personalskjema» på forespørselen) og sender dem med «Svar til skolen: bekreftet».']},
+  tekst:['Gjelder plasser som er reservert. Ca. 4 uker før oppstart sender Grace påminnelse (den kommer på «I dag»), og avdelingen gir navn på kontaktperson og oppmøtested.','Grace huker av «Kontaktperson og oppmøtested avklart», bekrefter «Bekreftet» og åpner «Svar til skolen: bekreftet». Hun trykker «Last ned personalskjema» øverst i malen og legger filene ved. Rød tekst betyr at elevnavn mangler (skjemaet får XX).']},
  {id:7,rolle:'skole',fase:4,t:'Fyller ut og returnerer personalskjema',del:['X'],st:[],
-  tekst:['Med svaret «bekreftet» får skolen ett delvis utfylt personalskjema per elev (Akers mal).','Skolen fyller ut feltene merket XX og sender skjemaene tilbake til utplassering.stord@akersolutions.com, merket med forespørsels-ID.']},
- {id:8,rolle:'grace',fase:4,t:'Sender personalskjema til Ankomstsenteret',del:['X','B'],st:[],hake:'PS sendt',
-  tekst:['Grace sender personalskjemaene videre til Ankomstsenteret og huker av «Personalskjema sendt til Ankomstsenteret» på forespørselen. Den får merket «PS sendt».','Kom elevnavnene først nå: «Rediger» på forespørselen, feltet «Elever». Da står de ferdig i infopakken.']},
+  tekst:['Som regel med svaret «bekreftet» får skolen ett delvis utfylt personalskjema per elev (Akers mal).','Skolen fyller ut feltene merket XX og sender skjemaene tilbake til utplassering.stord@akersolutions.com, merket med forespørsels-ID.']},
+ {id:8,rolle:'grace',fase:4,t:'Sender personalskjema videre',del:['X','B'],st:[],hake:'PS sendt',
+  tekst:['Grace sender personalskjemaene til Ankomstsenteret og huker av «Personalskjema sendt til Ankomstsenteret». Kom elevnavnene først nå: «Rediger» → feltet «Elever».','Under «Personalskjema» på forespørselen: «Til T.ESupport: navn og størrelser» (kjeledress og vernesko) og «Til Merkebua: navnelapp til hjelm» (SAP-nr.). Fyll inn fra skjemaene i malen – det lagres ikke. Begge kommer på «I dag» med frist 5 arbeidsdager før oppstart.'],
+  ikke:'E-postene til T.ESupport og Merkebua er ikke testet i selve admin eller limt inn i Outlook.'},
  {id:9,rolle:'grace',fase:4,t:'Lager infopakke',del:['B','D'],st:[],
-  tekst:['Trykk «Lag infopakke» på forespørselen. Infopakke-siden åpnes med avdelinger, kontaktpersoner, kart, oppmøteinfo og elevnavn ferdig utfylt. Mangler navnene: lim dem inn og trykk «Legg til navnene».','Annen kontaktperson: «Endre kontaktperson for denne utplasseringen». Mangler lærerens telefon: «Endre lærer for disse arkene». Rødt = mangler; rett i admin og trykk «Lag infopakke» igjen. Skriv ut tosidig (kart på baksiden) og ta arkene med til Ankomstsenteret første dag. Ingenting lagres.'],
-  ikke:'Tosidig utskrift fra Graces PC er ikke testet.'},
+  tekst:['Trykk «Lag infopakke». Infopakke-siden åpnes med avdelinger, kart, oppmøteinfo og elevnavn ferdig utfylt. Velg «Første dag – hvor møter elevene?». Under hver avdeling: «La kontaktperson stå tom – fylles ut for hånd på arket» og «Piler og ring på kartet». Rødt = mangler. Ingenting lagres.','Lagre arkene som PDF og send «Til skolen: infopakker» (under «Lag infopakke») med PDF-ene vedlagt. Skolen blir bedt om å skrive dem ut; ellers skriver du ut tosidig og deler ut på Ankomstsenteret første dag.'],
+  ikke:'Tosidig utskrift på papir og «Til skolen: infopakker» i selve admin er ikke testet.'},
  {id:10,rolle:'elev',fase:5,t:'Møter på Ankomstsenteret første dag',del:['D'],st:[],
-  tekst:['Eleven møter på Ankomstsenteret (bygg 21) første dag, som standard mandag kl. 08:00, og får arket der av Stord Academy. Arket har kontaktperson, kart, regler og QR-kodene for siste dag.','Syk: gi beskjed til kontaktpersonen før arbeidstid, og til skolen.']},
+  tekst:['Eleven møter på Ankomstsenteret (bygg 21) første dag, som standard mandag kl. 08:00. Står det på arket, går eleven så selv til Stord Academy (bygg 42). Arket har kontaktperson, kart, regler og QR-kodene for siste dag.','Eleven får arket fra skolen eller av Stord Academy på Ankomstsenteret. Ha med matpakke alle dager. Syk: gi beskjed til kontaktpersonen før arbeidstid, og til skolen.']},
  {id:11,rolle:'kp',fase:5,t:'Tar imot og følger opp eleven',del:[],st:[],
   tekst:['Helst møter kontaktpersonen eleven på Ankomstsenteret og følger til avdelingen. Kontaktpersonen er den faste personen eleven kan spørre hele perioden.','Eleven får HMS-intro og verneutstyr, og oppgaver tilpasset nivået. Elever under 18 jobber aldri alene og gjør ikke arbeid med høy risiko (reglene står på arket).']},
  {id:12,rolle:'elev',fase:6,t:'Viser QR-koden til kontaktpersonen',del:['D','E'],st:[],
@@ -322,7 +323,7 @@ const REF=[{rolle:'mats',fase:1,spor:'A',t:'Avgjør ved tvil om prioritering'},{
 const KANTER=[
  [1,2,'hand','e-post'],[2,3,'next'],[3,4,'hand','e-post'],[4,5,'hand','svar på e-post'],[5,6,'hand','påminnelse'],
  [6,7,'hand','svar: bekreftet'],[7,8,'hand','personalskjema'],[8,9,'hand','elevnavn'],
- [9,10,'hand','arket på Ankomstsenteret'],[10,11,'next'],[11,12,'next'],[12,13,'qr','QR','L'],[12,14,'qr','QR'],[13,15,'hand','e-post','R']
+ [9,10,'hand','arket'],[10,11,'next'],[11,12,'next'],[12,13,'qr','QR','L'],[12,14,'qr','QR'],[13,15,'hand','e-post','R']
 ];
 
 const SIDESPOR=[
@@ -363,9 +364,10 @@ const HUSKEKORT=[
  {rolle:'skole',hoved:true,tittel:'Skolen – faglærer',intro:'Alt går til utplassering.stord@akersolutions.com. Oppgi referansenummeret (U-…) når du har fått det.',
   steg:[
    {t:'Fyll ut skjemaet (ca. 3 minutter). Elevnavn er valgfritt – bare navn, ingen andre opplysninger. Huk av at du har snakket med elevene, og at de er motivert.'},
-   {t:'Trykk «Åpne e-post» og send e-posten uten å endre koden i den. Åpner den seg ikke: «Kopier teksten» og send den selv.',ikke:'ikke testet med ekte e-postprogram'},
+   {t:'Trykk «Åpne e-post» og send e-posten uten å endre koden i den. Ser æ, ø og å rart ut: «Åpne med eldre tegnkoding» under knappen. Åpner den seg ikke: «Kopier teksten» og send den selv.',ikke:'ikke testet med ekte e-postprogram'},
    {t:'Innen 3 arbeidsdager får du svar med referansenummer. Svaret er uforpliktende – endelig svar kommer som regel tidligst ca. én måned før oppstart.'},
    {t:'Når plassene er bekreftet, får du ett delvis utfylt personalskjema per elev. Fyll ut feltene merket XX og send dem tilbake.'},
+   {t:'Før oppstart får du infopakkene som PDF. Skriv dem ut og gi dem til elevene hvis dere kan.'},
    {t:'Etter utplasseringen får du tilbakemelding om hver elev på e-post fra kontaktpersonen.'}
   ],
   husk:['Endring eller avlysning: gi beskjed på e-post med referansenummeret.'],
@@ -375,20 +377,21 @@ const HUSKEKORT=[
    {t:'Ny forespørsel: «Lim inn fra skjema» i admin, og send «Svar til skolen: mottatt» innen 3 arbeidsdager.',ikke:'ikke testet med e-post sendt gjennom et ekte e-postprogram'},
    {t:'Spør avdelingene med «Første henvendelse». Purring og påminnelser kommer av seg selv på «I dag».'},
    {t:'Registrer svarene, bekreft statusen admin foreslår, og send svaret til skolen.'},
-   {t:'Bekreftet: last ned personalskjemaene fra forespørselen og legg dem ved «Svar til skolen: bekreftet».'},
-   {t:'Utfylte personalskjemaer: send til Ankomstsenteret og huk av «Personalskjema sendt til Ankomstsenteret».'},
-   {t:'«Lag infopakke», sjekk navn og det som står med rødt, skriv ut tosidig, og del ut arkene når elevene møter på Ankomstsenteret.'},
+   {t:'Bekreftet: «Last ned personalskjema» øverst i «Svar til skolen: bekreftet», og legg filene ved. Rød tekst = navn mangler.'},
+   {t:'Utfylte personalskjemaer: send til Ankomstsenteret og huk av. Send «Til T.ESupport: navn og størrelser» og «Til Merkebua: navnelapp til hjelm» – fyll inn i malen, det lagres ikke.',ikke:'ikke testet i selve admin'},
+   {t:'«Lag infopakke», velg hvor elevene møter første dag, sjekk det som står med rødt, og send PDF-ene med «Til skolen: infopakker».'},
    {t:'Etter siste dag: bekreft «Gjennomført».'}
   ],
-  husk:['Hver e-post: «Åpne i e-post» → velg avsender utplassering.stord@akersolutions.com → send → «Merk som sendt». «Kopier» er reserve.','Du er den eleven ringer hvis ingen møter første dag.','Skriv bare navn i feltet «Elever». De slettes automatisk når forespørselen avsluttes.'],
-  ikke:'Du er invitert til admin. Det er ikke testet ennå at du kan lagre.',
+  husk:['Hver e-post: «Åpne i e-post» → velg avsender utplassering.stord@akersolutions.com → send → «Merk som sendt». «Kopier» er reserve. Egen beskjed: huk av «Legg til beskjed».','Ser æ, ø og å rart ut i e-posten: «Åpne med eldre tegnkoding» under «Åpne i e-post». Valget huskes.','På forespørselen: trykk på en overskrift for å vise eller skjule blokken. Ferdige steg er skjult («✓ Ferdig»). «Sist endret (10)» under «Forespørsler» viser hva som sist er endret, og av hvem.','Du er den eleven ringer hvis ingen møter første dag.','Skriv bare navn i feltet «Elever». De slettes automatisk når forespørselen avsluttes.'],
+  ikke:'Du er invitert til admin og har trolig lagret 30.11, men det er ikke bekreftet ennå. «Åpne med eldre tegnkoding» er ikke testet på din PC.',
   verktoy:['B','D']},
  {rolle:'mats',hoved:true,tittel:'Admin – Mats (eier)',intro:'Du eier admin og oppsettet, og avgjør tvilstilfeller. Den daglige driften er Graces.',
   steg:[
    {t:'Står noe under «Hos Mats» på «I dag»: avgjør om forespørselen skal prioriteres, før noen avdeling spørres. Nei: avslag med årsak «Ikke prioritert (skole/klasse)».'},
-   {t:'Grace er invitert med «Can edit». Sjekk sammen med henne at hun kan lagre.',ikke:'ikke testet ennå'},
-   {t:'Hold avdelingsregisteret oppdatert: kontaktperson, telefon, e-post og kartnummer.'},
-      {t:'Følg med i fanen «Statistikk». «Eksporter til Excel» lager en fil uten elevnavn, med arket «Les meg», til bruk i Copilot.',ikke:'Excel-filen er ikke åpnet i Excel eller brukt i Copilot'},
+   {t:'Grace er invitert med «Can edit» og har trolig lagret 30.11. Bekreft med henne at hun kan lagre.',ikke:'ikke bekreftet ennå'},
+   {t:'Hold avdelingsregisteret oppdatert: kontaktperson, telefon, e-post, kartnummer og «Kopi til» (får kopi av e-postene til avdelingen).'},
+   {t:'Er ringen rundt bygget ikke nok: «Endre» på avdelingen → «Piler og ring på kartet». Trykk på kartet for en rød pil der eleven skal møte. «Vis ring rundt bygget» kan slås av når det er minst én pil.'},
+   {t:'Følg med i fanen «Statistikk». «Eksporter til Excel» lager en fil uten elevnavn, med arket «Les meg», til bruk i Copilot.',ikke:'Excel-filen er ikke åpnet i Excel eller brukt i Copilot'},
    {t:'Når vanlig drift starter: «Slett eksempelsettet» under «Statistikk» (EKS-S001–S060) og «Fjern eksempler» under «Mer» (EKS-1 til EKS-5).'},
    {t:'Endres skoler, linjer eller lærefag (en linje fjernes med × under «Mer» → «Skoler og linjer»): trykk «Kopier lister til skjemaet», og lim innholdet inn i utplassering/lister.js.'},
    {t:'Av og til: «Mer» → «Eksporter» → «Kopier» som sikkerhetskopi. Den kan inneholde elevnavn – lagre den trygt og slett gamle.'}
@@ -402,11 +405,12 @@ const HUSKEKORT=[
    {t:'Har du sagt ja uten kontaktperson og oppmøtested, kommer en påminnelse ca. 4 uker før oppstart.'},
    {t:'Gi kontaktpersonen beskjed om når eleven kommer. Helst møter kontaktpersonen eleven på Ankomstsenteret første dag.'}
   ],
-  husk:['Elever under 18 jobber aldri alene, kjører ikke kran, truck eller maskiner, og gjør ikke varmt arbeid, arbeid i høyden, i trange rom eller elektrisk arbeid.'],
+  husk:['Elever under 18 jobber aldri alene, kjører ikke kran, truck eller maskiner, og gjør ikke varmt arbeid, arbeid i trange rom, elektrisk arbeid eller arbeid i høyden uten fallsikringskurs.'],
   verktoy:[]},
  {rolle:'elev',tittel:'Eleven',intro:'Du får et ark med alt du trenger når du kommer første dag. Ta vare på det hele perioden.',
   steg:[
-   {t:'Første dag: møt på Ankomstsenteret (bygg 21) – som regel mandag kl. 08:00. Der får du arket med kontaktperson, kart og regler.'},
+   {t:'Første dag: møt på Ankomstsenteret (bygg 21) – som regel mandag kl. 08:00. Står det på arket, går du så selv til Stord Academy (bygg 42). Arket får du fra skolen eller på Ankomstsenteret.'},
+   {t:'Ha med matpakke alle dager.'},
    {t:'Følg beskjeder fra kontaktpersonen. Spør hvis du er usikker – det er alltid lov.'},
    {t:'Syk: gi beskjed til kontaktpersonen før arbeidstid, og til skolen.'},
    {t:'Siste dag: vis den svarte QR-koden til kontaktpersonen, og skann den blå koden selv (7 spørsmål, ca. 2 minutter, uten navn).',ikke:'ikke testet med ekte mobil mot utskrevet ark'}
@@ -419,43 +423,46 @@ const HUSKEKORT=[
    {t:'Sørg for HMS-intro, verneutstyr og oppgaver tilpasset nivået. Eleven jobber aldri alene og gjør ikke arbeid med høy risiko.'},
    {t:'Siste dag: skann den svarte QR-koden på elevens ark, fyll ut (ca. 2 minutter), trykk «Send tilbakemelding» og send e-posten som åpnes.',ikke:'ikke testet i Outlook-appen på Aker-telefon'}
   ],
-  husk:['Stemmer ikke navnet i skjemaet: «Stemmer ikke dette? Rett opp» og skriv navnet som står under QR-koden.'],
+  husk:['Står det tomme linjer for kontaktperson på arket, skriver du navn og telefon der første dag, og navnet ditt i «Fylt ut av» siste dag.','Stemmer ikke navnet i skjemaet: «Stemmer ikke dette? Rett opp» og skriv navnet som står under QR-koden.'],
   verktoy:['E']}
 ];
 
 /* En dag for Grace: punkter i rekkefølge. t = overskrift, p = tekst, punkt = underpunkter, ikke = «ikke klart ennå» (valgfri). */
-const DAG_INTRO='Ta punktene i rekkefølge, og hopp over det som ikke gjelder i dag. Admin åpner du fra lenken i Claude; innboksen er utplassering.stord@akersolutions.com. E-post sender du slik: «Åpne i e-post» → velg avsender utplassering.stord@akersolutions.com → send → «Merk som sendt».';
+const DAG_IKKE='Grace er invitert til admin og har trolig lagret 30.11, men hun har ikke bekreftet det ennå.';
+const DAG_INTRO='Ta punktene i rekkefølge, og hopp over det som ikke gjelder i dag. E-post: «Åpne i e-post» → velg avsender utplassering.stord@akersolutions.com → send → «Merk som sendt». Rare æ, ø og å: «Åpne med eldre tegnkoding». På forespørselen viser og skjuler du en blokk ved å trykke på overskriften; ferdige steg er skjult.';
 const DAG=[
  {t:'Sjekk innboksen',p:'Se hva som har kommet siden sist:',punkt:[
   'Forespørsel fra skjemaet (emnet begynner med «Forespørsel om utplassering») → punkt 2.',
   'Svar fra en avdeling → punkt 4.',
   'Utfylte personalskjemaer fra skolen → punkt 5.',
-  'Tilbakemelding om en elev («Tilbakemelding om utplasseringselev – U-…») → ingenting å gjøre.',
+  'Tilbakemelding om en elev → ingenting å gjøre.',
   'Endring eller avlysning fra skolen → åpne forespørselen og rett den. Avlyst: sett status «Avlyst av skolen».']},
- {t:'Legg inn nye forespørsler',p:'Admin → «I dag» → «Lim inn fra skjema». Lim inn hele e-posten, sjekk forhåndsvisningen og trykk «Opprett forespørsel». Den havner under «Nye forespørsler». Kom forespørselen på telefon: «+ Ny forespørsel».',
+ {t:'Legg inn nye forespørsler',p:'«I dag» → «Lim inn fra skjema». Lim inn hele e-posten, sjekk og trykk «Opprett forespørsel». Kom den på telefon: «+ Ny forespørsel».',
   ikke:'ikke testet med en e-post sendt gjennom et ekte e-postprogram'},
- {t:'Gå gjennom «I dag» ovenfra',p:'«Nye forespørsler», «Forfalt» og «I dag» er åpne. Trykk på en rad for å åpne forespørselen. Trykk på en teller øverst for å se bare den gruppen, og trykk igjen for å se alt.',punkt:[
-  'Nye forespørsler: trykk «Svar til skolen: mottatt» og send e-posten. Åpne så forespørselen, legg til avdelingen og send «Første henvendelse» på samme måte. I tvil om den skal prioriteres: sett «Til vurdering hos Mats».',
-  'Rader med «Åpne e-postmal» (purring, påminnelse, svar til skolen): send e-posten.',
-  'Rader med Sett «Ingen tilbakemelding»: avdelingen har ikke svart på purringen. Trykk på knappen.',
+ {t:'Gå gjennom «I dag» ovenfra',p:'Trykk på en rad for å åpne forespørselen. Trykk på en teller øverst for å se bare den gruppen, og trykk igjen for å se alt.',punkt:[
+  'Nye forespørsler: send «Svar til skolen: mottatt». Åpne så forespørselen, legg til avdelingen og send «Første henvendelse». Tvil om prioritering: «Til vurdering hos Mats».',
+  'Rader med «Åpne e-postmal»: send e-posten.',
+  'Sett «Ingen tilbakemelding»: avdelingen har ikke svart på purringen. Trykk på knappen.',
   'Du er ferdig når «Forfalt» og «I dag» står på 0.']},
  {t:'Registrer svar fra avdelinger',p:'Åpne forespørselen og registrer svaret på avdelingen:',punkt:[
-  'Ja: antall elever. Huk av «Kontaktperson og oppmøtested avklart» hvis de har oppgitt det.',
+  'Ja: antall elever. Huk av «Kontaktperson og oppmøtested avklart» hvis det er oppgitt.',
   'Nei: velg årsak. «Kan ikke avgjøre nå»: sett dato for ny sjekk.',
+  'En kommentar er intern, med mindre du huker av «Ta med i svaret til skolen».',
   'Bekreft statusen admin foreslår. Svaret til skolen kommer da på «I dag».',
-  'Bekreftet: last ned personalskjemaene under «Personalskjema» og legg dem ved «Svar til skolen: bekreftet».']},
- {t:'Send personalskjemaer videre',p:'Send de utfylte skjemaene til Ankomstsenteret. Åpne forespørselen og huk av «Personalskjema sendt til Ankomstsenteret». Kom elevnavnene først nå: «Rediger» → feltet «Elever».'},
+  'Bekreftet: «Last ned personalskjema» øverst i «Svar til skolen: bekreftet», og legg filene ved.']},
+ {t:'Send personalskjemaer videre',p:'Send skjemaene til Ankomstsenteret og huk av «Personalskjema sendt til Ankomstsenteret». Send så «Til T.ESupport: navn og størrelser» og «Til Merkebua: navnelapp til hjelm» (under «Personalskjema»). Fyll inn størrelser og SAP-nr. i malen; de lagres ikke. Kom navnene først nå: «Rediger» → «Elever».',
+  ikke:'T.ESupport og Merkebua er ikke testet i selve admin eller limt inn i Outlook'},
  {t:'Lag infopakke før oppstart',p:'Åpne forespørselen → «Lag infopakke». Infopakke-siden åpnes i en ny fane:',punkt:[
   'Sjekk elevnavnene. Mangler de: lim dem inn, ett per linje, og trykk «Legg til navnene».',
-  'Er kontaktpersonen en annen: «Endre kontaktperson for denne utplasseringen». Mangler lærerens telefon: «Endre lærer for disse arkene».',
-  'Står noe med rødt, mangler det. Rett det i admin og trykk «Lag infopakke» på nytt.',
-  'Skriv ut tosidig (forside og kart på baksiden), og ta arkene med til Ankomstsenteret første dag. Del dem ut når du møter elevene.'],
-  ikke:'tosidig utskrift fra din PC er ikke testet'},
+  'Velg «Første dag – hvor møter elevene?».',
+  'Under avdelingen: «Endre kontaktperson for denne utplasseringen» eller «La kontaktperson stå tom – fylles ut for hånd på arket», og «Piler og ring på kartet» ved behov.',
+  'Rødt = mangler. Rett i admin og trykk «Lag infopakke» på nytt.',
+  'Lagre arkene som PDF og send dem med «Til skolen: infopakker» i admin. Skriver ikke skolen ut: skriv ut tosidig og del ut på Ankomstsenteret.'],
+  ikke:'tosidig utskrift på papir og «Til skolen: infopakker» i selve admin er ikke testet'},
  {t:'Avslutt etter siste dag',p:'Når admin foreslår «Gjennomført»: bekreft. Elevnavnene slettes da automatisk.'}
 ];
 
-const FOT=['Del G (statistikk) er ikke bygget ennå og er ikke med her.',
- 'Slik oppdateres siden: filen er utplassering/bruksanvisning/index.html i repoet Mtokje/verktoy. Alt innhold står i listene øverst i skriptet (META, DELER, STATUS, STEG, KANTER, SIDESPOR, HVOR, HUSKEKORT, DAG). Endre der, oppdater datoen og grunnlagsversjonen i META, og push til main. Flyten tegnes på nytt av seg selv.'];
+const FOT=['Slik oppdateres siden: filen er utplassering/bruksanvisning/index.html i repoet Mtokje/verktoy. Alt innhold står i listene øverst i skriptet (META, DELER, STATUS, STEG, KANTER, SIDESPOR, HVOR, HUSKEKORT, DAG). Endre der, oppdater datoen og grunnlagsversjonen i META, og push til main. Flyten tegnes på nytt av seg selv.'];
 
 /* ===================== tegning – trenger normalt ikke endres ===================== */
 const $=s=>document.querySelector(s);
@@ -516,7 +523,7 @@ $('#hk').innerHTML=HUSKEKORT.filter(k=>k.hoved).map(kort).join('');
 $('#hk2').innerHTML=HUSKEKORT.filter(k=>!k.hoved).map(kort).join('');
 
 /* en dag for Grace */
-$('#dagbox').innerHTML=`<div class="box w"><b>Ikke klart ennå:</b> Grace er invitert til admin, men det er ikke testet at hun kan lagre.</div><p>${esc(DAG_INTRO)}</p><ol class="dg">${DAG.map(d=>`<li><h4>${esc(d.t)}</h4>${d.p?`<p>${esc(d.p)}</p>`:''}${d.punkt?`<ul>${d.punkt.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${ikk(d.ikke)}</li>`).join('')}</ol>`;
+$('#dagbox').innerHTML=`<div class="box w"><b>Ikke klart ennå:</b> ${esc(DAG_IKKE)}</div><p>${esc(DAG_INTRO)}</p><ol class="dg">${DAG.map(d=>`<li><h4>${esc(d.t)}</h4>${d.p?`<p>${esc(d.p)}</p>`:''}${d.punkt?`<ul>${d.punkt.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${ikk(d.ikke)}</li>`).join('')}</ol>`;
 
 /* alle steg */
 $('#list').innerHTML=STEG.map(s=>`<li><div class="h"><span class="nr">${s.id}</span><b>${esc(s.t)}</b><span class="uendret">${esc(rolle(s.rolle).n)} · ${esc(FASER[s.fase])}</span>${s.del.map(part).join('')}${stHtml(s)}${s.hake?`<span class="hake">✓ ${esc(s.hake)}</span>`:''}</div>${s.tekst.map(t=>`<p>${esc(t)}</p>`).join('')}${s.ikke?`<p><span class="warn">ikke klart ennå</span> ${esc(s.ikke)}</p>`:''}${verktoy(s.del,true)}</li>`).join('')+

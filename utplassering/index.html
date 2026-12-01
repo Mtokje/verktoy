@@ -227,6 +227,7 @@ footer a{color:inherit}
       </a>
       <button class="btn" type="button" id="sentBtn">Jeg har sendt e-posten</button>
     </div>
+    <p class="mailto" id="kodNote" style="margin-top:10px"></p>
   </div>
 
   <div class="sec">
@@ -455,9 +456,19 @@ function epost(d){
 
 /* ---------- Steg ---------- */
 function show(step){state.step=step;$('#form').hidden=step!=='form';$('#send').hidden=step!=='send';$('#done').hidden=step!=='done';save();window.scrollTo(0,0)}
+/* Noen PC-er (Outlook på Windows med visse innstillinger) leser %XX i mailto-lenker som Windows-1252, ikke UTF-8: æøå blir Ã¦Ã¸Ã¥.
+   «Eldre tegnkoding» koder emne og tekst som Windows-1252. Valget huskes i nettleseren (grunnlagsdokumentet 4.4 og del C). */
+const MAILKOD_KEY='utplassering-mailkoding';
+const W1252={0x20AC:128,0x201A:130,0x0192:131,0x201E:132,0x2026:133,0x2020:134,0x2021:135,0x02C6:136,0x2030:137,0x0160:138,0x2039:139,0x0152:140,0x017D:142,0x2018:145,0x2019:146,0x201C:147,0x201D:148,0x2022:149,0x2013:150,0x2014:151,0x02DC:152,0x2122:153,0x0161:154,0x203A:155,0x0153:156,0x017E:158,0x0178:159};
+function encWin(str){let o='';for(const ch of String(str||'')){if(/[A-Za-z0-9\-_.!~*'()]/.test(ch)){o+=ch;continue}const c=ch.codePointAt(0);const b=c<128||(c>=160&&c<=255)?c:W1252[c];o+=b==null?'%3F':'%'+b.toString(16).toUpperCase().padStart(2,'0')}return o}
+let mailKod=(()=>{try{return localStorage.getItem(MAILKOD_KEY)==='win'?'win':'utf8'}catch(e){return'utf8'}})();
+function mailHref(m,kod){const enc=kod==='win'?encWin:encodeURIComponent;return`mailto:${TIL}?subject=${enc(m.emne)}&body=${enc(m.tekst)}`}
+function kodNote(m){const alt=mailKod==='win'?'utf8':'win';
+ $('#kodNote').innerHTML=(mailKod==='win'?'Åpnes med eldre tegnkoding. Ser æ, ø og å rart ut nå? ':'Ser æ, ø og å rart ut i e-posten (for eksempel «Ã¸» i stedet for «ø»)? ')+`<a id="kodAlt" data-k="${alt}" href="${esc(mailHref(m,alt))}">${alt==='win'?'Åpne med eldre tegnkoding':'Åpne med vanlig tegnkoding'}</a>`+(alt==='win'?' – valget huskes i denne nettleseren.':'')}
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#kodAlt');if(!a)return;mailKod=a.dataset.k;try{localStorage.setItem(MAILKOD_KEY,mailKod)}catch(_){}state.mailOpened=true;state.mailTid=Date.now();save();setTimeout(prepSend,0)});
 function prepSend(){const d=collect();const m=epost(d);
- const href=`mailto:${TIL}?subject=${encodeURIComponent(m.emne)}&body=${encodeURIComponent(m.tekst)}`;
- $('#mailBtn').href=href;$('#longNote').hidden=href.length<1900;
+ const href=mailHref(m,mailKod);
+ $('#mailBtn').href=href;$('#longNote').hidden=href.length<1900;kodNote(m);
  $('#sum').innerHTML=rows(d).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')+`<dt>Innsendings-ID</dt><dd><span class="ref">${esc(state.sid)}</span></dd>`;
  return m}
 function prepDone(){const d=collect();$('#doneId').textContent=state.sid;

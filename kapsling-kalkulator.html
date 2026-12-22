@@ -3,9 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="vk-versjon" content="2026-12-22">
+<meta name="description" content="Kapslingskalkulator for isolatørlærlinger: utfoldinger, mengder, vekt og pris – med 3D, oppgaver, fagprøve-case, nesting og DXF.">
 <title>Kapslingskalkulator – demo for isolatørlærlinger</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app/vk-fonts.css">
 <style>
   :root{
     --steel-900:#171e26;
@@ -21,9 +22,9 @@
     --chalk:#f4f6f8;
     --ok:#5fae7d;
     --warn:#e0a63c;
-    --mono:'IBM Plex Mono',monospace;
-    --cond:'IBM Plex Sans Condensed',sans-serif;
-    --sans:'IBM Plex Sans',sans-serif;
+    --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+    --cond:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+    --sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{background:var(--steel-900);color:var(--paper);font-family:var(--sans);font-size:15px;line-height:1.5}
@@ -81,7 +82,7 @@
     padding:11px 22px;cursor:pointer;
   }
   .viztabs button.on{color:var(--chalk);background:var(--steel-700);box-shadow:inset 0 -2px 0 var(--monje)}
-  .viztabs .nts{margin-left:auto;align-self:center;padding:0 14px;font-family:var(--mono);font-size:.65rem;color:var(--paper-dim)}
+  .viztabs .nts{margin-left:auto;align-self:center;padding:0 14px;font-family:var(--mono);font-size:.7rem;color:var(--paper-dim)}
   .vizbody{position:relative;height:460px;background:
     repeating-linear-gradient(0deg,transparent 0 39px,rgba(255,255,255,.025) 39px 40px),
     repeating-linear-gradient(90deg,transparent 0 39px,rgba(255,255,255,.025) 39px 40px),
@@ -135,14 +136,14 @@
 
   #view3d{position:absolute;inset:0;touch-action:none;overscroll-behavior:contain}
   #view3d canvas{display:block;width:100%;height:100%;touch-action:none}
-  .dragtip{position:absolute;right:10px;bottom:8px;font-family:var(--mono);font-size:.65rem;color:var(--paper-dim);pointer-events:none}
+  .dragtip{position:absolute;right:10px;bottom:8px;font-family:var(--mono);font-size:.7rem;color:var(--paper-dim);pointer-events:none}
 
   /* ---------- info-knapper og modal ---------- */
   .infoBtn{
     display:inline-flex;align-items:center;justify-content:center;
     width:15px;height:15px;margin-left:5px;vertical-align:1px;
     border:1px solid var(--paper-dim);border-radius:50%;background:none;
-    color:var(--paper-dim);font-family:var(--mono);font-size:.6rem;font-style:italic;
+    color:var(--paper-dim);font-family:var(--mono);font-size:.68rem;font-style:italic;
     cursor:pointer;line-height:1;padding:0;
   }
   .infoBtn:hover,.infoBtn:focus-visible{border-color:var(--monje);color:var(--monje);outline:none}
@@ -249,6 +250,43 @@
 
   footer{max-width:1180px;margin:0 auto;padding:0 24px 40px;font-size:.72rem;color:var(--paper-dim)}
   footer p{margin-bottom:4px}
+
+  /* ---------- Kapsling: tillegg fra audit des. 2026 ---------- */
+  /* mobil: modusvelgeren i full bredde (PRODUKSJON ble klemt mot kanten) */
+  @media(max-width:700px){.modenav{margin-left:0;width:100%}.modenav button{flex:1;padding:10px 6px}}
+  /* mobil: fast resultatlinje nederst, så du ser emne, areal og pris mens du endrer tallene */
+  .mbar{display:none}
+  @media(max-width:900px){
+    body{padding-bottom:70px}
+    .mbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;gap:10px;
+      padding:9px 14px calc(9px + env(safe-area-inset-bottom));background:var(--steel-800);border-top:1px solid var(--monje-dim);
+      box-shadow:0 -6px 18px rgba(0,0,0,.35)}
+    .mbar.off{display:none}
+    .mbar .mv{flex:1;min-width:0;display:flex;gap:14px;overflow-x:auto;font-family:var(--mono);white-space:nowrap;scrollbar-width:none}
+    .mbar .mv::-webkit-scrollbar{display:none}
+    .mbar .mv span{display:flex;flex-direction:column;line-height:1.2}
+    .mbar .mv small{font-size:.68rem;color:var(--paper-dim);letter-spacing:.05em;text-transform:uppercase}
+    .mbar .mv b{font-size:1rem;color:var(--monje);font-weight:600}
+    .mbar button{flex:none;background:var(--steel-900);border:1px solid var(--line);color:var(--paper);font-family:var(--cond);font-weight:600;
+      font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;padding:9px 12px;border-radius:4px;cursor:pointer}
+  }
+  @media print{.mbar{display:none !important}}
+
+  /* ---------- Verktøykassen felles (audit des. 2026) ---------- */
+  .vk-home{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px 0 7px;flex:none;align-self:center;border:1px solid var(--line);border-radius:4px;color:var(--paper-dim);text-decoration:none;font-family:var(--mono);font-size:.72rem;letter-spacing:.02em}
+  .vk-home:hover,.vk-home:focus-visible{border-color:var(--monje);color:var(--monje)}
+  .vk-home svg{flex:none}
+  @media(max-width:900px){.vk-home span{display:none}.vk-home{padding:0;width:32px;justify-content:center}}
+  @media print{.vk-home{display:none !important}}
+  /* større treffflate på de små info-knappene (ca. 36 px) uten å endre utseendet */
+  .q,.infoBtn{position:relative}
+  .q::after,.infoBtn::after{content:"";position:absolute;inset:-9px -10px -5px}
+  /* lesbarhet: de minste tekstene opp ett hakk */
+  .field label{font-size:.72rem}
+  .field .hint{font-size:.78rem;line-height:1.5}
+  /* synlig tastaturfokus overalt */
+  :focus-visible{outline:2px solid var(--monje);outline-offset:2px}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important;scroll-behavior:auto !important}}
 </style>
 <link rel="manifest" href="app/kapsling-kalkulator.webmanifest">
 <meta name="theme-color" content="#1C2733">
@@ -260,6 +298,7 @@
 <body>
 
 <header>
+  <a class="vk-home" href="./" aria-label="Til Verktøykassen" title="Til Verktøykassen"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Verktøykassen</span></a>
   <h1>Kapsling<span>／</span>kalkulator</h1>
   <div class="sub">RETT KAPSEL · SEGMENTBEND · KON · T-STYKKE · ENDEBUNN &nbsp;—&nbsp; utfolding, m², vekt og pris regnes fortløpende &nbsp;·&nbsp; demo for isolatørlærlinger</div>
   <div class="modenav">
@@ -610,6 +649,7 @@
 <footer>
   <p>Materialer og minstetykkelser etter vanlig praksis / NORSOK M-004: aluminium (AlMn1), rustfritt stål AISI 316 2D og alu-sink (kun landanlegg med lavt korrosivt miljø). Utfoldinger etter klassisk platekonstruksjon: rett kapsel = rektangel, segmentbend = sinuskurver, konsentrisk kon = ringsektor, eksentrisk kon = trekantmetoden, avstikker = fiskemunn + hull i hovedkapsel.</p>
   <p>Fagstoff og arbeidsregler er kontrollert mot Gyldendals lærebøker for isolatørfaget («Isolering og overflatebeskyttelse» og «Bransjelære med tegning og fagregning») samt akademiets treningssett. Priser på plate og festemateriell er veiledende utgangspunkt og varierer med leverandør, mengde og marked – rediger satsene og kontrollér mot egne innkjøpspriser. Demo bygget med Claude. Kontrollér alltid mot isometrisk tegning, isolasjonsklasse og gjeldende spek før produksjon.</p>
+  <p>Versjon 2026-12-22</p>
 </footer>
 
 <!-- ================= LÆRING ================= -->
@@ -750,7 +790,13 @@
   </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<div class="mbar off" id="mbar" aria-live="polite">
+  <div class="mv" id="mbarVals"></div>
+  <button type="button" id="mbarGo">Vis alt</button>
+</div>
+
+<!-- three.js r128 ligger lokalt (virker offline). Brukes fila løs uten app/-mappen, hentes den fra CDN i stedet. -->
+<script src="app/vendor/three-r128.min.js" onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';s.onload=function(){if(typeof render==='function'){try{render()}catch(e){}}};document.head.appendChild(s)"></script>
 <script>
 /* ============================================================
    DATATABELLER
@@ -1184,7 +1230,7 @@ Klippes med snepper i kragen for å brette rundt kapsel og rør.`};
    SVG-UTFOLDING
    ============================================================ */
 function svgOpen(x0,y0,w,h){
-  return `<svg viewBox="${x0} ${y0} ${w} ${h}" preserveAspectRatio="xMidYMid meet" font-family="IBM Plex Mono,monospace">`;
+  return `<svg viewBox="${x0} ${y0} ${w} ${h}" preserveAspectRatio="xMidYMid meet" font-family="IBM Plex Mono,ui-monospace,Menlo,Consolas,monospace">`;
 }
 function dimH(x1,x2,y,txt,lw,fs){
   return `<g stroke="#9aa6b1" stroke-width="${lw}" fill="none">
@@ -1686,9 +1732,11 @@ const MATCOL = {alu:0xc7ccd1, rf:0xe0e3e7, az:0x9aa0a6};
 function ensure3d(){
   if (three) return true;
   if (typeof THREE==='undefined'){
-    $('view3d').insertAdjacentHTML('afterbegin','<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9aa6b1;font-family:var(--mono);font-size:.8rem;text-align:center;padding:20px">3D-visning krever internett-tilgang<br>(three.js lastes fra CDN)</div>');
+    /* vises én gang – tidligere ble meldingen lagt inn på nytt for hvert klikk */
+    if (!$('no3dMsg')) $('view3d').insertAdjacentHTML('afterbegin','<div id="no3dMsg" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9aa6b1;font-family:var(--mono);font-size:.8rem;text-align:center;padding:20px">3D-visningen fikk ikke lastet three.js.<br>Sjekk at mappen app/vendor ligger sammen med verktøyet, eller koble til nett.</div>');
     return false;
   }
+  if ($('no3dMsg')) $('no3dMsg').remove();
   const holder = $('view3d');
   const renderer = new THREE.WebGLRenderer({antialias:true,alpha:true});
   renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
@@ -1934,7 +1982,17 @@ function render(){
   drawList(s,c);
   drawCards(s,c);
   if (three && !$('view3d').classList.contains('hidden')) build3d(s,c);
+
+  // mobil: resultatlinje nederst (bare i kalkulator-modus)
+  const e0 = c.emner && c.emner[0];
+  $('mbarVals').innerHTML =
+    (e0 ? '<span><small>Emne</small><b>'+fmt(e0.B,0)+' × '+fmt(e0.H,0)+'</b></span>' : '') +
+    '<span><small>Areal</small><b>'+fmt(c.aBruttoT/1e6,3)+' m²</b></span>' +
+    '<span><small>Pris</small><b>'+fmt(c.prisSum,0)+' kr</b></span>';
+  mbarSync();
 }
+let mbarHidden = false;   // settes når utfoldingen selv er synlig på skjermen
+function mbarSync(){ $('mbar').classList.toggle('off', mbarHidden || $('modeCalc').classList.contains('hidden')); }
 
 /* ============================================================
    UI
@@ -2003,6 +2061,11 @@ function setMode(m){
     $('nav'+k[0].toUpperCase()+k.slice(1)).classList.toggle('on', k===m);
   }
   if (m==='prod') renderProj();
+  mbarSync();
+}
+$('mbarGo').addEventListener('click', ()=>{ document.querySelector('#modeCalc .vizcard').scrollIntoView({behavior:'smooth', block:'start'}); });
+if ('IntersectionObserver' in window){
+  new IntersectionObserver(es=>{ mbarHidden = es[0].isIntersecting; mbarSync(); }, {threshold:0.2}).observe(document.querySelector('#modeCalc .vizcard'));
 }
 ['Calc','Learn','Prod'].forEach(n=>$('nav'+n).addEventListener('click',()=>setMode(n.toLowerCase())));
 
@@ -2637,10 +2700,10 @@ function renderNest(){
     +plates.map((pl,pi)=>{
       const x0=pi*(PW+60);
       return `<rect x="${x0}" y="20" width="${PW}" height="${PH}" fill="none" stroke="#4a5866" stroke-width="3"/>`
-        +`<text x="${x0}" y="14" font-size="${PH/28}" fill="#9aa6b1" font-family="IBM Plex Mono">Plate ${pi+1}</text>`
+        +`<text x="${x0}" y="14" font-size="${PH/28}" fill="#9aa6b1" font-family="IBM Plex Mono,ui-monospace,Menlo,Consolas,monospace">Plate ${pi+1}</text>`
         +pl.shelves.map(sh=>sh.rects.map(r=>
           `<rect x="${x0+r.x}" y="${20+r.y}" width="${r.w-marg}" height="${r.h-marg}" fill="rgba(212,85,46,.15)" stroke="#d4552e" stroke-width="2"/>`
-          +`<text x="${x0+r.x+(r.w-marg)/2}" y="${20+r.y+(r.h-marg)/2}" font-size="${Math.min((r.h-marg)*0.5,PH/22)}" fill="#e8ebee" text-anchor="middle" dominant-baseline="middle" font-family="IBM Plex Mono">${r.label}${r.rot?'↻':''}</text>`).join('')).join('');
+          +`<text x="${x0+r.x+(r.w-marg)/2}" y="${20+r.y+(r.h-marg)/2}" font-size="${Math.min((r.h-marg)*0.5,PH/22)}" fill="#e8ebee" text-anchor="middle" dominant-baseline="middle" font-family="IBM Plex Mono,ui-monospace,Menlo,Consolas,monospace">${r.label}${r.rot?'↻':''}</text>`).join('')).join('');
     }).join('')+'</svg>';
 }
 ['plSize','plW','plH','plMarg'].forEach(id=>$(id).addEventListener('input',renderNest));

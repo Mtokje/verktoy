@@ -1,44 +1,69 @@
 <!DOCTYPE html>
-<html lang="no">
+<html lang="nb">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="vk-versjon" content="2026-12-22">
+<meta name="description" content="Truck-veiviser for sertifisert sikkerhetsopplæring (T1–T5, C1, T8): forkunnskaper, fadderkjøring, bestilling av kompetansebevis og oversikt over deltakere.">
 <title>Truck-veiviser · Sertifisert sikkerhetsopplæring · Academy</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link rel="stylesheet" href="app/vk-fonts.css">
+<!-- SheetJS ligger lokalt (virker offline). Mangler app/-mappen, prøves CDN; uten begge eksporteres CSV i stedet. -->
+<script src="app/vendor/xlsx-0.18.5.full.min.js" defer onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';document.head.appendChild(s)"></script>
 <style>
   :root{
-    --bg:#f4f6f9; --panel:#ffffff; --ink:#1c2733; --muted:#5c6b7a;
-    --line:#dde4ec; --blue:#1660a8; --blue-soft:#e8f1fa;
+    /* Lys variant av Verktøykassens formspråk (samme farger/skrifter som menysiden).
+       --blue er beholdt som variabelnavn, men er nå «ink» – merkefargen er signaloransje. */
+    --bg:#E9EDF0; --panel:#ffffff; --ink:#1C2733; --muted:#55636F;
+    --line:#C6CFD6; --blue:#1C2733; --blue-soft:#DFE5EA; --signal:#F26722;
     --green:#1e7d43; --green-soft:#e5f4ea;
     --amber:#a86a00; --amber-soft:#fdf2dc;
     --red:#b3372e; --red-soft:#fbe9e7;
     --locked:#eef1f5; --locked-ink:#98a4b1;
-    --navy:#0e2a43;
+    --navy:#1C2733;
     font-size:16px;
   }
   *{box-sizing:border-box; margin:0; padding:0;}
-  body{font-family:"Segoe UI", system-ui, -apple-system, Arial, sans-serif; background:var(--bg); color:var(--ink); padding-bottom:60px;}
+  body{font-family:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background:var(--bg); color:var(--ink); padding-bottom:60px; line-height:1.45;}
+  :focus-visible{outline:2px solid var(--signal); outline-offset:2px;}
 
   header.top{background:var(--navy); color:#fff; padding:18px 28px 0;}
   .toprow{display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap;}
-  header.top h1{font-size:1.2rem; font-weight:600;}
-  header.top p{color:#b8cadd; font-size:.85rem; margin-top:3px; max-width:760px;}
+  header.top .eyebrow{font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace; font-size:.7rem; letter-spacing:.14em; text-transform:uppercase; color:#9AA6B1;}
+  header.top h1{font-family:"Saira Condensed","IBM Plex Sans Condensed","Arial Narrow",sans-serif; font-size:1.9rem; font-weight:800; line-height:1.05; text-transform:uppercase; letter-spacing:.01em;}
+  header.top h1 span{color:var(--signal);}
+  header.top p{color:#C6CFD6; font-size:.86rem; margin-top:4px; max-width:760px;}
+  .titlerow{display:flex; gap:14px; align-items:flex-start;}
+  .vk-home{display:inline-flex; align-items:center; gap:6px; height:34px; padding:0 11px 0 8px; flex:none; margin-top:2px; border:1.5px solid #3D4B59; border-radius:6px;
+           color:#C6CFD6; text-decoration:none; font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace; font-size:.74rem;}
+  .vk-home:hover,.vk-home:focus-visible{border-color:var(--signal); color:#fff;}
+  @media (max-width:820px){ .vk-home span{display:none;} .vk-home{padding:0; width:34px; justify-content:center;} header.top{padding:16px 16px 0;} .membanner{padding:7px 16px;} .layout{padding:16px;} }
+  @media print{ .vk-home,.filebtns,.tabs,.membanner{display:none !important;} }
   .filebtns{display:flex; gap:8px; flex-wrap:wrap;}
-  .filebtn{border:1.5px solid #3a5f85; background:#173a5c; color:#dbe8f5; border-radius:8px;
-           padding:8px 13px; font-size:.82rem; font-weight:600; cursor:pointer;}
-  .filebtn:hover{background:#1e4a75;}
+  .filebtn{border:1.5px solid #3D4B59; background:#26333F; color:#E9EDF0; border-radius:6px;
+           padding:9px 14px; font:inherit; font-size:.84rem; font-weight:600; cursor:pointer; min-height:40px;}
+  .filebtn:hover{border-color:var(--signal);}
+  .filebtn.attn{background:var(--signal); border-color:var(--signal); color:#fff;}
   .tabs{display:flex; gap:6px; padding:14px 0 0;}
-  .tab{border:none; cursor:pointer; padding:10px 18px; font-size:.92rem; font-weight:600;
-       border-radius:10px 10px 0 0; background:#173a5c; color:#a9c1d9;}
+  .tab{border:none; cursor:pointer; padding:11px 18px; font:inherit; font-size:.92rem; font-weight:600;
+       border-radius:6px 6px 0 0; background:#26333F; color:#C6CFD6;}
   .tab.active{background:var(--bg); color:var(--ink);}
 
-  .membanner{background:var(--amber-soft); color:#6b4a09; font-size:.8rem; padding:7px 28px; border-bottom:1px solid #eadfc3;}
+  .membanner{background:var(--amber-soft); color:#6b4a09; font-size:.84rem; padding:8px 28px; border-bottom:1px solid #eadfc3;}
+  .membanner.saved{background:var(--green-soft); color:#17512d; border-color:#c5e2cf;}
+  .membanner.dirty{background:#FDE8DC; color:#7A300A; border-color:#F3C4A8;}
 
   .layout{display:grid; grid-template-columns:250px minmax(0,1fr) 330px; gap:20px; padding:20px 28px; align-items:start;}
   @media (max-width:1200px){ .layout{grid-template-columns:230px minmax(0,1fr);} .statuspanel{grid-column:1 / -1; position:static;} }
-  @media (max-width:820px){ .layout{grid-template-columns:1fr;} }
+  @media (max-width:820px){ .layout{grid-template-columns:minmax(0,1fr);} }
+  /* Smal skjerm: innholdet sprengte bredden (1fr = minst innholdets bredde, og merkelappene kunne ikke brytes).
+     Kolonnene får nå krympe, og lange merkelapper brytes over flere linjer. */
+  .layout > *{min-width:0;}
+  .card h2{overflow-wrap:anywhere;}
+  .statusrow > span:first-child{min-width:0;}
+  .statusrow .pill, .extbox h3 .pill{white-space:normal; text-align:right; max-width:60%; flex:0 0 auto;}   /* korte merkelapper holder én linje, lange brytes */
+  .person .prow, .pname{min-width:0;}
 
-  .card{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:14px;}
+  .card{background:var(--panel); border:1.5px solid var(--line); border-radius:6px; padding:16px 18px; margin-bottom:14px;}
   .card h2{font-size:.98rem; margin-bottom:4px;}
   .card .hint{color:var(--muted); font-size:.83rem; margin-bottom:10px;}
 
@@ -49,19 +74,19 @@
   .pill.off{background:var(--locked); color:var(--locked-ink);}
   .pill.blue{background:var(--blue-soft); color:var(--blue);}
 
-  .chipbtn{border:1.5px solid var(--line); background:#fff; color:var(--ink); padding:7px 13px;
-           border-radius:8px; cursor:pointer; font-size:.86rem;}
+  .chipbtn{border:1.5px solid var(--line); background:#fff; color:var(--ink); padding:9px 13px;
+           border-radius:6px; cursor:pointer; font:inherit; font-size:.86rem; min-height:40px;}
   .chipbtn:hover{border-color:var(--blue);}
   .chipbtn.sel{background:var(--blue); border-color:var(--blue); color:#fff; font-weight:600;}
   .radio-row{display:flex; flex-wrap:wrap; gap:8px; margin-top:6px;}
 
   label.chk{display:flex; align-items:flex-start; gap:9px; padding:6px 0; cursor:pointer; font-size:.88rem;}
-  label.chk input{width:17px; height:17px; margin-top:1px; accent-color:var(--blue); cursor:pointer; flex:none;}
+  label.chk input{width:19px; height:19px; margin-top:1px; accent-color:var(--blue); cursor:pointer; flex:none;}
   label.chk.disabled{opacity:.45; cursor:not-allowed;}
   label.chk.disabled input{cursor:not-allowed;}
   .donedate{color:var(--muted); font-size:.75rem; font-weight:400;}
 
-  .orderbtn{border:none; border-radius:8px; padding:10px 16px; font-size:.9rem; font-weight:700; cursor:pointer;
+  .orderbtn{border:none; border-radius:6px; padding:11px 16px; font:inherit; font-size:.9rem; font-weight:700; cursor:pointer;
             background:var(--green); color:#fff;}
   .orderbtn:disabled{background:var(--locked); color:var(--locked-ink); cursor:not-allowed;}
   .orderbtn.done{background:var(--green-soft); color:var(--green); cursor:default;}
@@ -74,19 +99,19 @@
   /* ---------- deltakerliste ---------- */
   .peoplecol .card{padding:14px;}
   .addrow{display:flex; gap:6px; margin-bottom:12px;}
-  .addrow input{flex:1; min-width:0; border:1.5px solid var(--line); border-radius:8px; padding:8px 10px; font-size:.86rem;}
+  .addrow input{flex:1; min-width:0; border:1.5px solid var(--line); border-radius:6px; padding:9px 10px; font:inherit; font-size:.9rem;}
   .addrow input:focus{outline:none; border-color:var(--blue);}
-  .addrow button{border:none; background:var(--blue); color:#fff; border-radius:8px; width:36px; font-size:1.1rem; font-weight:700; cursor:pointer; flex:none;}
+  .addrow button{border:none; background:var(--blue); color:#fff; border-radius:6px; width:42px; font-size:1.1rem; font-weight:700; cursor:pointer; flex:none;}
   .person{border:1.5px solid var(--line); border-radius:9px; padding:9px 10px; margin-bottom:7px; cursor:pointer; background:#fff;}
   .person:hover{border-color:var(--blue);}
   .person.sel{border-color:var(--blue); background:var(--blue-soft);}
   .person .prow{display:flex; justify-content:space-between; align-items:center; gap:6px;}
   .person .pname{font-weight:700; font-size:.88rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
-  .person .del{border:none; background:none; color:var(--locked-ink); cursor:pointer; font-size:.85rem; flex:none;}
+  .person .del{border:none; background:none; color:var(--muted); cursor:pointer; font-size:.95rem; flex:none; min-width:32px; min-height:32px; border-radius:6px;}
   .person .del:hover{color:var(--red);}
   .person .stage{font-size:.72rem; color:var(--muted); margin-top:3px;}
   .pbar{height:5px; background:var(--locked); border-radius:99px; margin-top:6px; overflow:hidden;}
-  .pbar > div{height:100%; background:var(--green); border-radius:99px; transition:width .3s;}
+  .pbar > div{height:100%; background:var(--signal); border-radius:99px; transition:width .3s;}
   .emptylist{color:var(--muted); font-size:.83rem; text-align:center; padding:10px 0;}
 
   /* ---------- veiviser ---------- */
@@ -135,23 +160,27 @@
 
 <header class="top">
   <div class="toprow">
-    <div>
-      <h1>Truck-veiviser · Sertifisert sikkerhetsopplæring T1–T5 · C1 · T8</h1>
+    <div class="titlerow">
+      <a class="vk-home" href="./" aria-label="Til Verktøykassen" title="Til Verktøykassen"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Verktøykassen</span></a>
+      <div>
+      <div class="eyebrow">Sertifisert sikkerhetsopplæring · T1–T5 · C1 · T8</div>
+      <h1>Truck-<span>veiviser</span></h1>
       <p>T4 er grunnkurset (Modul 1.1 + Modul 2.2, 14 t). T1/T2/T3/T5 bygges på med 20 t fadderkjøring + bekreftelse fra Ansvarlig Instruktør. C1 og T8 krever i tillegg 1 dag klasseromsundervisning.</p>
+      </div>
     </div>
     <div class="filebtns">
-      <button class="filebtn" onclick="saveFile()">💾 Lagre til fil</button>
-      <button class="filebtn" onclick="document.getElementById('fileinput').click()">📂 Åpne fil</button>
-      <button class="filebtn" onclick="exportExcel()">⬇ Eksporter til Excel</button>
-      <input type="file" id="fileinput" accept=".json" style="display:none" onchange="loadFile(this)">
+      <button class="filebtn" id="savebtn" type="button" onclick="saveFile()">Lagre til fil</button>
+      <button class="filebtn" type="button" onclick="document.getElementById('fileinput').click()">Åpne fil</button>
+      <button class="filebtn" type="button" onclick="exportExcel()">Eksporter til Excel</button>
+      <input type="file" id="fileinput" accept=".json,application/json" style="display:none" aria-label="Åpne lagret fil" onchange="loadFile(this)">
     </div>
   </div>
-  <div class="tabs">
-    <button class="tab active" data-view="wizard">① Veiviser</button>
-    <button class="tab" data-view="overview">② Oversikt</button>
+  <div class="tabs" role="tablist" aria-label="Visning">
+    <button class="tab active" type="button" role="tab" aria-selected="true" data-view="wizard">Veiviser</button>
+    <button class="tab" type="button" role="tab" aria-selected="false" data-view="overview">Oversikt</button>
   </div>
 </header>
-<div class="membanner">⚠ Data ligger kun i minnet mens siden er åpen. Bruk <strong>Lagre til fil</strong> før du lukker, og <strong>Åpne fil</strong> neste gang.</div>
+<div class="membanner" id="membanner" role="status">Data ligger kun i minnet mens siden er åpen. Bruk <strong>Lagre til fil</strong> før du lukker, og <strong>Åpne fil</strong> neste gang.</div>
 
 <!-- ============ VEIVISER ============ -->
 <div class="layout" id="view-wizard">
@@ -160,8 +189,8 @@
     <div class="card">
       <h2 style="margin-bottom:10px;">Deltakere</h2>
       <div class="addrow">
-        <input type="text" id="newname" placeholder="Nytt navn…" onkeydown="if(event.key==='Enter')addPerson()">
-        <button onclick="addPerson()" title="Legg til">+</button>
+        <input type="text" id="newname" placeholder="Nytt navn…" aria-label="Navn på ny deltaker" autocomplete="off" onkeydown="if(event.key==='Enter')addPerson()">
+        <button type="button" onclick="addPerson()" title="Legg til deltaker" aria-label="Legg til deltaker">+</button>
       </div>
       <div id="peoplelist"></div>
     </div>
@@ -184,27 +213,40 @@
 <footer class="note">
   Regelgrunnlag: Forskrift om utførelse av arbeid (best.nr. 703) §§ 10-1 til 10-4 og Organisering, ledelse og medvirkning (best.nr. 701) §§ 8-1, 8-2, 9-1, 9-2.
   T4 tatt hos annen virksomhet: Academy skal bekrefte kompetansekortet (T4) før kort med tilleggskompetanse bestilles – kortet skal alltid også vise T4.
-  For løftekapasitet over 10 000 kg: se opplæringsplan modul 3.2 og 4.2, kapittel 7. Husk i tillegg typeopplæring på det konkrete arbeidsutstyret.
+  For løftekapasitet over 10 000 kg: se opplæringsplan modul 3.2 og 4.2, kapittel 7. Husk i tillegg typeopplæring på det konkrete arbeidsutstyret. Klassenavn etter Arbeidstilsynets opplæringsplaner (modul 2.2 og 3.2).
+  <br>Versjon 2026-12-22
 </footer>
 
 <script>
 /* =====================================================
    KLASSER OG TILSTAND
    ===================================================== */
+/* Klassenavn etter Arbeidstilsynets opplæringsplaner (modul 2.2 for T1–T5, modul 3.2 kap. 7 for T6–T8,
+   tilleggsmodul for C1/C2). Foreslått rettet i audit des. 2026 – til nå har T3 stått som «Svinggaffel-/sidelaster»,
+   T5 som «Sidestablende truck» og T8 som «Lastebilmontert truck». Sidestablende hører til T3, sidelaster er T5,
+   og T8 er motvektstruck over 10 tonn. De nye navnene ligger klare bak bryteren NYE_KLASSENAVN, som står AV
+   til ansvarlig for sertifisert opplæring har bekreftet dem. */
+const NYE_KLASSENAVN = false;   // false = navnene som har stått til nå. true = navn etter Arbeidstilsynets opplæringsplaner (bekreftes først).
+const KLASSENAVN = NYE_KLASSENAVN
+  ? {T1:"Lavtløftende palle- og plukktruck", T2:"Skyvemast- og støttebenstruck", T3:"Svinggaffel-/sidestablende og høytløftende plukktruck",
+     T5:"Sidelaster", C1:"Teleskoptruck (t.o.m. 10 tonn)", T8:"Motvektstruck over 10 tonn"}
+  : {T1:"Lavtløftende plukktruck", T2:"Skyvemast-/støttebenstruck", T3:"Svinggaffel-/sidelaster",
+     T5:"Sidestablende truck", C1:"Teleskoptruck", T8:"Lastebilmontert truck"};
 const CLS = {
-  T1:{name:"Lavtløftende plukktruck", classroom:false, atCourseOk:true},
-  T2:{name:"Skyvemast-/støttebenstruck", classroom:false, atCourseOk:true},
-  T3:{name:"Svinggaffel-/sidelaster", classroom:false, atCourseOk:true},
-  T5:{name:"Sidestablende truck", classroom:false, atCourseOk:true},
-  C1:{name:"Teleskoptruck", classroom:true, atCourseOk:false},
-  T8:{name:"Lastebilmontert truck", classroom:true, atCourseOk:false}
+  T1:{name:KLASSENAVN.T1, classroom:false, atCourseOk:true},
+  T2:{name:KLASSENAVN.T2, classroom:false, atCourseOk:true},
+  T3:{name:KLASSENAVN.T3, classroom:false, atCourseOk:true},
+  T5:{name:KLASSENAVN.T5, classroom:false, atCourseOk:true},
+  C1:{name:KLASSENAVN.C1, classroom:true, atCourseOk:false},
+  T8:{name:KLASSENAVN.T8, classroom:true, atCourseOk:false}
 };
 const CLASSES = Object.keys(CLS);
 
 let APP = { people: [], selectedId: null };
 let uid = 1;
 
-function today(){ return new Date().toISOString().slice(0,10); }
+// Lokal dato (YYYY-MM-DD). Før: toISOString() = UTC, som ga gårsdagens dato mellom midnatt og kl. 01/02 norsk tid.
+function today(){ const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
 function fmtDate(d){ if(!d) return ""; const [y,m,dd]=d.split("-"); return `${dd}.${m}.${y}`; }
 
 function freshPerson(name){
@@ -445,7 +487,7 @@ function deletePerson(ev, id){
    FANER
    ===================================================== */
 function showView(v){
-  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === v));
+  document.querySelectorAll(".tab").forEach(t => { const on = t.dataset.view === v; t.classList.toggle("active", on); t.setAttribute("aria-selected", String(on)); });
   document.getElementById("view-wizard").style.display = v === "wizard" ? "grid" : "none";
   document.getElementById("view-overview").style.display = v === "overview" ? "block" : "none";
 }
@@ -458,10 +500,10 @@ function renderPeople(){
   const el = document.getElementById("peoplelist");
   if (!APP.people.length){ el.innerHTML = `<div class="emptylist">Ingen deltakere ennå.<br>Legg til et navn over.</div>`; return; }
   el.innerHTML = APP.people.map(p => `
-    <div class="person ${p.id===APP.selectedId ? "sel":""}" onclick="selectPerson('${p.id}')">
+    <div class="person ${p.id===APP.selectedId ? "sel":""}" role="button" tabindex="0" aria-pressed="${p.id===APP.selectedId}" onclick="selectPerson('${p.id}')" onkeydown="if((event.key==='Enter'||event.key===' ')&&event.target===this){event.preventDefault();selectPerson('${p.id}')}">
       <div class="prow">
         <span class="pname">${esc(p.name)}</span>
-        <button class="del" title="Slett" onclick="deletePerson(event,'${p.id}')">✕</button>
+        <button class="del" type="button" title="Slett ${esc(p.name)}" aria-label="Slett ${esc(p.name)}" onclick="deletePerson(event,'${p.id}')">✕</button>
       </div>
       <div class="stage">${R.stage(p)}</div>
       <div class="pbar"><div style="width:${R.progress(p)}%"></div></div>
@@ -730,7 +772,7 @@ function renderOverview(){
       : lk.delivered ? `<span class="pill ok">Utlevert ${fmtDate(lk.deldate)}</span>`
       : lk.received ? `<span class="pill wait">Mottatt</span>`
       : `<span class="pill blue">Bestilt ${fmtDate(lk.orddate)}</span>`;
-    return `<tr onclick="selectPerson('${p.id}')"><td class="nm">${esc(p.name)}</td><td>${m11}</td><td>${t4}</td><td>${kort}</td>${cls}<td>${kstat}</td>
+    return `<tr tabindex="0" onclick="selectPerson('${p.id}')" onkeydown="if(event.key==='Enter'){selectPerson('${p.id}')}"><td class="nm">${esc(p.name)}</td><td>${m11}</td><td>${t4}</td><td>${kort}</td>${cls}<td>${kstat}</td>
       <td><div class="pbar" style="min-width:70px;"><div style="width:${R.progress(p)}%"></div></div><small style="color:var(--muted)">${R.progress(p)} %</small></td></tr>`;
   }).join("");
   el.innerHTML = `<table class="ov">${head}${body}</table>`;
@@ -739,13 +781,59 @@ function renderOverview(){
 /* =====================================================
    LAGRING / EKSPORT
    ===================================================== */
+/* Ulagrede endringer: sammenligner deltakerdata med det som sist ble lagret/åpnet.
+   Brukes til banneret øverst og til advarselen når siden lukkes. */
+let savedSnap = "[]", savedAt = null;
+function isDirty(){ return JSON.stringify(APP.people) !== savedSnap; }
+function markSaved(){ savedSnap = JSON.stringify(APP.people); savedAt = new Date(); }
+function renderBanner(){
+  const b = document.getElementById("membanner"), sb = document.getElementById("savebtn");
+  const dirty = isDirty();
+  b.classList.toggle("dirty", dirty); b.classList.toggle("saved", !dirty && !!savedAt);
+  sb.classList.toggle("attn", dirty);
+  if (dirty) b.innerHTML = "<strong>Ulagrede endringer.</strong> Data ligger kun i minnet mens siden er åpen – trykk <strong>Lagre til fil</strong> før du lukker.";
+  else if (savedAt) b.innerHTML = "Alt er lagret til fil (kl. " + String(savedAt.getHours()).padStart(2,"0") + "." + String(savedAt.getMinutes()).padStart(2,"0") + "). Bruk <strong>Åpne fil</strong> neste gang.";
+  else b.innerHTML = "Data ligger kun i minnet mens siden er åpen. Bruk <strong>Lagre til fil</strong> før du lukker, og <strong>Åpne fil</strong> neste gang.";
+}
+window.addEventListener("beforeunload", e => { if (isDirty()){ e.preventDefault(); e.returnValue = ""; } });
+
 function saveFile(){
   const blob = new Blob([JSON.stringify({version:2, saved:new Date().toISOString(), uid, app:APP}, null, 2)], {type:"application/json"});
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = "truck-veiviser-" + today() + ".json";
   a.click();
-  URL.revokeObjectURL(a.href);
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  markSaved(); renderBanner();
+}
+
+/* Innlest fil er utrygg inntil den er vasket: id-er og datoer settes rett inn i HTML/onclick,
+   så alt som ikke har forventet form fjernes eller erstattes. */
+function cleanDate(v){ return (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v)) ? v : null; }
+function sanitizePerson(p, i){
+  if (!p || typeof p !== "object") return null;
+  const n = freshPerson(String(p.name == null ? "Uten navn" : p.name).slice(0,120));
+  n.id = (typeof p.id === "string" && /^[A-Za-z0-9_-]{1,24}$/.test(p.id)) ? p.id : "imp" + i;
+  n.created = cleanDate(p.created) || today();
+  n.m11 = ["none","has","combo"].includes(p.m11) ? p.m11 : "none"; n.m11date = cleanDate(p.m11date);
+  n.t4 = ["none","academy","external"].includes(p.t4) ? p.t4 : "none"; n.t4date = cleanDate(p.t4date);
+  n.t4verified = !!p.t4verified; n.t4verdate = cleanDate(p.t4verdate);
+  n.t4ordered = !!p.t4ordered; n.t4orddate = cleanDate(p.t4orddate);
+  n.aiPhoto = !!p.aiPhoto; n.tpReg = !!p.tpReg;
+  CLASSES.forEach(c => {
+    const e = (p.ext && p.ext[c]) || {}, t = n.ext[c];
+    ["sel","atCourse","fadder","classroom","ai","ordered"].forEach(k => t[k] = !!e[k]);
+    ["fadderdate","classroomdate","aidate","orddate"].forEach(k => t[k] = cleanDate(e[k]));
+  });
+  const okCls = ["T4"].concat(CLASSES);
+  n.cards = (Array.isArray(p.cards) ? p.cards : []).map(k => ({
+    classes: (Array.isArray(k && k.classes) ? k.classes : []).filter(c => okCls.includes(c)),
+    orddate: cleanDate(k && k.orddate) || today(),
+    received: !!(k && k.received), recdate: cleanDate(k && k.recdate),
+    delivered: !!(k && k.delivered), deldate: cleanDate(k && k.deldate)
+  })).filter(k => k.classes.length);
+  n.log = (Array.isArray(p.log) ? p.log : []).slice(0,500).map(h => ({d: cleanDate(h && h.d) || "", txt: String((h && h.txt) || "").slice(0,300)}));
+  return n;
 }
 function loadFile(input){
   const f = input.files[0];
@@ -754,23 +842,24 @@ function loadFile(input){
   rd.onload = () => {
     try{
       const data = JSON.parse(rd.result);
-      if (!data.app || !Array.isArray(data.app.people)) throw new Error("Ugyldig format");
-      // sikre at nye klasser finnes på gamle personer
+      if (!data || !data.app || !Array.isArray(data.app.people)) throw new Error("Ugyldig format");
+      if (isDirty() && !confirm("Du har ulagrede endringer. Åpne filen likevel? Endringene som ikke er lagret, går tapt.")) return;
+      // vask innholdet (se sanitizePerson) – sikrer også at nye klasser/felt finnes på gamle filer
+      const seenIds = new Set();
+      data.app.people = data.app.people.map(sanitizePerson).filter(Boolean);
+      data.app.people.forEach((p, i) => { while (seenIds.has(p.id)) p.id = "imp" + i + "x" + seenIds.size; seenIds.add(p.id); });
+      data.app.selectedId = typeof data.app.selectedId === "string" ? data.app.selectedId : null;
       data.app.people.forEach(p => {
-        if (!Array.isArray(p.cards)) p.cards = [];
-        CLASSES.forEach(c => {
-          if (!p.ext[c]) p.ext[c] = {sel:false, atCourse:false, fadder:false, fadderdate:null, classroom:false, classroomdate:null, ai:false, aidate:null, ordered:false, orddate:null};
-          if (p.ext[c].classroom === undefined){ p.ext[c].classroom = false; p.ext[c].classroomdate = null; }
-          if (p.ext[c].atCourse === undefined) p.ext[c].atCourse = false;
-        });
         // eldre filer: bestilte kort uten kortobjekt → opprett ett
         if (!p.cards.length && (p.t4ordered || CLASSES.some(c => p.ext[c].ordered))){
           const cls = ["T4"].concat(CLASSES.filter(c => p.ext[c].ordered).sort());
           if (p.t4ordered || cls.length > 1) p.cards.push({classes: cls, orddate: p.t4orddate || today(), received:false, recdate:null, delivered:false, deldate:null});
         }
       });
-      APP = data.app;
-      uid = data.uid || (APP.people.length + 1);
+      APP = {people: data.app.people, selectedId: data.app.selectedId};
+      // neste id må være høyere enn alle eksisterende «pN»-id-er
+      uid = Math.max(Number.isInteger(data.uid) ? data.uid : 1, 1 + APP.people.reduce((m,p) => { const x = /^p(\d+)$/.exec(p.id); return x ? Math.max(m, +x[1]) : m; }, 0));
+      markSaved();
       if (!APP.people.find(p => p.id === APP.selectedId)) APP.selectedId = APP.people.length ? APP.people[0].id : null;
       render();
       alert("Åpnet fil med " + APP.people.length + " deltaker(e).");
@@ -824,19 +913,21 @@ function exportExcel(){
 }
 function exportCSV(){
   const {head, rows} = overviewRows();
-  const lines = [head.join(";")].concat(rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(";")));
+  // celler som starter med = + - @ tolkes som formler i Excel – sett en apostrof foran
+  const cell = v => { let s = String(v); if (/^[=+\-@]/.test(s)) s = "'" + s; return `"${s.replace(/"/g,'""')}"`; };
+  const lines = [head.join(";")].concat(rows.map(r => r.map(cell).join(";")));
   const blob = new Blob(["﻿" + lines.join("\r\n")], {type:"text/csv;charset=utf-8"});
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = "truck-oversikt-" + today() + ".csv";
   a.click();
-  URL.revokeObjectURL(a.href);
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
 /* =====================================================
    HOVEDRENDER
    ===================================================== */
-function render(){ renderPeople(); renderWizard(); renderStatus(); renderOverview(); }
+function render(){ renderPeople(); renderWizard(); renderStatus(); renderOverview(); renderBanner(); }
 render();
 </script>
 </body>

@@ -3,9 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="vk-versjon" content="2026-12-22">
+<meta name="description" content="Overflate-verktøy for industriell overflatebehandling: klima og duggpunkt, forbruk, filmtykkelse, kalkyle, datablad, malingsfeil, skjema og øving.">
 <title>Overflate-verktøy – industriell overflatebehandling</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app/vk-fonts.css">
 <style>
   :root{
     --steel-900:#171e26;
@@ -24,9 +25,9 @@
     --bad:#d9534f;
     --blue:#5b9bd5;
     --cyan:#4fc3c7;
-    --mono:'IBM Plex Mono',monospace;
-    --cond:'IBM Plex Sans Condensed',sans-serif;
-    --sans:'IBM Plex Sans',sans-serif;
+    --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+    --cond:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+    --sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{background:var(--steel-900);color:var(--paper);font-family:var(--sans);font-size:15px;line-height:1.5}
@@ -107,7 +108,7 @@
   .formula .m{color:var(--monje)}
   table.t{width:100%;border-collapse:collapse;font-size:.85rem}
   table.t td,table.t th{padding:6px 4px;border-bottom:1px dashed var(--line);vertical-align:baseline;text-align:left}
-  table.t th{font-family:var(--cond);text-transform:uppercase;letter-spacing:.1em;font-size:.66rem;color:var(--paper-dim)}
+  table.t th{font-family:var(--cond);text-transform:uppercase;letter-spacing:.1em;font-size:.7rem;color:var(--paper-dim)}
   table.t tr:last-child td{border-bottom:0}
   table.t td:first-child{color:var(--paper-dim)}
   table.t td.r,table.t th.r{text-align:right;font-family:var(--mono);color:var(--chalk)}
@@ -132,7 +133,7 @@
   .alert.show{display:block}
   #fExplain p{margin-bottom:12px}
   .note{padding:10px 16px 14px;font-size:.8rem;color:var(--paper-dim);line-height:1.55}
-  .tag{display:inline-block;font-family:var(--mono);font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:3px;border:1px solid var(--line);color:var(--paper-dim);margin-left:auto}
+  .tag{display:inline-block;font-family:var(--mono);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:3px;border:1px solid var(--line);color:var(--paper-dim);margin-left:auto}
   .tag.draft{border-color:var(--warn);color:var(--warn)}
   .tag.qa{border-color:var(--ok);color:var(--ok)}
 
@@ -154,14 +155,14 @@
   .modgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
   .mod{display:flex;flex-direction:column;gap:8px;background:var(--steel-800);border:1px solid var(--line);border-radius:6px;padding:16px;text-align:left;color:var(--paper);cursor:pointer;min-height:150px;transition:border-color .15s}
   .mod:hover{border-color:var(--monje)}
-  .mod .num{font-family:var(--mono);font-size:.65rem;color:var(--paper-dim);letter-spacing:.1em}
+  .mod .num{font-family:var(--mono);font-size:.7rem;color:var(--paper-dim);letter-spacing:.1em}
   .mod h3{font-family:var(--cond);font-size:1.1rem;letter-spacing:.04em;text-transform:uppercase;color:var(--chalk)}
   .mod p{font-size:.82rem;color:var(--paper-dim);flex:1}
   .mod .ic{width:100%;height:56px}
   .mod .ic svg{width:100%;height:100%}
   .mod.soon{cursor:default;opacity:.55}
   .mod.soon:hover{border-color:var(--line)}
-  .mod .st{font-family:var(--mono);font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--monje)}
+  .mod .st{font-family:var(--mono);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--monje)}
   .mod.soon .st{color:var(--paper-dim)}
   .credit{margin-top:24px;padding:14px 16px;border:1px solid var(--line);border-radius:6px;font-size:.8rem;color:var(--paper-dim);display:flex;gap:16px;flex-wrap:wrap;align-items:center}
   .credit b{color:var(--paper)}
@@ -188,7 +189,7 @@
   /* ---------- ordliste ---------- */
   .glosslist{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;padding:14px 16px 16px}
   .glosslist button{text-align:left;background:var(--steel-900);border:1px solid var(--line);border-radius:4px;color:var(--paper);padding:9px 12px;cursor:pointer;font-size:.85rem}
-  .glosslist button small{display:block;font-family:var(--mono);font-size:.66rem;color:var(--paper-dim)}
+  .glosslist button small{display:block;font-family:var(--mono);font-size:.7rem;color:var(--paper-dim)}
   .glosslist button:hover{border-color:var(--monje)}
 
   /* ---------- øving ---------- */
@@ -222,7 +223,7 @@
   .scorebar i{display:block;height:100%;background:var(--ok)}
   .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;padding:14px 16px}
   .stat{background:var(--steel-900);border:1px solid var(--line);border-radius:4px;padding:10px 12px}
-  .stat .l{font-family:var(--cond);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--paper-dim)}
+  .stat .l{font-family:var(--cond);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--paper-dim)}
   .stat .v{font-family:var(--mono);font-size:1.3rem;color:var(--chalk);font-weight:600}
   .chkbox{display:flex;align-items:center;gap:8px;font-size:.9rem;padding:6px 0;cursor:pointer}
   .chkbox input{accent-color:var(--monje);width:18px;height:18px}
@@ -244,7 +245,7 @@
   .feillist button:focus-visible,.fwhenbar button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
   .feillist .fthumb{flex:0 0 72px;height:36px;border-radius:3px;overflow:hidden;display:block}
   .feillist .fthumb svg{width:72px;height:36px;display:block}
-  .feillist small{display:block;font-family:var(--mono);font-size:.64rem;color:var(--paper-dim)}
+  .feillist small{display:block;font-family:var(--mono);font-size:.7rem;color:var(--paper-dim)}
   .fser{font-size:1.12rem;line-height:1.45;color:var(--chalk);margin-bottom:12px;max-width:62ch}
   .fwhen{display:flex;gap:4px;margin-bottom:14px;flex-wrap:wrap}
   .fwhen span{flex:1 1 120px;text-align:center;font-family:var(--cond);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;padding:6px 4px;border:1px solid var(--line);color:var(--paper-dim);border-radius:3px}
@@ -277,7 +278,7 @@
   /* ---------- SØK (v0.8) ---------- */
   .srchBtn{display:inline-flex;align-items:center;gap:8px;background:var(--steel-800);border:1px solid var(--line);border-radius:6px;color:var(--paper);font-family:var(--sans);font-size:.85rem;padding:8px 12px;cursor:pointer;min-width:150px}
   .srchBtn:hover{border-color:var(--monje)}
-  .srchBtn kbd{margin-left:auto;font-family:var(--mono);font-size:.65rem;color:var(--paper-dim);border:1px solid var(--line);border-radius:3px;padding:0 5px}
+  .srchBtn kbd{margin-left:auto;font-family:var(--mono);font-size:.7rem;color:var(--paper-dim);border:1px solid var(--line);border-radius:3px;padding:0 5px}
   .srchBtn:focus-visible,.srchRes button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
   .srch{position:fixed;inset:0;z-index:60;background:rgba(10,14,18,.72);display:none;align-items:flex-start;justify-content:center;padding:6vh 14px 14px}
   .srch.show{display:flex}
@@ -300,6 +301,22 @@
   .srchEmpty button{background:var(--steel-900);border:1px solid var(--line);border-radius:20px;color:var(--paper);padding:4px 11px;margin:4px 4px 0 0;cursor:pointer;font-size:.82rem}
   .srchMore{background:none;border:0;color:var(--paper-dim);text-decoration:underline;font-size:.8rem;padding:4px 16px 4px 57px;cursor:pointer}
   @media(max-width:700px){.srchBtn{order:3;width:100%}.srch{padding:0}.srchBox{max-height:100vh;height:100%;border-radius:0}}
+
+  /* ---------- Verktøykassen felles (audit des. 2026) ---------- */
+  .vk-home{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px 0 7px;flex:none;align-self:center;border:1px solid var(--line);border-radius:4px;color:var(--paper-dim);text-decoration:none;font-family:var(--mono);font-size:.72rem;letter-spacing:.02em}
+  .vk-home:hover,.vk-home:focus-visible{border-color:var(--monje);color:var(--monje)}
+  .vk-home svg{flex:none}
+  @media(max-width:900px){.vk-home span{display:none}.vk-home{padding:0;width:32px;justify-content:center}}
+  @media print{.vk-home{display:none !important}}
+  /* større treffflate på de små info-knappene (ca. 36 px) uten å endre utseendet */
+  .q,.infoBtn{position:relative}
+  .q::after,.infoBtn::after{content:"";position:absolute;inset:-9px -10px -5px}
+  /* lesbarhet: de minste tekstene opp ett hakk */
+  .field label{font-size:.72rem}
+  .field .hint{font-size:.78rem;line-height:1.5}
+  /* synlig tastaturfokus overalt */
+  :focus-visible{outline:2px solid var(--monje);outline-offset:2px}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important;scroll-behavior:auto !important}}
 </style>
 <link rel="manifest" href="app/overflate.webmanifest">
 <meta name="theme-color" content="#1C2733">
@@ -311,6 +328,7 @@
 <body>
 
 <header>
+  <a class="vk-home" href="./" aria-label="Til Verktøykassen" title="Til Verktøykassen"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Verktøykassen</span></a>
   <h1 id="homeLink">Overflate<span>／</span>verktøy</h1>
   <div class="sub">LÆRINGSVERKTØY · INDUSTRIELL OVERFLATEBEHANDLING &nbsp;·&nbsp; regnes fortløpende</div>
   <button type="button" class="srchBtn" id="srchOpen" aria-label="Søk i verktøyet"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 L21 21"/></svg>Søk<kbd>/</kbd></button>
@@ -648,6 +666,7 @@
             <option value="edges" selected>Tynt i kantene</option>
             <option value="thin">For tynt overalt</option>
             <option value="thick">For tykt i midten</option>
+            <option value="many">Mange litt under NDFT</option>
             <option value="mixed">Ujevnt</option>
           </select>
           <div class="hint">Trykk på punktene på platen, eller «Mål neste».</div>
@@ -711,7 +730,8 @@
             <b>Godkjent når:</b><br>
             1. Gjennomsnittet ≥ <span class="m">NDFT</span><br>
             2. Ingen måling under <span class="m">80 % av NDFT</span><br>
-            3. Ingen måling over <span class="m">maks tillatt</span><br>
+            <span id="regel20line">3. Færre enn <span class="m">20 %</span> av målingene mellom 80 og 100 % av NDFT<br></span>
+            <span id="regelMaksNr">4</span>. Ingen måling over <span class="m">maks tillatt</span><br>
             <span style="color:var(--paper-dim)">Etter ISO 19840 / NORSOK M-501 – sjekk gjeldende spesifikasjon.</span>
           </div>
         </div>
@@ -1348,11 +1368,11 @@
 <!-- ============================================================ SKJEMA (fra fagprøvemalen) -->
 <style>
   .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
-  .fgrid .field label{font-size:.64rem}
+  .fgrid .field label{font-size:.7rem}
   .fin{width:100%;background:var(--steel-900);border:1px solid var(--line);border-radius:4px;color:var(--chalk);font-family:var(--mono);font-size:.9rem;padding:7px 9px}
   .fin:focus{outline:2px solid var(--monje);outline-offset:1px}
   table.form{width:100%;border-collapse:collapse;font-size:.82rem}
-  table.form th{font-family:var(--cond);text-transform:uppercase;letter-spacing:.08em;font-size:.64rem;color:var(--paper-dim);text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+  table.form th{font-family:var(--cond);text-transform:uppercase;letter-spacing:.08em;font-size:.7rem;color:var(--paper-dim);text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
   table.form td{padding:4px 4px;border-bottom:1px dashed var(--line);vertical-align:middle}
   table.form td:first-child{color:var(--paper);white-space:nowrap}
   table.form .fin{padding:5px 7px;font-size:.82rem;min-width:70px}
@@ -1458,8 +1478,8 @@ induksjon:{t:'Induksjonstid',en:'Induction time / sweat-in time',d:`<p>Ventetide
 tynner:{t:'Tynner',en:'Thinner',d:`<p>Løsemiddel som tilsettes for å gjøre malingen lettere å sprøyte, særlig i kulde. Bruk <b>bare tynneren databladet anbefaler</b> og maks den prosenten som står der.</p><p>Tynner senker volumtørrstoffet: 10 % tynner i maling med 65 % VS gir ca. 59 % VS. Da må våtfilmen legges tykkere for å nå samme tørrfilm. Tynner regnes normalt som prosent av blandet maling.</p>`,links:[L_FROSIO]},
 kam:{t:'Våtfilmkam',en:'Wet film comb / gauge',d:`<p>En liten plate med hakk (tenner) i ulike dybder, merket i µm. De to ytterste tennene er like lange og hviler på underlaget; de andre er kortere. Kammen settes rett ned i våt maling og tas opp – de tennene som er våte, viser tykkelsen.</p><p>Les <b>den høyeste våte tannen</b> og <b>den laveste tørre</b>: våtfilmen ligger mellom. Mål med en gang etter påføring, og tørk kammen etterpå.</p>`,links:[wiki('Wet film thickness gauge','Wet_film_thickness_gauge')]},
 maaler:{t:'Tørrfilmmåler',en:'Dry film thickness gauge',d:`<p>Elektronisk måler som måler tykkelsen på malingen uten å skade den. På stål brukes magnetisk prinsipp, på aluminium og rustfritt virvelstrøm. Må <b>kalibreres/verifiseres</b> på kjente folier før bruk – og helst på blåst stål, siden ruheten påvirker avlesningen.</p><p>ISO 19840 beskriver hvordan målingene skal tas: antall punkter etter areal, og hvordan resultatet vurderes (80/20-regelen).</p>`,links:[L_ISO,L_FROSIO]},
-ndft:{t:'Nominell tørrfilm (NDFT)',en:'Nominal dry film thickness',d:`<p>Tørrfilmen spesifikasjonen krever for et strøk eller et system. Det er ikke et minimum, men et mål: <b>gjennomsnittet</b> av målingene skal være minst NDFT.</p><p>Enkeltmålinger kan ligge litt under (ned til 80 % av NDFT), men ikke lavere. Samtidig finnes en øvre grense fra spesifikasjon eller datablad.</p>`,links:[L_ISO,L_NORSOK]},
-regel8020:{t:'80/20-regelen',en:'80/20 rule (ISO 19840)',d:`<p>Vurderingsregelen for tørrfilmmålinger: gjennomsnittet skal være ≥ NDFT, og <b>ingen enkeltmåling under 80 % av NDFT</b>. Målinger mellom 80 og 100 % er greie så lenge gjennomsnittet holder.</p><p>I tillegg setter spesifikasjonen en maksgrense (ofte 1,5–2 × NDFT, eller etter datablad). Navnet «80/20» brukes litt ulikt – noen mener at maks 20 % av målingene kan ligge under NDFT. Sjekk alltid hva <i>din</i> spesifikasjon sier.</p>`,links:[L_ISO,L_NORSOK]},
+ndft:{t:'Nominell tørrfilm (NDFT)',en:'Nominal dry film thickness',d:`<p>Tørrfilmen spesifikasjonen krever for et strøk eller et system. Det er ikke et minimum, men et mål: <b>gjennomsnittet</b> av målingene skal være minst NDFT.</p><p>Enkeltmålinger kan ligge litt under (ned til 80 % av NDFT), men ikke lavere – og færre enn 20 % av målingene kan ligge under NDFT. Samtidig finnes en øvre grense fra spesifikasjon eller datablad.</p>`,links:[L_ISO,L_NORSOK]},
+regel8020:{t:'80/20-regelen',en:'80/20 rule (ISO 19840)',d:`<p>Vurderingsregelen for tørrfilmmålinger i ISO 19840. Fire krav må være oppfylt samtidig:</p><p>1. <b>Gjennomsnittet</b> av alle målingene skal være ≥ NDFT.<br>2. <b>Ingen enkeltmåling under 80 % av NDFT</b> («80»).<br>3. Målinger mellom 80 og 100 % av NDFT er lov, men <b>færre enn 20 % av målingene</b> kan ligge der («20»).<br>4. Ingen måling over <b>maks tillatt</b> tykkelse – fra spesifikasjon eller datablad (ofte 1,5–2 × NDFT).</p><p>Eksempel: Av 10 målinger kan én ligge litt under NDFT (10 %). To av ti er 20 % – da er kravet ikke oppfylt. Prosjektspesifikasjonen kan sette andre grenser (f.eks. 90/10) – sjekk alltid hva <i>din</i> spesifikasjon sier.</p>`,links:[L_ISO,L_NORSOK]},
 iso19840:{t:'ISO 19840',en:'ISO 19840',d:`<p>Standarden for måling og vurdering av tørrfilmtykkelse på ru (blåst) stål. Den sier hvordan måleren skal verifiseres, hvor mange målinger som trengs for et gitt areal, hvordan de skal spres, og hvilket <b>ruhetsfradrag</b> som skal trekkes fra (typisk 25 µm for middels ruhetsprofil, når måleren er nullstilt på glatt stål).</p><p>NORSOK M-501 henviser til ISO 19840 for kontroll av tørrfilm.</p>`,links:[L_ISO,L_NORSOK]},
 norsok:{t:'NORSOK M-501',en:'NORSOK M-501',d:`<p>Den norske standarden for overflatebehandling av stål i petroleumsindustrien. Den beskriver forbehandling, malingssystemer (nummererte systemer for ulike miljøer og temperaturer), kvalifisering av produkter og personell, og kontroll.</p><p>Nesten alt du gjør på et verft som Stord, er styrt av M-501 og kundens tillegg til den. Standarden kan lastes ned gratis fra Standard Norge. Sjekk hvilken utgave prosjektet bruker.</p>`,links:[L_NORSOK,L_FROSIO]},
 iso12944:{t:'ISO 12944',en:'ISO 12944',d:`<p>Den internasjonale standarden for korrosjonsbeskyttelse av stål med malingssystemer. Deler miljøet inn i <b>korrosivitetsklasser</b> C1 (innendørs, tørt) til C5 (industri/kyst) og CX (offshore, ekstrem), og holdbarhet i klasser fra lav til svært høy.</p><p>Fra klasse og holdbarhet finner du hvilke systemer (antall strøk, total DFT) som er aktuelle. Brukes ofte på land; NORSOK M-501 brukes offshore og på verft.</p>`,links:[L_ISO,wiki('ISO 12944','ISO_12944')]},
@@ -1723,7 +1743,7 @@ function scaleSVG(air,rh,steel,r,margin){
   const W=640,H=300, x0=90, x1=W-30, y=150;
   const lo=-10, hi=40;
   const X = t => x0 + (clamp(t,lo,hi)-lo)/(hi-lo)*(x1-x0);
-  let s=`<svg viewBox="0 0 ${W} ${H}" font-family="IBM Plex Mono,monospace">`;
+  let s=`<svg viewBox="0 0 ${W} ${H}" font-family="IBM Plex Mono,ui-monospace,Menlo,Consolas,monospace">`;
   /* akse */
   s+=`<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="#9aa6b1" stroke-width="2"/>`;
   for(let t=lo;t<=hi;t+=5){ s+=`<line x1="${X(t)}" y1="${y-6}" x2="${X(t)}" y2="${y+6}" stroke="#9aa6b1"/><text x="${X(t)}" y="${y+24}" font-size="11" fill="#9aa6b1" text-anchor="middle">${t}°</text>`; }
@@ -1761,7 +1781,7 @@ function scaleSVG(air,rh,steel,r,margin){
 
 function drawPlate(air,rh,steel,r,margin){
   const W=640,H=300;
-  let s=`<svg viewBox="0 0 ${W} ${H}" font-family="IBM Plex Mono,monospace">`;
+  let s=`<svg viewBox="0 0 ${W} ${H}" font-family="IBM Plex Mono,ui-monospace,Menlo,Consolas,monospace">`;
   /* luft */
   s+=`<text x="30" y="40" font-size="12" fill="#5b9bd5">LUFT ${fmt(air,1)} °C · RH ${fmt(rh,0)} % · duggpunkt ${fmt(r.td,1)} °C</text>`;
   /* fuktpartikler i lufta – flere jo høyere RH */
@@ -1933,7 +1953,7 @@ function fExplainCard(o,r,loss){
     <p><b style="color:var(--monje)">Steg 6 – Blanding og tid.</b> ${o.ratioB>0?`Blandeforholdet ${fmt(o.ratioA,1)}:${fmt(o.ratioB,1)} gir ${fmt(r.base,1)} L base og ${fmt(r.hard,1)} L herder`:'Enkomponent – ingen herder'}${o.thin>0?`, pluss ${fmt(r.thinL,1)} L tynner`:''}. Potlife styrer hvor mye du kan blande om gangen – se kortet «Blanding».</p>`;
 }
 function drawFlow(o,r){
-  const W=640,H=320; let s=`<svg viewBox="0 0 ${W} ${H}" font-family="IBM Plex Mono,monospace">`;
+  const W=640,H=320; let s=`<svg viewBox="0 0 ${W} ${H}" font-family="IBM Plex Mono,ui-monospace,Menlo,Consolas,monospace">`;
   s+=`<defs><marker id="arf" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="#9aa6b1"/></marker></defs>`;
   const tile=(x,y,w,h,title,big,unit,col)=>{ s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#1f2833" stroke="${col}" stroke-width="2"/><text x="${x+w/2}" y="${y+22}" font-size="11" fill="#9aa6b1" text-anchor="middle" letter-spacing="1">${title}</text><text x="${x+w/2}" y="${y+62}" font-size="26" font-weight="600" fill="${col}" text-anchor="middle">${big}</text><text x="${x+w/2}" y="${y+84}" font-size="12" fill="#e8ebee" text-anchor="middle">${unit}</text>`; };
   const arrow=(x1,x2,y,lbl)=>{ s+=`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#9aa6b1" stroke-width="2" marker-end="url(#arf)"/><text x="${(x1+x2)/2}" y="${y-8}" font-size="11" fill="#e0a63c" text-anchor="middle">${lbl}</text>`; };
@@ -1968,7 +1988,7 @@ function drawLayer(o,r){
   const W=640,H=320, base=250;
   const scale = Math.min(1.2, 180/Math.max(r.wftThin,o.dft,1));   // px per µm
   const wetH=r.wftThin*scale, dryH=o.dft*scale;
-  let s=`<svg viewBox="0 0 ${W} ${H}" font-family="IBM Plex Mono,monospace">`;
+  let s=`<svg viewBox="0 0 ${W} ${H}" font-family="IBM Plex Mono,ui-monospace,Menlo,Consolas,monospace">`;
   s+=`<rect x="40" y="${base}" width="560" height="40" fill="#4a5866" stroke="#9aa6b1"/><text x="320" y="${base+26}" font-size="12" fill="#e8ebee" text-anchor="middle">STÅL (blåst)</text>`;
   /* våt kolonne */
   const x1=90,w=190;
@@ -1992,7 +2012,7 @@ function drawLayer(o,r){
   s+='</svg>'; $('fLayer').innerHTML=s;
 }
 function drawRough(o,r){
-  const W=640,H=320; let s=`<svg viewBox="0 0 ${W} ${H}" font-family="IBM Plex Mono,monospace">`;
+  const W=640,H=320; let s=`<svg viewBox="0 0 ${W} ${H}" font-family="IBM Plex Mono,ui-monospace,Menlo,Consolas,monospace">`;
   const base=250, ry=o.ry||0, amp=ry*0.9;  // px per µm ~0.9 for tydelighet
   /* profil */
   let path=`M40 ${base+40} L40 ${base}`; const n=40, w=560/n;
@@ -2017,7 +2037,7 @@ function drawRough(o,r){
   s+='</svg>'; $('fRough').innerHTML=s;
 }
 function drawBucket(o,r){
-  const W=640,H=320; let s=`<svg viewBox="0 0 ${W} ${H}" font-family="IBM Plex Mono,monospace">`;
+  const W=640,H=320; let s=`<svg viewBox="0 0 ${W} ${H}" font-family="IBM Plex Mono,ui-monospace,Menlo,Consolas,monospace">`;
   const bx=200,by=40,bw=240,bh=230, top=by, bot=by+bh;
   const tot=r.mixed||1;
   const parts=[['Base',r.base,'#d4552e'],['Herder',r.hard,'#e0a63c'],['Tynner',r.thinL,'#5b9bd5']].filter(p=>p[1]>0);
@@ -2035,7 +2055,7 @@ function drawBucket(o,r){
   s+='</svg>'; $('fBucket').innerHTML=s;
 }
 function drawCans(o,r){
-  const W=640,H=320; let s=`<svg viewBox="0 0 ${W} ${H}" font-family="IBM Plex Mono,monospace">`;
+  const W=640,H=320; let s=`<svg viewBox="0 0 ${W} ${H}" font-family="IBM Plex Mono,ui-monospace,Menlo,Consolas,monospace">`;
   const n=Math.min(r.cans,40), cols=Math.min(n,10), cw=52, ch=64, gx=8, gy=14;
   const totalW=cols*(cw+gx)-gx, x0=(W-totalW)/2, y0=40;
   const lastFrac = r.pract/o.can - Math.floor(r.pract/o.can - 1e-9);
@@ -2096,7 +2116,7 @@ function combCalc(){
 function drawComb(wft,vs,ndft,rd,need){ $('mComb').innerHTML=combSVG(wft,vs,ndft,rd,need); }
 function combSVG(wft,vs,ndft,rd,need){
   const W=640,H=320, base=268, scale=0.3; // px per µm
-  let s=`<svg viewBox="0 0 ${W} ${H}" font-family="IBM Plex Mono,monospace">`;
+  let s=`<svg viewBox="0 0 ${W} ${H}" font-family="IBM Plex Mono,ui-monospace,Menlo,Consolas,monospace">`;
   s+=`<rect x="20" y="${base}" width="600" height="34" fill="#4a5866" stroke="#9aa6b1"/><text x="320" y="${base+22}" font-size="12" fill="#e8ebee" text-anchor="middle">STÅL</text>`;
   const filmH=wft*scale;
   s+=`<rect x="20" y="${base-filmH}" width="600" height="${filmH}" fill="#d4552e" opacity=".5"/>`;
@@ -2127,6 +2147,23 @@ function combSVG(wft,vs,ndft,rd,need){
 /* ---------- måleplate ---------- */
 const PCOLS=5, PROWS=3;
 let plate = {hidden:[], read:[], own:false};
+/* Tilgjengelighet: over 100 felt (skjemaer, glidebrytere) manglet koblet ledetekst. Felt uten <label for>
+   får her aria-label fra nærmeste ledetekst eller plassholder, så skjermleser og talestyring kan navngi dem.
+   Kjøres på nytt (med liten forsinkelse) hver gang innholdet tegnes om. */
+function a11yLabels(){
+  document.querySelectorAll('input:not([type=hidden]):not([aria-label]),select:not([aria-label]),textarea:not([aria-label])').forEach(el=>{
+    if (el.labels && el.labels.length) return;
+    const box = el.closest('.field,td,th');
+    let src = box && box.querySelector('label');
+    if (!src && box && box.tagName==='TD'){ const tr=box.closest('tr'); src = tr && tr.querySelector('td,th'); if (src===box) src=null; }
+    let txt = (src ? src.textContent : (el.placeholder || el.title || el.name || '')).replace(/\s+/g,' ').trim().replace(/\s+i$/,'');
+    if (txt) el.setAttribute('aria-label', txt.slice(0,90));
+  });
+}
+(function(){ let t=null; const run=()=>{ t=null; a11yLabels(); };
+  if ('MutationObserver' in window) new MutationObserver(()=>{ if(!t) t=setTimeout(run,400); }).observe(document.body,{childList:true,subtree:true});
+  setTimeout(run,300);
+})();
 function plateNew(){
   const ndft=num('pNDFT',150), sim=$('pSim').value;
   plate.hidden=[]; plate.read=[]; plate.own=false;
@@ -2134,20 +2171,40 @@ function plateNew(){
     const edge = (r===0||r===PROWS-1||c===0||c===PCOLS-1);
     const center = (r===1 && (c===2));
     let f=1;
-    if (sim==='even') f=1.05+ (Math.random()-.5)*0.2;
+    if (sim==='even') f=1.03+Math.random()*0.2;                     // 1,03–1,23 (før 0,95–1,15: da lå ofte >20 % under NDFT)
+    else if (sim==='many') f= (r+c)%3===0 ? 0.86+Math.random()*0.12 : 1.12+Math.random()*0.2;   // 5 av 15 litt under NDFT, snittet holder
     else if (sim==='edges') f= edge ? 0.72+Math.random()*0.25 : 1.05+Math.random()*0.2;
     else if (sim==='thin') f=0.7+Math.random()*0.2;
     else if (sim==='thick') f= center||(r===1&&(c===1||c===3)) ? 1.9+Math.random()*0.6 : 1.1+Math.random()*0.2;
     else f=0.7+Math.random()*1.0;
     plate.hidden.push(Math.round(ndft*f));
   }
+  /* «jevnt»: ett tilfeldig punkt litt under NDFT – viser at enkeltmålinger mellom 80 og 100 % er lov */
+  if (sim==='even') plate.hidden[Math.floor(Math.random()*plate.hidden.length)] = Math.round(ndft*(0.9+Math.random()*0.08));
   plateCalc();
 }
+/* ISO 19840 har FIRE godkjenningskrav. Det fjerde – «20» i 80/20: færre enn 20 % av målingene kan ligge
+   mellom 80 og 100 % av NDFT – manglet før audit des. 2026 og er lagt til her (cShare).
+   REGEL_20 = false (publisert tilstand): de tre opprinnelige kravene gjelder, og all tekst om «20»-kravet er skjult
+   (regelkort, simulering, ordliste, øvingsspørsmål, eksamenscase). Sett REGEL_20 = true når fagansvarlig har bekreftet.
+   plateOk() og plateVerdict() brukes av platen, øvingsoppgavene og eksamenscasene – endre regelen ETT sted. */
+const REGEL_20 = false;
 function plateEval(vals, ndft, max){
   const n=vals.length; if(!n) return null;
   const mean=vals.reduce((a,b)=>a+b,0)/n, min=Math.min(...vals), maxv=Math.max(...vals);
   const low=vals.filter(v=>v<0.8*ndft).length, under=vals.filter(v=>v<ndft).length, high=vals.filter(v=>v>max).length;
-  return {n,mean,min,maxv,low,under,high, cMean:mean>=ndft, cLow:low===0, cHigh:high===0};
+  const mid=vals.filter(v=>v>=0.8*ndft && v<ndft).length;          // målinger mellom 80 og 100 % av NDFT
+  return {n,mean,min,maxv,low,under,high,mid,share:mid/n, cMean:mean>=ndft, cLow:low===0, cHigh:high===0, cShare:!REGEL_20 || mid/n<0.2};
+}
+const plateOk = ev => ev.cMean && ev.cLow && ev.cHigh && ev.cShare;
+/* 0 = godkjent · 1 = måling under 80 % · 2 = snitt under NDFT · 3 = måling over maks · 4 = for mange mellom 80 og 100 % */
+const plateVerdict = ev => !ev.cLow ? 1 : (!ev.cMean ? 2 : (!ev.cHigh ? 3 : (!ev.cShare ? 4 : 0)));
+const OPT_20 = 'Ikke godkjent – 20 % eller flere av målingene ligger mellom 80 og 100 % av NDFT';
+if (!REGEL_20){
+  $('regel20line').remove(); $('regelMaksNr').textContent='3';
+  const o20=document.querySelector('#pSim option[value="many"]'); if(o20) o20.remove();
+  GLOSS.ndft.d = GLOSS.ndft.d.replace(' – og færre enn 20 % av målingene kan ligge under NDFT','');
+  GLOSS.regel8020.d = `<p>Vurderingsregelen for tørrfilmmålinger: gjennomsnittet skal være ≥ NDFT, og <b>ingen enkeltmåling under 80 % av NDFT</b>. Målinger mellom 80 og 100 % er greie så lenge gjennomsnittet holder.</p><p>I tillegg setter spesifikasjonen en maksgrense (ofte 1,5–2 × NDFT, eller etter datablad). Navnet «80/20» brukes litt ulikt – noen mener at maks 20 % av målingene kan ligge under NDFT. Sjekk alltid hva <i>din</i> spesifikasjon sier.</p>`;
 }
 function plateCalc(){
   const ndft=num('pNDFT',150), max=num('pMax',300);
@@ -2160,26 +2217,26 @@ function plateCalc(){
   if (!ev){
     V.className='verdict'; ico.textContent='?'; h.textContent='Ingen målinger ennå'; p.textContent='Trykk på punktene på platen, eller «Mål neste».';
     ['pMean','pMinMax','pLow','pHigh'].forEach(id=>setV(id,'–'));
-    $('pChecks').innerHTML=row(false,'Gjennomsnitt ≥ NDFT','–')+row(false,'Ingen under 80 % av NDFT','–')+row(false,'Ingen over maks','–');
+    $('pChecks').innerHTML=row(false,'Gjennomsnitt ≥ NDFT','–')+row(false,'Ingen under 80 % av NDFT','–')+(REGEL_20?row(false,'Under 20 % av målingene mellom 80 og 100 %','–'):'')+row(false,'Ingen over maks','–');
   } else {
-    const ok = ev.cMean&&ev.cLow&&ev.cHigh;
+    const ok = plateOk(ev);
     const few = ev.n<5 && !plate.own;
     V.className='verdict '+(ok?(few?'warn':'ok'):'bad');
     ico.textContent= ok?(few?'!':'✓'):'✕';
     h.textContent = ok ? (few?'Ser bra ut – mål flere punkter':'Godkjent tørrfilm') : 'Ikke godkjent';
-    p.textContent = ok ? (few?'For få målinger til å konkludere. ISO 19840 krever et antall målepunkter etter arealet.':'Alle tre kravene er oppfylt.')
-      : (!ev.cLow ? `${ev.low} måling(er) under 80 % av NDFT (${fmt(0.8*ndft,0)} µm). Området må males over.` : (!ev.cMean ? `Gjennomsnittet ${fmt(ev.mean,0)} µm er under NDFT ${ndft} µm. Et ekstra strøk trengs.` : `${ev.high} måling(er) over maks ${max} µm. Vurder tiltak etter spesifikasjonen.`));
+    p.textContent = ok ? (few?'For få målinger til å konkludere. ISO 19840 krever et antall målepunkter etter arealet.':(REGEL_20?'Alle fire kravene er oppfylt.':'Alle tre kravene er oppfylt.'))
+      : (!ev.cLow ? `${ev.low} måling(er) under 80 % av NDFT (${fmt(0.8*ndft,0)} µm). Området må males over.` : (!ev.cMean ? `Gjennomsnittet ${fmt(ev.mean,0)} µm er under NDFT ${ndft} µm. Et ekstra strøk trengs.` : (!ev.cHigh ? `${ev.high} måling(er) over maks ${max} µm. Vurder tiltak etter spesifikasjonen.` : `${ev.mid} av ${ev.n} målinger (${fmt(ev.share*100,0)} %) ligger mellom 80 og 100 % av NDFT. Det skal være under 20 % – legg på mer der det er tynt.`)));
     const mm=$('pMean'); mm.innerHTML=fmt(ev.mean,0)+'<small>µm</small>'; mm.className='v '+(ev.cMean?'ok':'bad');
     setV('pMinMax', ev.min+' / '+ev.maxv+'<small>µm</small>');
     const l=$('pLow'); l.innerHTML=ev.low+'<small>stk</small>'; l.className='v '+(ev.cLow?'ok':'bad');
     const hh=$('pHigh'); hh.innerHTML=ev.high+'<small>stk</small>'; hh.className='v '+(ev.cHigh?'ok':'bad');
-    $('pChecks').innerHTML=row(ev.cMean,`Gjennomsnitt ≥ NDFT (${ndft} µm)`,fmt(ev.mean,0)+' µm')+row(ev.cLow,`Ingen under 80 % (${fmt(0.8*ndft,0)} µm)`,ev.low+' stk')+row(ev.cHigh,`Ingen over maks (${max} µm)`,ev.high+' stk');
+    $('pChecks').innerHTML=row(ev.cMean,`Gjennomsnitt ≥ NDFT (${ndft} µm)`,fmt(ev.mean,0)+' µm')+row(ev.cLow,`Ingen under 80 % (${fmt(0.8*ndft,0)} µm)`,ev.low+' stk')+(REGEL_20?row(ev.cShare,`Under 20 % av målingene mellom 80 og 100 %`,ev.mid+' av '+ev.n+' ('+fmt(ev.share*100,0)+' %)'):'')+row(ev.cHigh,`Ingen over maks (${max} µm)`,ev.high+' stk');
   }
   drawPlateGrid(ndft,max); autoInfo($('mPlateCards'));
   $('mFoot').innerHTML=`<span><i style="display:inline-block;width:10px;height:10px;background:#5fae7d;border-radius:50%;margin-right:5px"></i>≥ NDFT</span><span><i style="display:inline-block;width:10px;height:10px;background:#e0a63c;border-radius:50%;margin-right:5px"></i>80–100 %</span><span><i style="display:inline-block;width:10px;height:10px;background:#d9534f;border-radius:50%;margin-right:5px"></i>under 80 %</span><span><i style="display:inline-block;width:10px;height:10px;background:#a97bd6;border-radius:50%;margin-right:5px"></i>over maks</span>`;
 }
 function drawPlateGrid(ndft,max){
-  const W=640,H=320; let s=`<svg viewBox="0 0 ${W} ${H}" font-family="IBM Plex Mono,monospace">`;
+  const W=640,H=320; let s=`<svg viewBox="0 0 ${W} ${H}" font-family="IBM Plex Mono,ui-monospace,Menlo,Consolas,monospace">`;
   const px=60,py=30,pw=520,ph=250;
   s+=`<rect x="${px}" y="${py}" width="${pw}" height="${ph}" fill="#d4552e" opacity=".35" stroke="#9aa6b1" stroke-width="2"/>`;
   s+=`<text x="${px+8}" y="${py+16}" font-size="11" fill="#e8ebee">MALT STÅLPLATE · NDFT ${ndft} µm</text>`;
@@ -2629,7 +2686,7 @@ def('forbruk','lett',()=>Object.assign({mod:'forbruk',type:'mc'}, pick([
 
 /* ---------- FILMTYKKELSE ---------- */
 function readingsSVG(vals,ndft,max){
-  const W=640,H=150; let s=`<svg viewBox="0 0 ${W} ${H}" font-family="IBM Plex Mono,monospace">`;
+  const W=640,H=150; let s=`<svg viewBox="0 0 ${W} ${H}" font-family="IBM Plex Mono,ui-monospace,Menlo,Consolas,monospace">`;
   s+=`<rect x="20" y="20" width="600" height="110" fill="#d4552e" opacity=".3" stroke="#9aa6b1"/>`;
   const n=vals.length, gap=600/n;
   vals.forEach((v,i)=>{ const cx=20+gap*(i+.5), cy=75; const col = v>max?'#a97bd6':(v<0.8*ndft?'#d9534f':(v<ndft?'#e0a63c':'#5fae7d'));
@@ -2639,20 +2696,23 @@ function readingsSVG(vals,ndft,max){
 }
 def('film','middels',()=>{
   const ndft=pick([75,100,125,150,200,250]), max=ndft*2;
-  const kind=pick(['ok','low','mean','high']);
+  const kind=pick(REGEL_20 ? ['ok','low','mean','high','share'] : ['ok','low','mean','high']);
   let vals=[];
   for(let i=0;i<8;i++){
-    let f = kind==='ok' ? 1.02+Math.random()*0.35 : (kind==='mean' ? 0.85+Math.random()*0.2 : 1.0+Math.random()*0.3);
+    let f = kind==='ok' ? 1.02+Math.random()*0.35 : (kind==='mean' ? 0.85+Math.random()*0.13 : 1.02+Math.random()*0.3);
+    if (kind==='share') f = i<3 ? 0.86+Math.random()*0.11 : 1.15+Math.random()*0.25;   // 3 av 8 (38 %) mellom 80 og 100 %, snittet holder
     vals.push(Math.round(ndft*f));
   }
+  if (kind==='share') vals.sort(()=>Math.random()-.5);
+  if (kind==='ok' && Math.random()<0.5) vals[rnd(0,7)]=Math.round(ndft*(0.9+Math.random()*0.08));   // én litt under NDFT er lov (1 av 8 = 13 %)
   if (kind==='low'){ vals[rnd(0,7)]=Math.round(ndft*(0.6+Math.random()*0.17)); }
   if (kind==='high'){ vals[rnd(0,7)]=Math.round(ndft*(2.1+Math.random()*0.5)); }
   const ev=plateEval(vals,ndft,max);
-  const ans = !ev.cLow ? 1 : (!ev.cMean ? 2 : (!ev.cHigh ? 3 : 0));
+  const ans = plateVerdict(ev);
   return {mod:'film',type:'mc',q:`NDFT er <b>${ndft} µm</b>, maks tillatt <b>${max} µm</b>. Du har målt disse verdiene. Er tørrfilmen godkjent etter 80/20-regelen?`,
     viz:readingsSVG(vals,ndft,max),
-    opts:['Godkjent','Ikke godkjent – en måling er under 80 % av NDFT','Ikke godkjent – gjennomsnittet er under NDFT','Ikke godkjent – en måling er over maks'],ans,
-    expl:`Gjennomsnitt <b>${fmt(ev.mean,0)} µm</b> (krav ≥ ${ndft}). Laveste ${ev.min} µm (krav ≥ ${fmt(0.8*ndft,0)}). Høyeste ${ev.maxv} µm (krav ≤ ${max}). ${ans===0?'Alle tre krav er oppfylt.':(ans===1?'Én enkeltmåling ligger under 80 % – området må males over.':(ans===2?'Alle enkeltmålinger er over 80 %, men snittet er for lavt – et ekstra strøk trengs.':'Én måling over maks – sjekk hva spesifikasjonen sier om tiltak.'))}`};
+    opts:['Godkjent','Ikke godkjent – en måling er under 80 % av NDFT','Ikke godkjent – gjennomsnittet er under NDFT','Ikke godkjent – en måling er over maks'].concat(REGEL_20?[OPT_20]:[]),ans,
+    expl:`Gjennomsnitt <b>${fmt(ev.mean,0)} µm</b> (krav ≥ ${ndft}). Laveste ${ev.min} µm (krav ≥ ${fmt(0.8*ndft,0)}). Høyeste ${ev.maxv} µm (krav ≤ ${max}).${REGEL_20?` Mellom 80 og 100 %: ${ev.mid} av ${ev.n} (${fmt(ev.share*100,0)} %, krav under 20 %).`:''} ${ans===0?(REGEL_20?'Alle fire krav er oppfylt.':'Alle tre krav er oppfylt.'):(ans===1?'Én enkeltmåling ligger under 80 % – området må males over.':(ans===2?'Alle enkeltmålinger er over 80 %, men snittet er for lavt – et ekstra strøk trengs.':(ans===3?'Én måling over maks – sjekk hva spesifikasjonen sier om tiltak.':'Snittet holder og ingen er under 80 %, men for mange målinger ligger under NDFT. Det er «20»-delen av 80/20-regelen.')))}`};
 });
 def('film','lett',()=>{
   const ndft=pick([60,80,100,125,150,175,200,250,300]);
@@ -2689,12 +2749,13 @@ def('film','middels',()=>{
 def('film','middels',()=>Object.assign({mod:'film',type:'mc'}, pick([
   {q:'Når bruker du <b>våtfilmkam</b>?',opts:['Mens du maler – for å styre tykkelsen før filmen tørker','Etter at malingen er tørr','Bare ved kontroll av inspektør','Når du blander malingen'],ans:0,expl:'Kammen er det eneste verktøyet som gir deg svar mens du kan gjøre noe med det. Tørrfilmen måles etterpå med elektronisk måler.'},
   {q:'Hva må du gjøre med tørrfilmmåleren <b>før</b> du måler?',opts:['Verifisere/kalibrere den på kjente folier – helst på blåst stål','Lade den i minst en time','Sette den på maks','Ingenting – den er alltid riktig'],ans:0,expl:'ISO 19840 krever verifisering mot folier. Ruheten på blåst stål påvirker avlesningen – derfor nullstilles den helst på blåst, umalt stål, eller det trekkes fra et ruhetsfradrag.'},
-  {q:'Hva betyr «80 %» i 80/20-regelen?',opts:['Ingen enkeltmåling kan være under 80 % av NDFT','80 % av målingene må være over NDFT','Måleren må vise minst 80 % batteri','Filmen må dekke 80 % av flaten'],ans:0,expl:'Gjennomsnittet skal være ≥ NDFT, og ingen enkeltmåling under 80 % av NDFT. I tillegg gjelder en maksgrense fra spesifikasjonen.'},
+  {q:'Hva betyr «80 %» i 80/20-regelen?',opts:['Ingen enkeltmåling kan være under 80 % av NDFT','80 % av målingene må være over NDFT','Måleren må vise minst 80 % batteri','Filmen må dekke 80 % av flaten'],ans:0,expl:'Gjennomsnittet skal være ≥ NDFT, og ingen enkeltmåling under 80 % av NDFT. '+(REGEL_20?'«20» betyr at færre enn 20 % av målingene kan ligge mellom 80 og 100 %. ':'')+'I tillegg gjelder en maksgrense fra spesifikasjonen.'},
+  {r20:true,q:'Hva betyr «20» i 80/20-regelen?',opts:['Færre enn 20 % av målingene kan ligge mellom 80 og 100 % av NDFT','Målingene kan avvike 20 µm fra NDFT','Minst 20 målinger må tas','Maks 20 % av flaten kan være umalt'],ans:0,expl:'Enkeltmålinger mellom 80 og 100 % av NDFT godtas bare når de er få – under 20 % av alle målingene (ISO 19840). Av 10 målinger kan altså bare én ligge der.'},
   {q:'Gjennomsnittet er over NDFT, men én måling er på 70 % av NDFT. Hva gjelder?',opts:['Ikke godkjent – enkeltmålinger under 80 % er avvik uansett snitt','Godkjent – snittet teller','Godkjent hvis det er færre enn 20 % slike','Godkjent hvis maks ikke er overskredet'],ans:0,expl:'Snittet redder ikke en enkeltmåling under 80 %. Området må lokaliseres og males over.'},
   {q:'Hva er <b>ruhetsfradrag</b> i ISO 19840?',opts:['Et fast fradrag (typisk 25 µm ved middels profil) fordi måleren nullstilt på glatt stål leser for høyt på blåst stål','Et tillegg for å kompensere for rust','Fradrag for tynner i malingen','Fradrag i pris ved ru overflate'],ans:0,expl:'Toppene i blåseprofilen løfter måleren. Nullstilles den på glatt stål, viser den for mye på ru stål – derfor trekkes en korreksjon fra.'},
   {q:'Hvorfor er <b>for tykk</b> tørrfilm også et problem?',opts:['Sig, sprekker, dårlig gjennomherding og lengre tørketid','Det er aldri et problem – tykkere er bedre','Bare fordi det koster mer','Fordi måleren ikke kan lese over 500 µm'],ans:0,expl:'Løsemidler blir fanget i tykke lag, filmen kan sprekke ved bevegelse, og enkelte produkter herder ikke skikkelig. Spesifikasjonen setter en maksgrense.'},
   {q:'Hvilken tørrfilmmåler bruker du på <b>rustfritt stål</b> og aluminium?',opts:['Virvelstrøm (eddy current) – underlaget er ikke magnetisk','Magnetisk måler','Våtfilmkam','Ultralyd'],ans:0,expl:'Magnetiske målere trenger magnetisk underlag (karbonstål). På ikke-magnetiske metaller brukes virvelstrøm. Mange målere har begge prober.'},
-])));
+].filter(x=>REGEL_20||!x.r20))));
 
 
 /* ---------- EKSAMENSTEORI ---------- */
@@ -2775,16 +2836,20 @@ function caseKlima(diff){
 }
 function caseKontroll(diff){
   const ndft=pick([100,125,150,200,250]), max=ndft*2, n=diff==='lett'?5:8;
-  const kind=pick(['ok','ok','low','mean','high']);
-  const vals=[]; for(let i=0;i<n;i++){ let f= kind==='mean' ? 0.85+Math.random()*0.2 : 1.0+Math.random()*0.35; vals.push(Math.round(ndft*f)); }
+  const kind=pick(REGEL_20 ? ['ok','ok','low','mean','high','share'] : ['ok','ok','low','mean','high']);
+  const nMid = Math.ceil(n*0.3);                                   // «share»: ca. 30–40 % av målingene litt under NDFT
+  const vals=[]; for(let i=0;i<n;i++){ let f= kind==='mean' ? 0.85+Math.random()*0.13 : 1.02+Math.random()*0.33;
+    if (kind==='share') f = i<nMid ? 0.86+Math.random()*0.11 : 1.15+Math.random()*0.25;
+    vals.push(Math.round(ndft*f)); }
+  if(kind==='share') vals.sort(()=>Math.random()-.5);
   if(kind==='low') vals[rnd(0,n-1)]=Math.round(ndft*(0.62+Math.random()*0.15));
   if(kind==='high') vals[rnd(0,n-1)]=Math.round(ndft*(2.1+Math.random()*0.4));
   const ev=plateEval(vals,ndft,max);
-  const verdict = !ev.cLow?1:(!ev.cMean?2:(!ev.cHigh?3:0));
+  const verdict = plateVerdict(ev);
   const parts=[
     {q:`Gjennomsnitt? (±2 µm)`,type:'num',ans:ev.mean,tol:2,unit:'µm',expl:`Sum / ${n} = <b>${fmt(ev.mean,0)} µm</b>`},
     {q:`Laveste tillatte enkeltmåling (80 % av NDFT)?`,type:'num',ans:0.8*ndft,tol:1,unit:'µm',expl:`0,8 × ${ndft} = <b>${fmt(0.8*ndft,0)} µm</b>`},
-    {q:`Er tørrfilmen godkjent?`,type:'mc',opts:['Godkjent','Ikke – måling under 80 %','Ikke – snitt under NDFT','Ikke – måling over maks'],ans:verdict,expl:`Snitt ${fmt(ev.mean,0)} (krav ≥ ${ndft}), laveste ${ev.min} (krav ≥ ${fmt(0.8*ndft,0)}), høyeste ${ev.maxv} (krav ≤ ${max}).`},
+    {q:`Er tørrfilmen godkjent?`,type:'mc',opts:['Godkjent','Ikke – måling under 80 %','Ikke – snitt under NDFT','Ikke – måling over maks'].concat(REGEL_20?['Ikke – 20 % eller flere mellom 80 og 100 % av NDFT']:[]),ans:verdict,expl:`Snitt ${fmt(ev.mean,0)} (krav ≥ ${ndft}), laveste ${ev.min} (krav ≥ ${fmt(0.8*ndft,0)}), høyeste ${ev.maxv} (krav ≤ ${max})${REGEL_20?`, mellom 80 og 100 %: ${ev.mid} av ${ev.n} = ${fmt(ev.share*100,0)} % (krav under 20 %)`:''}.`},
   ];
   if (diff!=='lett') parts.push({q:`Hva gjør du hvis en måling er under 80 %?`,type:'mc',opts:['Avgrens området, mål flere punkter rundt, legg ekstra strøk og dokumenter avviket','Ta gjennomsnittet og godkjenn','Mål på nytt til du får et bedre tall','Ingenting – én måling teller ikke'],ans:0,expl:'Enkeltmålinger under 80 % er avvik uansett snitt. Finn utbredelsen, reparer og skriv NCR.'});
   if (diff==='vanskelig') parts.push({q:`Måleren ble nullstilt på glatt stål og flaten er blåst med medium profil. Hva må du gjøre med avlesningene etter ISO 19840?`,type:'mc',opts:['Trekke fra et ruhetsfradrag (typisk 25 µm ved medium profil)','Legge til 25 µm','Ingenting – måleren korrigerer selv','Gange med 0,8'],ans:0,expl:'Toppene i profilen løfter måleren; nullstilt på glatt stål leser den for høyt. ISO 19840 gir fradrag etter profil, eller nullstill på blåst umalt stål.'});
@@ -2822,7 +2887,7 @@ function caseTid(diff){
 
 
 /* ---------- FAGPRØVEKALKYLE – fra fagprøvemalen (Stord Academy) ---------- */
-function trapSVG(a,b,h){ const W=640,H=170, sc=110/Math.max(a,b), wa=a*sc, wb=b*sc, hh=Math.min(110,h*sc*1.4); const x0=320-wa/2,x1=320-wb/2; return `<svg viewBox="0 0 ${W} ${H}" font-family="IBM Plex Mono,monospace"><path d="M${x0} 30 L${x0+wa} 30 L${x1+wb} ${30+hh} L${x1} ${30+hh}Z" fill="#5b9bd5" opacity=".35" stroke="#e8ebee" stroke-width="2"/><text x="320" y="20" font-size="12" fill="#e0a63c" text-anchor="middle">a = ${fmt(a,2)} m</text><text x="320" y="${30+hh+18}" font-size="12" fill="#e0a63c" text-anchor="middle">b = ${fmt(b,2)} m</text><text x="${Math.max(x0,x1)+Math.min(wa,wb)+30}" y="${30+hh/2+4}" font-size="12" fill="#e0a63c">h = ${fmt(h,2)} m</text></svg>`; }
+function trapSVG(a,b,h){ const W=640,H=170, sc=110/Math.max(a,b), wa=a*sc, wb=b*sc, hh=Math.min(110,h*sc*1.4); const x0=320-wa/2,x1=320-wb/2; return `<svg viewBox="0 0 ${W} ${H}" font-family="IBM Plex Mono,ui-monospace,Menlo,Consolas,monospace"><path d="M${x0} 30 L${x0+wa} 30 L${x1+wb} ${30+hh} L${x1} ${30+hh}Z" fill="#5b9bd5" opacity=".35" stroke="#e8ebee" stroke-width="2"/><text x="320" y="20" font-size="12" fill="#e0a63c" text-anchor="middle">a = ${fmt(a,2)} m</text><text x="320" y="${30+hh+18}" font-size="12" fill="#e0a63c" text-anchor="middle">b = ${fmt(b,2)} m</text><text x="${Math.max(x0,x1)+Math.min(wa,wb)+30}" y="${30+hh/2+4}" font-size="12" fill="#e0a63c">h = ${fmt(h,2)} m</text></svg>`; }
 def('fagprove','lett',()=>{ const L=rnd(1.5,6,0.1),H=rnd(0.8,3,0.1); return {mod:'fagprove',type:'num',q:`En vegg er <b>${fmt(L,1)} m</b> lang og <b>${fmt(H,1)} m</b> høy. Hva er arealet? (±0,1)`,ans:L*H,tol:0.1,unit:'m²',expl:`Areal = lengde × høyde = ${fmt(L,1)} × ${fmt(H,1)} = <b>${fmt(L*H,2)} m²</b>`}; });
 def('fagprove','middels',()=>{ const a=rnd(2.5,4,0.1),b=rnd(1.5,2.4,0.1),h=rnd(0.9,1.5,0.05); const A=(a+b)*h/2; return {mod:'fagprove',type:'num',q:`Sideveggen på en container er et <b>trapes</b>: topp <b>${fmt(a,2)} m</b>, bunn <b>${fmt(b,2)} m</b>, høyde <b>${fmt(h,2)} m</b>. Areal? (±0,1)`,viz:trapSVG(a,b,h),ans:A,tol:0.1,unit:'m²',expl:`Areal (trapes) = (a + b) × h / 2 = (${fmt(a,2)} + ${fmt(b,2)}) × ${fmt(h,2)} / 2 = <b>${fmt(A,2)} m²</b>`}; });
 def('fagprove','vanskelig',()=>{ const a=rnd(3,3.6,0.1),b=rnd(1.8,2.2,0.1),h=rnd(1.1,1.3,0.05),fb=rnd(1.7,1.9,0.05),fh=rnd(1.3,1.5,0.05),bb=rnd(1.6,1.8,0.05),bh=rnd(0.9,1.1,0.05); const A=2*(a+b)*h/2+fb*fh+bb*bh; return {mod:'fagprove',type:'num',q:`Container, 4 sider (ikke bunn): to sidevegger (trapes: topp ${fmt(a,2)} m, bunn ${fmt(b,2)} m, høyde ${fmt(h,2)} m), front <b>${fmt(fb,2)} × ${fmt(fh,2)} m</b>, bakvegg <b>${fmt(bb,2)} × ${fmt(bh,2)} m</b>. Totalt areal utvendig? (±0,2)`,ans:A,tol:0.2,unit:'m²',expl:`2 × (${fmt(a,2)}+${fmt(b,2)}) × ${fmt(h,2)} / 2 = ${fmt((a+b)*h,2)} · front ${fmt(fb*fh,2)} · bakvegg ${fmt(bb*bh,2)} → <b>${fmt(A,2)} m²</b>. Del opp, regn hver flate, summer.`}; });
@@ -3740,18 +3805,18 @@ function arealCalc(){
   const sh=$('aShape').value; let A=0, rows=[], f='', s='';
   const W=640,H=300;
   if(sh==='rekt'){ const L=num('aL',3),Hh=num('aH',5); A=L*Hh; rows=[['Lengde × høyde',`${fmt(L,2)} × ${fmt(Hh,2)}`]]; f=`<b>Areal</b> = lengde × høyde = ${fmt(L,2)} × ${fmt(Hh,2)} = <span class="m">${fmt(A,2)} m²</span>`;
-    s=`<svg viewBox="0 0 ${W} ${H}" font-family="IBM Plex Mono,monospace"><rect x="120" y="50" width="400" height="190" fill="#5b9bd5" opacity=".35" stroke="#e8ebee" stroke-width="2"/><text x="320" y="150" font-size="22" font-weight="600" fill="#f4f6f8" text-anchor="middle">${fmt(A,2)} m²</text><text x="320" y="270" font-size="13" fill="#e0a63c" text-anchor="middle">lengde ${fmt(L,2)} m</text><text x="95" y="150" font-size="13" fill="#e0a63c" text-anchor="middle" transform="rotate(-90 95 150)">høyde ${fmt(Hh,2)} m</text></svg>`; }
+    s=`<svg viewBox="0 0 ${W} ${H}" font-family="IBM Plex Mono,ui-monospace,Menlo,Consolas,monospace"><rect x="120" y="50" width="400" height="190" fill="#5b9bd5" opacity=".35" stroke="#e8ebee" stroke-width="2"/><text x="320" y="150" font-size="22" font-weight="600" fill="#f4f6f8" text-anchor="middle">${fmt(A,2)} m²</text><text x="320" y="270" font-size="13" fill="#e0a63c" text-anchor="middle">lengde ${fmt(L,2)} m</text><text x="95" y="150" font-size="13" fill="#e0a63c" text-anchor="middle" transform="rotate(-90 95 150)">høyde ${fmt(Hh,2)} m</text></svg>`; }
   else if(sh==='trapes'){ const a=num('aTa',4),b=num('aTb',2),h=num('aTh',1); A=(a+b)*h/2; rows=[['(a + b) × h / 2',`(${fmt(a,2)} + ${fmt(b,2)}) × ${fmt(h,2)} / 2`]]; f=`<b>Areal (trapes)</b> = (a + b) × h / 2 = (${fmt(a,2)} + ${fmt(b,2)}) × ${fmt(h,2)} / 2 = <span class="m">${fmt(A,2)} m²</span>`;
     const mx=Math.max(a,b), sc=400/mx, wa=a*sc, wb=b*sc, hh=Math.min(190,h*sc*1.2); const x0=320-wa/2, x1=320-wb/2;
-    s=`<svg viewBox="0 0 ${W} ${H}" font-family="IBM Plex Mono,monospace"><path d="M${x0} ${60} L${x0+wa} 60 L${x1+wb} ${60+hh} L${x1} ${60+hh}Z" fill="#5b9bd5" opacity=".35" stroke="#e8ebee" stroke-width="2"/><text x="320" y="${60+hh/2+8}" font-size="22" font-weight="600" fill="#f4f6f8" text-anchor="middle">${fmt(A,2)} m²</text><text x="320" y="48" font-size="13" fill="#e0a63c" text-anchor="middle">a = ${fmt(a,2)} m</text><text x="320" y="${60+hh+22}" font-size="13" fill="#e0a63c" text-anchor="middle">b = ${fmt(b,2)} m</text><line x1="${Math.max(x0,x1)+Math.min(wa,wb)+20}" y1="60" x2="${Math.max(x0,x1)+Math.min(wa,wb)+20}" y2="${60+hh}" stroke="#e0a63c" stroke-dasharray="4 3"/><text x="${Math.max(x0,x1)+Math.min(wa,wb)+28}" y="${60+hh/2+4}" font-size="13" fill="#e0a63c">h = ${fmt(h,2)} m</text></svg>`; }
+    s=`<svg viewBox="0 0 ${W} ${H}" font-family="IBM Plex Mono,ui-monospace,Menlo,Consolas,monospace"><path d="M${x0} ${60} L${x0+wa} 60 L${x1+wb} ${60+hh} L${x1} ${60+hh}Z" fill="#5b9bd5" opacity=".35" stroke="#e8ebee" stroke-width="2"/><text x="320" y="${60+hh/2+8}" font-size="22" font-weight="600" fill="#f4f6f8" text-anchor="middle">${fmt(A,2)} m²</text><text x="320" y="48" font-size="13" fill="#e0a63c" text-anchor="middle">a = ${fmt(a,2)} m</text><text x="320" y="${60+hh+22}" font-size="13" fill="#e0a63c" text-anchor="middle">b = ${fmt(b,2)} m</text><line x1="${Math.max(x0,x1)+Math.min(wa,wb)+20}" y1="60" x2="${Math.max(x0,x1)+Math.min(wa,wb)+20}" y2="${60+hh}" stroke="#e0a63c" stroke-dasharray="4 3"/><text x="${Math.max(x0,x1)+Math.min(wa,wb)+28}" y="${60+hh/2+4}" font-size="13" fill="#e0a63c">h = ${fmt(h,2)} m</text></svg>`; }
   else if(sh==='syl'){ const D=num('aD',1.2),L=num('aSL',6); A=Math.PI*D*L; rows=[['π × D × L',`3,14 × ${fmt(D,2)} × ${fmt(L,2)}`]]; f=`<b>Mantelareal</b> = π × D × L = 3,14 × ${fmt(D,2)} × ${fmt(L,2)} = <span class="m">${fmt(A,2)} m²</span><br><span style="color:var(--paper-dim)">Omkretsen (π × D) rullet ut blir lengden på platen.</span>`;
-    s=`<svg viewBox="0 0 ${W} ${H}" font-family="IBM Plex Mono,monospace"><rect x="120" y="90" width="400" height="110" fill="#5b9bd5" opacity=".35" stroke="#e8ebee" stroke-width="2"/><ellipse cx="120" cy="145" rx="22" ry="55" fill="#33404e" stroke="#e8ebee" stroke-width="2"/><ellipse cx="520" cy="145" rx="22" ry="55" fill="#5b9bd5" opacity=".5" stroke="#e8ebee" stroke-width="2"/><text x="320" y="152" font-size="22" font-weight="600" fill="#f4f6f8" text-anchor="middle">${fmt(A,2)} m²</text><text x="320" y="235" font-size="13" fill="#e0a63c" text-anchor="middle">L = ${fmt(L,2)} m</text><text x="560" y="150" font-size="13" fill="#e0a63c">D = ${fmt(D,2)}</text><text x="320" y="60" font-size="12" fill="#9aa6b1" text-anchor="middle">omkrets = π × D = ${fmt(Math.PI*D,2)} m</text></svg>`; }
+    s=`<svg viewBox="0 0 ${W} ${H}" font-family="IBM Plex Mono,ui-monospace,Menlo,Consolas,monospace"><rect x="120" y="90" width="400" height="110" fill="#5b9bd5" opacity=".35" stroke="#e8ebee" stroke-width="2"/><ellipse cx="120" cy="145" rx="22" ry="55" fill="#33404e" stroke="#e8ebee" stroke-width="2"/><ellipse cx="520" cy="145" rx="22" ry="55" fill="#5b9bd5" opacity=".5" stroke="#e8ebee" stroke-width="2"/><text x="320" y="152" font-size="22" font-weight="600" fill="#f4f6f8" text-anchor="middle">${fmt(A,2)} m²</text><text x="320" y="235" font-size="13" fill="#e0a63c" text-anchor="middle">L = ${fmt(L,2)} m</text><text x="560" y="150" font-size="13" fill="#e0a63c">D = ${fmt(D,2)}</text><text x="320" y="60" font-size="12" fill="#9aa6b1" text-anchor="middle">omkrets = π × D = ${fmt(Math.PI*D,2)} m</text></svg>`; }
   else { const a=num('cSa',3.5),b=num('cSb',2),h=num('cSh',1.25),fb=num('cFb',1.9),fh=num('cFh',1.5),bb=num('cBb',1.75),bh=num('cBh',0.95); const side=(a+b)*h/2, front=fb*fh, back=bb*bh; A=2*side+front+back; const inside=$('cInside').checked; if(inside) A*=2;
     rows=[['Sidevegg (trapes) × 2',`(${fmt(a,2)}+${fmt(b,2)})×${fmt(h,2)}/2 × 2 = ${fmt(2*side,2)} m²`],['Front (rektangel)',`${fmt(fb,2)} × ${fmt(fh,2)} = ${fmt(front,2)} m²`],['Bakvegg (rektangel)',`${fmt(bb,2)} × ${fmt(bh,2)} = ${fmt(back,2)} m²`],[inside?'Sum × 2 (ut- og innvendig)':'Sum 4 sider (ikke bunn)',`${fmt(A,2)} m²`]];
     f=`<b>Sidevegg</b> = (a + b) × h / 2 = (${fmt(a,2)} + ${fmt(b,2)}) × ${fmt(h,2)} / 2 = <span class="m">${fmt(side,2)} m²</span> × 2<br><b>Front</b> = ${fmt(fb,2)} × ${fmt(fh,2)} = <span class="m">${fmt(front,2)} m²</span> &nbsp; <b>Bakvegg</b> = ${fmt(bb,2)} × ${fmt(bh,2)} = <span class="m">${fmt(back,2)} m²</span><br><b>Totalt</b> = ${fmt(2*side,2)} + ${fmt(front,2)} + ${fmt(back,2)}${inside?' → × 2':''} = <span class="m">${fmt(A,2)} m²</span>`;
     const sc=70; const tw=a*sc, bw=b*sc, th=h*sc;
     const trap=(x,y)=>`<path d="M${x} ${y} L${x+tw} ${y} L${x+(tw-bw)/2+bw} ${y+th} L${x+(tw-bw)/2} ${y+th}Z" fill="#5b9bd5" opacity=".35" stroke="#e8ebee" stroke-width="1.5"/><text x="${x+tw/2}" y="${y+th/2+5}" font-size="12" fill="#f4f6f8" text-anchor="middle">${fmt(side,2)} m²</text>`;
-    s=`<svg viewBox="0 0 ${W} ${H}" font-family="IBM Plex Mono,monospace">${trap(30,40)}<text x="${30+tw/2}" y="30" font-size="11" fill="#e0a63c" text-anchor="middle">sidevegg 1</text>${trap(30,150)}<text x="${30+tw/2}" y="140" font-size="11" fill="#e0a63c" text-anchor="middle">sidevegg 2</text>`+
+    s=`<svg viewBox="0 0 ${W} ${H}" font-family="IBM Plex Mono,ui-monospace,Menlo,Consolas,monospace">${trap(30,40)}<text x="${30+tw/2}" y="30" font-size="11" fill="#e0a63c" text-anchor="middle">sidevegg 1</text>${trap(30,150)}<text x="${30+tw/2}" y="140" font-size="11" fill="#e0a63c" text-anchor="middle">sidevegg 2</text>`+
       `<rect x="330" y="40" width="${fb*sc}" height="${fh*sc}" fill="#5fae7d" opacity=".35" stroke="#e8ebee" stroke-width="1.5"/><text x="${330+fb*sc/2}" y="${40+fh*sc/2+5}" font-size="12" fill="#f4f6f8" text-anchor="middle">${fmt(front,2)} m²</text><text x="${330+fb*sc/2}" y="30" font-size="11" fill="#e0a63c" text-anchor="middle">front</text>`+
       `<rect x="${340+fb*sc}" y="40" width="${bb*sc}" height="${bh*sc}" fill="#e0a63c" opacity=".35" stroke="#e8ebee" stroke-width="1.5"/><text x="${340+fb*sc+bb*sc/2}" y="${40+bh*sc/2+5}" font-size="12" fill="#f4f6f8" text-anchor="middle">${fmt(back,2)} m²</text><text x="${340+fb*sc+bb*sc/2}" y="30" font-size="11" fill="#e0a63c" text-anchor="middle">bakvegg</text>`+
       `<text x="470" y="250" font-size="20" font-weight="600" fill="#f4f6f8" text-anchor="middle">Totalt ${fmt(A,2)} m²</text><text x="470" y="272" font-size="11" fill="#9aa6b1" text-anchor="middle">${inside?'ut- og innvendig':'4 sider, ikke bunn'}</text></svg>`; }
@@ -3768,7 +3833,7 @@ function blasCalc(){
   const r=RENS[kon][rust], sd=SAND[rust], pris=PRIS_FORB[grad][1];
   const hMin=A/r[1], hMax=A/r[0], kgMin=A*sd[0], kgMax=A*sd[1];
   kkBlas={hMid:(hMin+hMax)/2, sandMid:(kgMin+kgMax)/2, pris:A*pris};
-  const W=640,H=300; let s=`<svg viewBox="0 0 ${W} ${H}" font-family="IBM Plex Mono,monospace">`;
+  const W=640,H=300; let s=`<svg viewBox="0 0 ${W} ${H}" font-family="IBM Plex Mono,ui-monospace,Menlo,Consolas,monospace">`;
   const bar=(y,lbl,lo,hi,unit,col,max)=>{ const x0=170, w=420; const xl=x0+w*lo/max, xh=x0+w*hi/max; s+=`<text x="${x0-10}" y="${y+18}" font-size="12" fill="#9aa6b1" text-anchor="end">${lbl}</text><rect x="${x0}" y="${y}" width="${w}" height="26" rx="4" fill="#2a3542"/><rect x="${xl}" y="${y}" width="${Math.max(4,xh-xl)}" height="26" rx="4" fill="${col}" opacity=".85"/><text x="${xh+8}" y="${y+18}" font-size="12" font-weight="600" fill="#f4f6f8">${fmt(lo,0)}–${fmt(hi,0)} ${unit}</text>`; };
   if(blast){ bar(40,'Tid',hMin,hMax,'timer','#5b9bd5',hMax*1.6); bar(100,'Blåsesand',kgMin,kgMax,'kg','#e0a63c',kgMax*1.6); bar(160,'Timekost',hMin*tp,hMax*tp,'kr','#5fae7d',hMax*tp*1.6); bar(220,'Sandkost',kgMin*sandPris,kgMax*sandPris,'kr','#d4552e',kgMax*sandPris*1.6); }
   else { s+=`<text x="320" y="150" font-size="14" fill="#9aa6b1" text-anchor="middle">Tabellene for rensetempo og sandforbruk gjelder blåserensing.</text><text x="320" y="175" font-size="14" fill="#9aa6b1" text-anchor="middle">For ${PRIS_FORB[grad][0].toLowerCase()} bruker du prisen per m² direkte.</text>`; }
@@ -3789,7 +3854,7 @@ function volumCalc(){
   const rb=num('vRb',11.5), rt=num('vRt',13), hf=num('vHf',12), hd=parseFloat($('vHose').value), hl=num('vHl',15);
   const lpcmB=Math.PI*rb*rb/1000, lpcmT=Math.PI*rt*rt/1000, lpcm=(lpcmB+lpcmT)/2, litre=lpcm*hf;
   const rmm=hd/2, hoseL=Math.PI*rmm*rmm*hl*1000/1e6; // mm² × mm → mm³ → L (/1e6)
-  const W=640,H=300; let s=`<svg viewBox="0 0 ${W} ${H}" font-family="IBM Plex Mono,monospace">`;
+  const W=640,H=300; let s=`<svg viewBox="0 0 ${W} ${H}" font-family="IBM Plex Mono,ui-monospace,Menlo,Consolas,monospace">`;
   const bh=180, by=60, bx=160, wt=rt*4, wb=rb*4; const fillH=Math.min(bh,hf/(hf+6)*bh);
   s+=`<path d="M${bx-wt} ${by} L${bx+wt} ${by} L${bx+wb} ${by+bh} L${bx-wb} ${by+bh}Z" fill="#2a3542" stroke="#e8ebee" stroke-width="2"/>`;
   const fy=by+bh-fillH, fw=wb+(wt-wb)*fillH/bh;
@@ -3841,7 +3906,7 @@ function kostTotals(){
   kRows.forEach((r,i)=>{ const m=r.qty*r.price, t=r.h*tp; if(r.g==='Diverse utstyr') ust+=m; else mat+=m; tim+=t; const el=document.querySelector(`[data-ksum="${i}"]`); if(el) el.textContent=fmt(m+t,0); });
   const sum=mat+tim+ust, tot=sum*(1+mva);
   if($('kSum')){ $('kSum').textContent=fmt(sum,0); $('kMvaOut').textContent=fmt(sum*mva,0); $('kTot').textContent=fmt(tot,0); }
-  const W=640,H=300; let s=`<svg viewBox="0 0 ${W} ${H}" font-family="IBM Plex Mono,monospace">`;
+  const W=640,H=300; let s=`<svg viewBox="0 0 ${W} ${H}" font-family="IBM Plex Mono,ui-monospace,Menlo,Consolas,monospace">`;
   const parts=[['Materiell (maling, sand)',mat,'#d4552e'],['Timer',tim,'#5b9bd5'],['Utstyr',ust,'#e0a63c'],['MVA',sum*mva,'#9aa6b1']]; const total=tot||1; let x=40;
   parts.forEach(p=>{ const w=560*p[1]/total; s+=`<rect x="${x}" y="90" width="${w}" height="60" fill="${p[2]}" opacity=".85"/>`; if(w>60) s+=`<text x="${x+w/2}" y="125" font-size="12" font-weight="600" fill="#fff" text-anchor="middle">${fmt(100*p[1]/total,0)} %</text>`; x+=w; });
   let ly=190; parts.forEach(p=>{ s+=`<rect x="60" y="${ly-10}" width="12" height="12" fill="${p[2]}"/><text x="80" y="${ly}" font-size="12" fill="#e8ebee">${p[0]}</text><text x="580" y="${ly}" font-size="12" font-weight="600" fill="#f4f6f8" text-anchor="end">${fmt(p[1],0)} kr</text>`; ly+=22; });

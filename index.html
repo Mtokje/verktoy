@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="no">
+<html lang="nb">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="vk-versjon" content="2026-12-22">
+<meta name="description" content="Verktøykassen – frittstående småverktøy for fagopplæring: spool, kapsling, sveiseprosedyre, truck og overflatebehandling. Kjører rett i nettleseren.">
 <title>Verktøykassen</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app/vk-fonts.css">
 <style>
   :root {
     --steel: #E9EDF0;        /* bakgrunn – galvanisert stål / teknisk tegning */
@@ -21,7 +21,7 @@
   body {
     background: var(--steel);
     color: var(--ink);
-    font-family: "IBM Plex Sans", system-ui, sans-serif;
+    font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     line-height: 1.55;
     min-height: 100vh;
   }
@@ -151,9 +151,23 @@
     margin: 2px 0 4px;
   }
   .tag-desc {
-    font-size: 13.5px;
+    font-size: 14px;
     color: var(--ink-soft);
   }
+  /* fag-merke: hvem verktøyet er laget for – gjør det lett å finne «sitt» verktøy */
+  .tag-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .tag-fag {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--ink); background: var(--steel); border: 1px solid var(--line);
+    border-radius: 3px; padding: 1px 6px; white-space: nowrap;
+  }
+  .search-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .kbd { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px; color: var(--ink-soft);
+         border: 1px solid var(--line); border-radius: 3px; padding: 1px 6px; background: var(--tag); }
+  @media (hover: none) { .kbd { display: none; } }
+  .offline { display: none; }
+  .offline.on { display: inline; }
 
   .placeholder {
     font-family: "IBM Plex Mono", monospace;
@@ -259,34 +273,39 @@
 
 <div class="wrap">
   <div class="toolbar">
-    <input class="search" id="search" type="search" placeholder="Søk etter verktøy …" aria-label="Søk etter verktøy">
-    <div class="count" id="count"></div>
+    <div class="search-row">
+      <input class="search" id="search" type="search" placeholder="Søk etter verktøy eller fag …" aria-label="Søk etter verktøy eller fag">
+      <span class="kbd" aria-hidden="true">/</span>
+    </div>
+    <div class="count" id="count" role="status" aria-live="polite"></div>
   </div>
   <div id="catalog"></div>
   <p class="empty" id="empty">Ingen treff. Prøv et annet søkeord.</p>
 </div>
 
 <footer>
-  <div class="wrap">Oppdatert automatisk fra verktøylisten · Kontakt Mats ved feil eller ønsker</div>
+  <div class="wrap">Oppdatert automatisk fra verktøylisten · Kontakt Mats ved feil eller ønsker · Versjon 2026-12-22<span class="offline" id="offline"> · ✓ Lagret på enheten – virker uten nett</span></div>
 </footer>
 
 <script>
 /* ============================================================
    VERKTØYLISTEN – det eneste du trenger å redigere.
    Nytt verktøy = én ny linje. Last opp html-filen til repoet,
-   og legg den inn her med filnavn, navn, beskrivelse, kategori.
+   og legg den inn her med filnavn, navn, beskrivelse, kategori og fag.
+   «fag» er merket øverst til høyre på kortet (valgfritt) – det er også søkbart.
+   Husk også: legg filnavnet inn i PRECACHE i sw.js, så virker verktøyet uten nett.
    Kategoriene under vises alltid, i denne rekkefølgen.
    Nettsider/demoer ligger på Bakrommet (byraet/index.html), ikke her.
    ============================================================ */
 const CATEGORIES = ["Fagopplæring", "Internt – Stord Academy", "Andre verktøy"];
 
 const TOOLS = [
-  { file: "spool-kalkulator.html", name: "Spool-kalkulator", desc: "Kuttlengder, ISO-tegning, 3D og øvingsmodus for flens–rør–bend-spooler. Med TE, rullet offset og ordliste.", cat: "Fagopplæring" },
-  { file: "wps-leser.html", name: "WPS-leser", desc: "Lær å lese en sveiseprosedyre. WPS 80-31 linje for linje – 11 innholdsområder, 90 felt med forklaring, alternativer og relevant info.", cat: "Fagopplæring" },
-  { file: "kapsling-kalkulator.html", name: "Kapslingskalkulator", desc: "Utfoldinger, mengder, vekt og pris for kapsling av isolerte rør – med 3D, oppgavegenerator, fagprøve-case, nesting og DXF/1:1-utskrift.", cat: "Fagopplæring" },
-  { file: "truck-veiviser.html", name: "Truck-veiviser", desc: "Sertifisert sikkerhetsopplæring på truck (T1–T5, C1, T8): hvem kan ta hvilket kurs, hva mangler av forkunnskaper, og når kompetansebevis kan bestilles. Flere deltakere, fremdrift over tid og eksport til Excel.", cat: "Fagopplæring" },
-  { file: "overflate.html", name: "Overflate-verktøy", desc: "Klima og duggpunkt, forbruk, filmtykkelse, kalkyle etter fagprøvemalen, datablad-leser, malingsfeil, skjema, eksamenstrening og øving etter Vg3-læreplanen – med søk. For lærlinger og hjelpearbeidere i industriell overflatebehandling.", cat: "Fagopplæring" },
-  { file: "my-maler.html", name: "My-måler", desc: "Øv på tørrfilmmåling: kalibrer på nullplate og folie, mål punkter på en malt flate, vurder mot NDFT-regelen og se fasitkartet etterpå.", cat: "Fagopplæring" },
+  { file: "spool-kalkulator.html", fag: "Industrirørlegger", name: "Spool-kalkulator", desc: "Kuttlengder, ISO-tegning, 3D og øvingsmodus for flens–rør–bend-spooler. Med TE, rullet offset og ordliste.", cat: "Fagopplæring" },
+  { file: "wps-leser.html", fag: "Sveis", name: "WPS-leser", desc: "Lær å lese en sveiseprosedyre. En eksempel-WPS linje for linje – 11 innholdsområder, 90 felt med forklaring, alternativer og relevant info.", cat: "Fagopplæring" },
+  { file: "kapsling-kalkulator.html", fag: "Isolatør", name: "Kapslingskalkulator", desc: "Utfoldinger, mengder, vekt og pris for kapsling av isolerte rør – med 3D, oppgavegenerator, fagprøve-case, nesting og DXF/1:1-utskrift.", cat: "Fagopplæring" },
+  { file: "truck-veiviser.html", fag: "Sertifisert opplæring", name: "Truck-veiviser", desc: "Sertifisert sikkerhetsopplæring på truck (T1–T5, C1, T8): hvem kan ta hvilket kurs, hva mangler av forkunnskaper, og når kompetansebevis kan bestilles. Flere deltakere, fremdrift over tid og eksport til Excel.", cat: "Fagopplæring" },
+  { file: "overflate.html", fag: "Overflate", name: "Overflate-verktøy", desc: "Klima og duggpunkt, forbruk, filmtykkelse, kalkyle etter fagprøvemalen, datablad-leser, malingsfeil, skjema, eksamenstrening og øving etter Vg3-læreplanen – med søk. For lærlinger og hjelpearbeidere i industriell overflatebehandling.", cat: "Fagopplæring" },
+  { file: "my-maler.html", fag: "Overflate", name: "My-måler", desc: "Øv på tørrfilmmåling: kalibrer på nullplate og folie, mål punkter på en malt flate, vurder mot NDFT-kravene og se fasitkartet etterpå.", cat: "Fagopplæring" },
   { file: "utplassering/oversikt.html", name: "Utplassering", desc: "Startside for utplasseringssystemet ved Stord Yard: skolens forespørselsskjema, admin-oversikt, infopakke til elev og tilbakemelding fra kontaktperson. Testversjon.", cat: "Internt – Stord Academy" },
 ];
 /* ============================================================ */
@@ -299,7 +318,7 @@ const empty = document.getElementById("empty");
 function render(filter) {
   const q = (filter || "").trim().toLowerCase();
   const hits = TOOLS.filter(t =>
-    !q || (t.name + " " + t.desc + " " + t.cat).toLowerCase().includes(q)
+    !q || (t.name + " " + t.desc + " " + t.cat + " " + (t.fag || "")).toLowerCase().includes(q)
   );
   const extra = [...new Set(TOOLS.map(t => t.cat))].filter(c => !CATEGORIES.includes(c));
   const cats = [...CATEGORIES, ...extra].filter(cat => !q || hits.some(t => t.cat === cat));
@@ -309,7 +328,7 @@ function render(filter) {
       const id = String(TOOLS.indexOf(t) + 1).padStart(3, "0");
       return `
           <a class="tag-card" href="${t.file}">
-            <span class="tag-id">NR ${id}</span>
+            <span class="tag-top"><span class="tag-id">NR ${id}</span>${t.fag ? `<span class="tag-fag">${t.fag}</span>` : ""}</span>
             <div class="tag-name">${t.name}</div>
             <div class="tag-desc">${t.desc}</div>
           </a>`;
@@ -326,6 +345,18 @@ function render(filter) {
 
 search.addEventListener("input", () => render(search.value));
 render();
+
+/* «/» setter markøren i søkefeltet, Escape tømmer det */
+document.addEventListener("keydown", e => {
+  if (document.body.classList.contains("locked")) return;
+  if (e.key === "/" && document.activeElement !== search) { e.preventDefault(); search.focus(); }
+  else if (e.key === "Escape" && document.activeElement === search) { search.value = ""; render(); }
+});
+
+/* Vis i bunnteksten når service workeren har lagret Verktøykassen for bruk uten nett */
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.ready.then(() => document.getElementById("offline").classList.add("on")).catch(() => {});
+}
 
 /* Passordsperre: koden sjekkes mot en SHA-256-hash, og godkjenning huskes i denne nettleseren.
    Dette er en enkel dørterskel for samlesiden – verktøyene selv er åpne via direktelenke. */

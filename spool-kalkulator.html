@@ -3,9 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="vk-versjon" content="2026-12-22">
+<meta name="description" content="Spool-kalkulator for industrirørleggerlærlinger: kuttlengder, ISO-tegning, 3D-modell, øvingsmodus, TE og rullet offset.">
 <title>Spool-kalkulator – demo for rørleggerlærlinger</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app/vk-fonts.css">
 <style>
   :root{
     --steel-900:#171e26;
@@ -21,9 +22,9 @@
     --chalk:#f4f6f8;
     --ok:#5fae7d;
     --warn:#e0a63c;
-    --mono:'IBM Plex Mono',monospace;
-    --cond:'IBM Plex Sans Condensed',sans-serif;
-    --sans:'IBM Plex Sans',sans-serif;
+    --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+    --cond:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+    --sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{background:var(--steel-900);color:var(--paper);font-family:var(--sans);font-size:15px;line-height:1.5}
@@ -79,7 +80,7 @@
     padding:11px 22px;cursor:pointer;
   }
   .viztabs button.on{color:var(--chalk);background:var(--steel-700);box-shadow:inset 0 -2px 0 var(--monje)}
-  .viztabs .nts{margin-left:auto;align-self:center;padding:0 14px;font-family:var(--mono);font-size:.65rem;color:var(--paper-dim)}
+  .viztabs .nts{margin-left:auto;align-self:center;padding:0 14px;font-family:var(--mono);font-size:.7rem;color:var(--paper-dim)}
   .vizbody{position:relative;height:420px;background:
     repeating-linear-gradient(0deg,transparent 0 39px,rgba(255,255,255,.025) 39px 40px),
     repeating-linear-gradient(90deg,transparent 0 39px,rgba(255,255,255,.025) 39px 40px),
@@ -89,7 +90,7 @@
   #isoView svg{width:100%;height:100%;display:block}
   #view3d canvas{display:block}
   .hidden{display:none !important}
-  .dragtip{position:absolute;right:10px;bottom:8px;font-family:var(--mono);font-size:.65rem;color:var(--paper-dim);pointer-events:none}
+  .dragtip{position:absolute;right:10px;bottom:8px;font-family:var(--mono);font-size:.7rem;color:var(--paper-dim);pointer-events:none}
   .isoreset{position:absolute;left:10px;top:8px;z-index:2;background:var(--steel-800);border:1px solid var(--line);color:var(--paper);font-family:var(--cond);font-weight:600;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;padding:6px 11px;border-radius:4px;cursor:pointer}
   .isoreset:hover{border-color:var(--monje);color:var(--chalk)}
   #listView{background:var(--steel-800)}
@@ -104,7 +105,7 @@
   /* ---------- ordliste (?-knapper) ---------- */
   .q{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-left:6px;
      border-radius:50%;border:1px solid var(--paper-dim);background:transparent;color:var(--paper-dim);
-     font-family:var(--mono);font-size:.62rem;line-height:1;cursor:pointer;vertical-align:middle;padding:0;flex:none}
+     font-family:var(--mono);font-size:.68rem;line-height:1;cursor:pointer;vertical-align:middle;padding:0;flex:none}
   .q:hover{border-color:var(--monje);color:var(--monje)}
   .qback{position:fixed;inset:0;background:rgba(10,14,18,.72);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
   .qback.show{display:flex}
@@ -220,6 +221,45 @@
 
   footer{max-width:1180px;margin:0 auto;padding:0 24px 40px;font-size:.72rem;color:var(--paper-dim)}
   footer p{margin-bottom:4px}
+
+  /* ---------- Spool: tillegg fra audit des. 2026 ---------- */
+  .field input:disabled{opacity:.4;cursor:not-allowed}
+  #view3d canvas{touch-action:none;cursor:grab}
+  #view3d canvas:active{cursor:grabbing}
+  .no3d{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--paper-dim);font-family:var(--mono);font-size:.8rem;text-align:center;padding:20px}
+  /* mobil: fast resultatlinje nederst, så du ser kuttlengdene mens du endrer tallene */
+  .mbar{display:none}
+  @media(max-width:900px){
+    body{padding-bottom:70px}
+    .mbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;gap:10px;
+      padding:9px 14px calc(9px + env(safe-area-inset-bottom));background:var(--steel-800);border-top:1px solid var(--monje-dim);
+      box-shadow:0 -6px 18px rgba(0,0,0,.35)}
+    .mbar.off{display:none}
+    .mbar .mv{flex:1;min-width:0;display:flex;gap:14px;overflow-x:auto;font-family:var(--mono);white-space:nowrap;scrollbar-width:none}
+    .mbar .mv::-webkit-scrollbar{display:none}
+    .mbar .mv span{display:flex;flex-direction:column;line-height:1.2}
+    .mbar .mv small{font-size:.68rem;color:var(--paper-dim);letter-spacing:.05em;text-transform:uppercase}
+    .mbar .mv b{font-size:1rem;color:var(--monje);font-weight:600}
+    .mbar button{flex:none;background:var(--steel-900);border:1px solid var(--line);color:var(--paper);font-family:var(--cond);font-weight:600;
+      font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;padding:9px 12px;border-radius:4px;cursor:pointer}
+  }
+  @media print{.mbar{display:none !important} #isoView svg text{stroke:#fff}}
+
+  /* ---------- Verktøykassen felles (audit des. 2026) ---------- */
+  .vk-home{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px 0 7px;flex:none;align-self:center;border:1px solid var(--line);border-radius:4px;color:var(--paper-dim);text-decoration:none;font-family:var(--mono);font-size:.72rem;letter-spacing:.02em}
+  .vk-home:hover,.vk-home:focus-visible{border-color:var(--monje);color:var(--monje)}
+  .vk-home svg{flex:none}
+  @media(max-width:900px){.vk-home span{display:none}.vk-home{padding:0;width:32px;justify-content:center}}
+  @media print{.vk-home{display:none !important}}
+  /* større treffflate på de små info-knappene (ca. 36 px) uten å endre utseendet */
+  .q,.infoBtn{position:relative}
+  .q::after,.infoBtn::after{content:"";position:absolute;inset:-9px -10px -5px}
+  /* lesbarhet: de minste tekstene opp ett hakk */
+  .field label{font-size:.72rem}
+  .field .hint{font-size:.78rem;line-height:1.5}
+  /* synlig tastaturfokus overalt */
+  :focus-visible{outline:2px solid var(--monje);outline-offset:2px}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important;scroll-behavior:auto !important}}
 </style>
 <link rel="manifest" href="app/spool-kalkulator.webmanifest">
 <meta name="theme-color" content="#1C2733">
@@ -231,6 +271,7 @@
 <body>
 
 <header>
+  <a class="vk-home" href="./" aria-label="Til Verktøykassen" title="Til Verktøykassen"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Verktøykassen</span></a>
   <h1>Spool<span>／</span>kalkulator</h1>
   <div class="sub">FLENS · RØR · BEND · RØR · BEND↑ · RØR · FLENS &nbsp;—&nbsp; endre ett tall, alt regnes om &nbsp;·&nbsp; demo for industrirørleggerlærlinger</div>
   <div class="hdrbtns">
@@ -371,7 +412,7 @@
       </div>
       <div class="vizbody">
         <div id="isoView"></div>
-        <div id="view3d" class="hidden"><button class="isoreset" id="resetView" type="button">↺ ISO-vinkel</button><span class="dragtip">dra for å rotere · rull for zoom</span></div>
+        <div id="view3d" class="hidden"><button class="isoreset" id="resetView" type="button">↺ ISO-vinkel</button><span class="dragtip">dra for å rotere · rull eller knip for zoom</span></div>
         <div id="listView" class="hidden"><div class="listwrap"><table class="cut" id="cutTable"></table></div></div>
       </div>
     </div>
@@ -452,7 +493,13 @@
 <footer>
   <p>Rørdata: ASME B36.10M · Flens: ASME B16.5 – welding neck (Y-mål inkl. tetteflate), slip-on (rør t + 3 mm bak tetteflaten), socket weld (t.o.m. NPS 3, rør 1,6 mm fra bunn av socket) · Løsflens med stub end lang type: ASME B16.9 · Bend og rett TE (C = M): ASME B16.9. Vinkler ≠ 45°/90° regnes som kappet bend (senter–ende = R·tan(v/2)).</p>
   <p>Demo bygget med Claude. Kontrollér alltid mot isometrisk tegning og gjeldende spek før produksjon.</p>
+  <p>Versjon 2026-12-22</p>
 </footer>
+
+<div class="mbar off" id="mbar" aria-live="polite">
+  <div class="mv" id="mbarVals"></div>
+  <button type="button" id="mbarGo">Vis alt</button>
+</div>
 
 <div class="qback" id="qback">
   <div class="qmodal" role="dialog" aria-modal="true" aria-labelledby="qTitle">
@@ -462,7 +509,8 @@
   </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<!-- three.js r128 ligger lokalt (virker offline). Brukes fila løs uten app/-mappen, hentes den fra CDN i stedet. -->
+<script src="app/vendor/three-r128.min.js" onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';s.onload=function(){if(typeof render==='function'){try{render()}catch(e){}}};document.head.appendChild(s)"></script>
 <script>
 /* ============================================================
    DATATABELLER
@@ -646,21 +694,30 @@ const GLOSS = {
     d:'Når røret må flytte seg både sideveis (<b>set</b>) og i høyde (<b>roll</b>) mellom to parallelle strekk, brukes to like bend som «rulles» ut av planet.<br><br><b>Sann offset:</b> T = √(set² + roll²)<br><b>Travel</b> (senteravstand mellom bendene) = T / sin(v)<br><b>Run</b> (hvor langt røret vinner frem langs hovedretningen) = T / tan(v)<br><b>Kutt mellom bendene</b> = travel − 2·A − 2·fuge<br><b>Rullvinkel</b> (hvor mye bendene vris) = atan(roll / set)<br><br>Ved 45° er travel = T · 1,414 – et tall verdt å kunne utenat.'}
 };
 
+let qReturn = null;                       // elementet som åpnet ordlisten – får fokus tilbake ved lukking
+function closeGloss(){
+  if (!$('qback').classList.contains('show')) return;
+  $('qback').classList.remove('show');
+  if (qReturn && document.contains(qReturn)) qReturn.focus();
+  qReturn = null;
+}
 function openGloss(key){
   const g = GLOSS[key]; if (!g) return;
+  qReturn = document.activeElement;
   $('qTitle').textContent = g.t;
   $('qBody').innerHTML = g.d;
   const a = $('qLink');
   if (g.url){ a.href = g.url; a.style.display = 'inline-block'; a.textContent = 'Les mer: ' + g.src + ' →'; }
   else a.style.display = 'none';
   $('qback').classList.add('show');
+  $('qClose').focus();
 }
 document.addEventListener('click', e=>{
   const b = e.target.closest('.q');
   if (b){ e.preventDefault(); openGloss(b.dataset.q); return; }
-  if (e.target.id === 'qback' || e.target.id === 'qClose') $('qback').classList.remove('show');
+  if (e.target.id === 'qback' || e.target.id === 'qClose') closeGloss();
 });
-document.addEventListener('keydown', e=>{ if (e.key === 'Escape') $('qback').classList.remove('show'); });
+document.addEventListener('keydown', e=>{ if (e.key === 'Escape') closeGloss(); });
 
 /* ============================================================
    RESULTATVISNING
@@ -676,6 +733,7 @@ function syncFlangeOptions(){
 
 function render(){
   syncFlangeOptions();
+  $('lte').disabled = $('teOn').value !== '1';       // målet gjelder bare når TE er valgt
   const s = readInputs();
   const c = calc(s);
 
@@ -766,7 +824,7 @@ function render(){
     <tr><td>Omkrets pr. sveis</td><td>${fmt(c.circ)} mm</td></tr>
     <tr><td>Total sveiselengde ≈</td><td>${fmt((c.bw+c.fw)*c.circ/1000,2)} m</td></tr>
     ${c.te ? `<tr><td>TE: grenstuss M = ${fmt(c.Cte,0)} mm – grenrør ikke medregnet</td><td>åpen BW-ende</td></tr>` : ''}
-    <tr><td>${c.te ? 'Kontroll rør 1a: fradrag + fuger + kutt + C' : 'Kontroll rør 1: fradrag + fuger + kutt + A'} ${q('kontroll')}</td><td>${c.te ? (c.KL1a>0?fmt(c.end[0].ded + c.end[0].gapFl + c.KL1a + s.gap + c.Cte):'—') : (c.KL1>0?fmt(c.end[0].ded + c.end[0].gapFl + c.KL1 + s.gap + c.A1):'—')} mm</td></tr>`;
+    <tr><td>${c.te ? 'Kontroll rør 1a: fradrag + fuger + kutt + C' : 'Kontroll rør 1: fradrag + fuger + kutt + A'} ${q('kontroll')}</td><td>${practice ? 'skjult i øvingsmodus' : (c.te ? (c.KL1a>0?fmt(c.end[0].ded + c.end[0].gapFl + c.KL1a + s.gap + c.Cte):'—') : (c.KL1>0?fmt(c.end[0].ded + c.end[0].gapFl + c.KL1 + s.gap + c.A1):'—')) + ' mm'}</td></tr>`;
 
   const mTot = c.mPipe1 + c.mPipe2 + c.mPipe3 + c.mBend + c.mBend2 + c.mTee + c.end[0].m + c.end[1].m;
   $('massTable').innerHTML = `
@@ -786,7 +844,17 @@ function render(){
   build3D(s,c);
   drawList(s,c);
   renderOffset(s,c);
+
+  // mobil: resultatlinje nederst (skjult i øvingsmodus – der er fasiten hemmelig)
+  const mv = [];
+  const mItem = (n,v) => mv.push('<span><small>'+n+'</small><b>'+(v>0?fmt(v):'—')+'</b></span>');
+  if (c.te){ mItem('Rør 1a', c.KL1a); mItem('Rør 1b', c.KL1b); } else mItem('Rør 1', c.KL1);
+  mItem('Rør 2', c.KL2);
+  if (!c.planar) mItem('Rør 3', c.KL3);
+  $('mbarVals').innerHTML = mv.join('');
+  $('mbar').classList.toggle('off', practice || mbarHidden);
 }
+let mbarHidden = false;   // settes når kapplisten selv er synlig på skjermen
 
 /* ============================================================
    ISO-TEGNING (SVG, ekte isometrisk projeksjon)
@@ -853,7 +921,11 @@ function drawIso(s,c){
   const line=(a,b,cl,w=2)=>{const A=P(a),B=P(b);return `<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="${cl}" stroke-width="${w}" stroke-linecap="round"/>`;};
   const dot =(a,r=4)=>{const A=P(a);return `<circle cx="${A[0]}" cy="${A[1]}" r="${r}" fill="#f4f6f8"/>`;};
   const arcPath = pts => { let d='M'; pts.forEach((p,i)=>{const q=P(p); d+=(i?'L':'')+q[0]+','+q[1];}); return d; };
-  const label=(pt,txt,dy=-12,cl='#9aa6b1',fs=12)=>{const q=P(pt);return `<text x="${q[0]}" y="${q[1]+dy}" text-anchor="middle" font-family="IBM Plex Mono" font-size="${fs}" fill="${cl}">${txt}</text>`;};
+  // HALO: mørk kant rundt teksten, så etiketter kan leses også der de krysser streker eller hverandre
+  const HALO = 'paint-order="stroke" stroke="#171e26" stroke-width="4" stroke-linejoin="round"';
+  const label=(pt,txt,dy=-12,cl='#9aa6b1',fs=12,dx=0,anchor='middle')=>{const q=P(pt);return `<text x="${q[0]+dx}" y="${q[1]+dy}" text-anchor="${anchor}" font-family="IBM Plex Mono,ui-monospace,Menlo,Consolas,monospace" font-size="${fs}" fill="${cl}" ${HALO}>${txt}</text>`;};
+  // i øvingsmodus skal tegningen ikke røpe fasiten
+  const kTxt = v => practice ? 'kutt ?' : 'kutt '+fmt(v);
 
   // flenssymbol: dobbel tverrstrek vinkelrett på røret
   function flangeSym(pt,dir,e){
@@ -872,13 +944,13 @@ function drawIso(s,c){
   // målsetting med piler
   function dim(aPt,bPt,label){
     const A=P(aPt),B=P(bPt);
-    const dx=B[0]-A[0],dy=B[1]-A[1],len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len;
+    const dx=B[0]-A[0],dy=B[1]-A[1],len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len;   // ||1: L = 0 ga NaN i pilene
     const ah=7;
     const arrow=(X,Y,ux,uy)=>`<path d="M${X},${Y} l${-ux*ah-uy*ah*0.5},${-uy*ah+ux*ah*0.5} M${X},${Y} l${-ux*ah+uy*ah*0.5},${-uy*ah-ux*ah*0.5}" stroke="#9aa6b1" stroke-width="1.5" fill="none"/>`;
     const mx=(A[0]+B[0])/2, my=(A[1]+B[1])/2;
     return `<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="#9aa6b1" stroke-width="1.2"/>`+
       arrow(A[0],A[1],-ux,-uy)+arrow(B[0],B[1],ux,uy)+
-      `<text x="${mx}" y="${my-8}" text-anchor="middle" font-family="IBM Plex Mono" font-size="13" fill="#e8ebee">${label}</text>`;
+      `<text x="${mx}" y="${my-8}" text-anchor="middle" font-family="IBM Plex Mono,ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#e8ebee" ${HALO}>${label}</text>`;
   }
   // hjelpelinjer (extension lines)
   const ext=(a,b)=>line(a,b,'#4a5866',1);
@@ -904,7 +976,7 @@ function drawIso(s,c){
     const pt = (d,l) => [cx + d[0]*l, cy + d[1]*l];
     const [nX,nY] = pt(ay, Lc), [sX,sY] = pt(ay, -Lc*0.55);
     const [eX,eY] = pt(ax, Lc), [wX,wY] = pt(ax, -Lc*0.55);
-    svg += `<g font-family="IBM Plex Mono" font-size="12">`;
+    svg += `<g font-family="IBM Plex Mono,ui-monospace,Menlo,Consolas,monospace" font-size="12">`;
     svg += `<line x1="${wX}" y1="${wY}" x2="${eX}" y2="${eY}" stroke="#9aa6b1" stroke-width="1.5"/>`;
     svg += `<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - Lc*0.9}" stroke="#9aa6b1" stroke-width="1.5"/>`;
     svg += `<line x1="${sX}" y1="${sY}" x2="${nX}" y2="${nY}" stroke="#d4552e" stroke-width="2"/>`;
@@ -945,14 +1017,16 @@ function drawIso(s,c){
 
   // kuttlengde-etiketter
   if (c.te){
-    if (c.KL1a>0) svg += label([(W1[0]+TEc[0]-c.Cte)/2, 0, 0], 'kutt '+fmt(c.KL1a));
-    if (c.KL1b>0) svg += label([(TEc[0]+c.Cte+T1a[0])/2, 0, 0], 'kutt '+fmt(c.KL1b));
-  } else if (c.KL1>0) svg += label([(W1[0]+T1a[0])/2,(W1[1]+T1a[1])/2,0], 'kutt '+fmt(c.KL1));
+    if (c.KL1a>0) svg += label([(W1[0]+TEc[0]-c.Cte)/2, 0, 0], kTxt(c.KL1a));
+    if (c.KL1b>0) svg += label([(TEc[0]+c.Cte+T1a[0])/2, 0, 0], kTxt(c.KL1b));
+  } else if (c.KL1>0) svg += label([(W1[0]+T1a[0])/2,(W1[1]+T1a[1])/2,0], kTxt(c.KL1), -12, '#9aa6b1', 12, 4, 'end');   // høyrejustert: holder seg unna bendvinkel-etiketten
   const p2end = planar ? W2 : T2a;
-  if (c.KL2>0) svg += label([(T1b[0]+p2end[0])/2,(T1b[1]+p2end[1])/2,0], 'kutt '+fmt(c.KL2));
+  // rør 2: etiketten under røret (målsettingen L2 ligger på oversiden) – de to lå oppå hverandre før
+  if (c.KL2>0) svg += label([(T1b[0]+p2end[0])/2,(T1b[1]+p2end[1])/2,0], kTxt(c.KL2), 22);
   if (!planar && c.KL3>0){
     const t2b = arc2Pts[arc2Pts.length-1];
-    svg += label([(t2b[0]+W2[0])/2,(t2b[1]+W2[1])/2,(t2b[2]+W2[2])/2], 'kutt '+fmt(c.KL3));
+    // rør 3: etiketten til høyre for røret (målsettingen L3 står til venstre)
+    svg += label([(t2b[0]+W2[0])/2,(t2b[1]+W2[1])/2,(t2b[2]+W2[2])/2], kTxt(c.KL3), 4, '#9aa6b1', 12, 12, 'start');
   }
 
   // bendvinkler
@@ -1010,13 +1084,32 @@ function init3D(){
   const el = renderer.domElement;
   const apply=()=>{ if(group){ group.rotation.x=rx; group.rotation.y=ry; } };
   window._resetView = ()=>{ rx=ISO_RX; ry=ISO_RY; apply(); };
-  el.addEventListener('pointerdown',e=>{drag=true;px=e.clientX;py=e.clientY;el.setPointerCapture(e.pointerId);});
-  el.addEventListener('pointermove',e=>{ if(!drag)return;
-    ry += (e.clientX-px)*0.008; rx += (e.clientY-py)*0.008;
-    rx=Math.max(-1.4,Math.min(1.4,rx)); px=e.clientX;py=e.clientY; apply();});
-  el.addEventListener('pointerup',()=>drag=false);
-  el.addEventListener('wheel',e=>{e.preventDefault();
-    camera.position.multiplyScalar(e.deltaY>0?1.1:0.9);},{passive:false});
+  /* én finger/peker = roter · to fingre = knip-zoom · hjul = zoom.
+     touch-action:none (CSS) + setPointerCapture gjør at siden ikke ruller mens du roterer.
+     Samme løsning som i kapslingskalkulatoren – tidligere virket verken rotasjon eller zoom på nettbrett. */
+  const ptrs = new Map(); let pinchD = 0;
+  const zoom = f => { const p=camera.position, l=p.length()*f; if (l>60 && l<200000) p.multiplyScalar(f); };
+  el.addEventListener('pointerdown',e=>{
+    el.setPointerCapture(e.pointerId); ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+    if (ptrs.size===2){ const a=[...ptrs.values()]; pinchD=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]); }
+    e.preventDefault();
+  });
+  el.addEventListener('pointermove',e=>{
+    if (!ptrs.has(e.pointerId)) return;
+    const prev=ptrs.get(e.pointerId); ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+    if (ptrs.size===1){
+      ry += (e.clientX-prev[0])*0.008; rx += (e.clientY-prev[1])*0.008;
+      rx=Math.max(-1.4,Math.min(1.4,rx)); apply();
+    } else if (ptrs.size===2){
+      const a=[...ptrs.values()], dd=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);
+      if (pinchD>0 && dd>0) zoom(pinchD/dd);
+      pinchD=dd;
+    }
+    e.preventDefault();
+  });
+  const endPtr = e=>{ ptrs.delete(e.pointerId); pinchD=0; };
+  el.addEventListener('pointerup',endPtr); el.addEventListener('pointercancel',endPtr); el.addEventListener('lostpointercapture',endPtr);
+  el.addEventListener('wheel',e=>{e.preventDefault(); zoom(e.deltaY>0?1.1:0.9);},{passive:false});
 
   window._apply3d = ()=>{ apply(); };
 
@@ -1026,7 +1119,8 @@ function init3D(){
   }
   new ResizeObserver(resize).observe(holder); resize();
 
-  (function loop(){ animId=requestAnimationFrame(loop); renderer.render(scene,camera); })();
+  // tegn bare når 3D-fanen faktisk vises – sparer batteri på nettbrett
+  (function loop(){ animId=requestAnimationFrame(loop); if (!holder.classList.contains('hidden')) renderer.render(scene,camera); })();
   threeReady=true;
 }
 
@@ -1041,7 +1135,13 @@ function cylBetween(p1,p2,r,mat){
 }
 
 function build3D(s,c){
-  if (!window.THREE) return;
+  const holder3d = $('view3d');
+  if (holder3d.classList.contains('hidden')) return;      // bygges når fanen åpnes (showTab kaller render)
+  if (!window.THREE){
+    if (!$('no3dMsg')) holder3d.insertAdjacentHTML('afterbegin','<div class="no3d" id="no3dMsg">3D-visningen fikk ikke lastet three.js.<br>Sjekk at mappen app/vendor ligger sammen med verktøyet, eller koble til nett.</div>');
+    return;
+  }
+  if ($('no3dMsg')) $('no3dMsg').remove();
   if (!threeReady) init3D();
   if (group){ scene.remove(group); group.traverse(o=>{ if(o.geometry)o.geometry.dispose(); }); }
 
@@ -1143,8 +1243,11 @@ function build3D(s,c){
   inner.position.sub(ctr);
   if (window._apply3d) window._apply3d();
 
-  const size = box.getSize(new THREE.Vector3()).length();
-  camera.position.set(0, 0, Math.max(size*1.05, 800));
+  // Ram inn etter omsluttende kule, så hele spoolen er synlig uansett rotasjon og skjermformat.
+  // (Før: avstand = 1,05 × diagonalen – høye spooler ble kuttet i topp/bunn på brede skjermer.)
+  const rad = box.getSize(new THREE.Vector3()).length() / 2;
+  const fv = camera.fov * Math.PI / 360, fh = Math.atan(Math.tan(fv) * camera.aspect);
+  camera.position.set(0, 0, Math.max(rad / Math.sin(Math.min(fv, fh)) * 1.02, 400));
   camera.lookAt(0,0,0);
 }
 
@@ -1156,18 +1259,20 @@ function drawList(s,c){
   let pos = 0, rows = '';
   const row = (ant,navn,maal,vekt)=>{ pos++;
     return `<tr><td>${pos}</td><td class="r">${ant}</td><td>${navn}</td><td class="r">${maal}</td><td class="r">${vekt}</td></tr>`; };
-  const mm = v => v>0 ? fmt(v)+' mm' : '—';
+  const hide = practice;                                   // øvingsmodus: listen skal ikke røpe kuttlengdene
+  const mm = v => hide ? '?' : (v>0 ? fmt(v)+' mm' : '—');
   const kg = v => fmt(v,1)+' kg';
+  const kgP = v => hide ? '?' : kg(v);                     // rørvekt røper lengden
 
   rows += '<tr class="sec"><td colspan="5">Kapp – rør '+dnTxt+' '+q('kutt')+'</td></tr>';
   if (c.te){
-    rows += row(1,'Rør 1a (flens–TE)', mm(c.KL1a), c.KL1a>0 ? kg(c.kgm*c.KL1a/1000) : '—');
-    rows += row(1,'Rør 1b (TE–bend 1)', mm(c.KL1b), c.KL1b>0 ? kg(c.kgm*c.KL1b/1000) : '—');
+    rows += row(1,'Rør 1a (flens–TE)', mm(c.KL1a), c.KL1a>0 ? kgP(c.kgm*c.KL1a/1000) : '—');
+    rows += row(1,'Rør 1b (TE–bend 1)', mm(c.KL1b), c.KL1b>0 ? kgP(c.kgm*c.KL1b/1000) : '—');
   } else {
-    rows += row(1,'Rør 1 (flens–bend 1)', mm(c.KL1), c.KL1>0 ? kg(c.mPipe1) : '—');
+    rows += row(1,'Rør 1 (flens–bend 1)', mm(c.KL1), c.KL1>0 ? kgP(c.mPipe1) : '—');
   }
-  rows += row(1, c.planar ? 'Rør 2 (bend 1–flens)' : 'Rør 2 (bend 1–bend 2)', mm(c.KL2), c.KL2>0 ? kg(c.mPipe2) : '—');
-  if (!c.planar) rows += row(1,'Rør 3 (bend 2–flens)', mm(c.KL3), c.KL3>0 ? kg(c.mPipe3) : '—');
+  rows += row(1, c.planar ? 'Rør 2 (bend 1–flens)' : 'Rør 2 (bend 1–bend 2)', mm(c.KL2), c.KL2>0 ? kgP(c.mPipe2) : '—');
+  if (!c.planar) rows += row(1,'Rør 3 (bend 2–flens)', mm(c.KL3), c.KL3>0 ? kgP(c.mPipe3) : '—');
 
   rows += '<tr class="sec"><td colspan="5">Deler</td></tr>';
   const radTxt = radiusFactor===1.5 ? 'LR' : 'SR';
@@ -1184,7 +1289,7 @@ function drawList(s,c){
   const sumKutt = (c.te ? Math.max(c.KL1a,0)+Math.max(c.KL1b,0) : Math.max(c.KL1,0))
                 + Math.max(c.KL2,0) + (c.planar ? 0 : Math.max(c.KL3,0));
   const mTot = c.mPipe1 + c.mPipe2 + c.mPipe3 + c.mBend + c.mBend2 + c.mTee + c.end[0].m + c.end[1].m;
-  rows += '<tr class="sum"><td></td><td></td><td>Sum rør å kappe / spool totalt</td><td class="r">'+fmt(sumKutt)+' mm</td><td class="r">≈ '+kg(mTot)+'</td></tr>';
+  rows += '<tr class="sum"><td></td><td></td><td>Sum rør å kappe / spool totalt</td><td class="r">'+(hide?'?':fmt(sumKutt)+' mm')+'</td><td class="r">'+(hide?'?':'≈ '+kg(mTot))+'</td></tr>';
 
   $('cutTable').innerHTML =
     '<tr><th>Pos</th><th class="r">Ant</th><th>Komponent</th><th class="r">Mål</th><th class="r">Vekt</th></tr>' + rows;
@@ -1356,6 +1461,19 @@ $('resetView').addEventListener('click',()=>{
   if (window._resetView) window._resetView();
   render();                                  // nullstiller også kameraavstanden
 });
+
+// vinkelfeltene: vis den verdien som faktisk brukes (10–90°) når feltet forlates
+['ang','ang2'].forEach(id=>$(id).addEventListener('change',()=>{
+  const v = Math.min(90, Math.max(10, +$(id).value || 90));
+  if (String(v) !== $(id).value){ $(id).value = v; render(); }
+}));
+
+// mobil-linjen: «Vis alt» ruller til kapplisten, og linjen skjules mens kapplisten er synlig
+$('mbarGo').addEventListener('click', ()=>{ $('kappCard').scrollIntoView({behavior:'smooth', block:'start'}); });
+if ('IntersectionObserver' in window){
+  new IntersectionObserver(es=>{ mbarHidden = es[0].isIntersecting; $('mbar').classList.toggle('off', practice || mbarHidden); },
+    {threshold:0.25}).observe($('kappCard'));
+}
 
 $('printBtn').addEventListener('click', ()=>{ showTab('iso'); window.print(); });
 $('pToggle').addEventListener('click', ()=>{

@@ -1,0 +1,9 @@
+Tredjepartsbibliotek lagret lokalt i Verktøykassen (for offline-bruk)
+
+three-r128.min.js        three.js r128 (0.128.0) – MIT License – https://github.com/mrdoob/three.js
+                         Brukes av: spool-kalkulator.html, kapsling-kalkulator.html (3D-visning)
+xlsx-0.18.5.full.min.js  SheetJS Community Edition 0.18.5 – Apache License 2.0 – https://sheetjs.com
+                         Brukes av: truck-veiviser.html (kun eksport til Excel, leser aldri filer)
+
+Skrifttyper (app/fonts/): IBM Plex Sans / Mono / Sans Condensed og Saira Condensed – SIL Open Font License 1.1
+Kilde: @fontsource-pakkene på npm (samme filer som Google Fonts leverer, latin-utsnitt).
